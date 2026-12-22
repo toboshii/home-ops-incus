@@ -1,0 +1,20 @@
+# The full app routes are in platform/disabled/routes.yml.
+http:
+  routers:
+    whoami:
+      rule: "Host(`whoami.example.com`)"
+      entryPoints: [websecure]
+      service: whoami
+    grafana:
+      rule: "Host(`grafana.example.com`) && !PathPrefix(`/metrics`)"
+      entryPoints: [websecure]
+      service: grafana
+  services:
+    whoami:
+      loadBalancer:
+        servers:
+          - url: http://whoami.homelab.internal
+    grafana:
+      loadBalancer:
+        servers:
+          - url: http://grafana.homelab.internal:3000

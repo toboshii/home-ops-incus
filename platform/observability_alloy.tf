@@ -1,0 +1,86 @@
+resource "incus_instance" "alloy" {
+  running  = true
+  type     = "container"
+  name     = "alloy"
+  project  = local.project
+  profiles = [incus_profile.homelab.name]
+  image    = "docker:grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74"
+  config = {
+    "limits.cpu"     = "2"
+    "limits.memory"  = "1GiB"
+    "oci.entrypoint" = "/bin/alloy run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy /etc/alloy/config.alloy"
+  }
+
+  device {
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics.alloy
+  }
+
+  device {
+    name = "config"
+    type = "disk"
+    properties = {
+      pool     = local.pool
+      source   = incus_storage_volume.alloy_config.name
+      path     = "/etc/alloy"
+      readonly = "true"
+    }
+  }
+
+  device {
+    name = "secrets"
+    type = "disk"
+    properties = {
+      pool     = local.pool
+      source   = incus_storage_volume.alloy_secrets.name
+      path     = "/run/secrets"
+      readonly = "true"
+    }
+  }
+}
+
+resource "incus_storage_volume" "alloy_config" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
+  name    = "alloy-config"
+  project = local.project
+  pool    = local.pool
+
+  file {
+    target_path = "/config.alloy"
+    content     = replace(file("${path.module}/files/alloy/config.alloy"), "example.com", var.domain)
+    mode        = "0644"
+  }
+
+  file {
+    target_path = "/blackbox.yml"
+    content     = file("${path.module}/files/alloy/blackbox.yml")
+    mode        = "0644"
+  }
+}
+
+resource "incus_storage_volume" "alloy_secrets" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
+  name    = "alloy-secrets"
+  project = local.project
+  pool    = local.pool
+
+  file {
+    target_path = "/incus_metrics_cert"
+    content     = var.incus_metrics_cert
+    mode        = "0400"
+  }
+
+  file {
+    target_path = "/incus_metrics_key"
+    content     = var.incus_metrics_key
+    mode        = "0400"
+  }
+}
+

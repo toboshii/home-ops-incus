@@ -1,0 +1,73 @@
+{
+  "allow": [
+    "openai",
+    "codex",
+    "memory-core",
+    "active-memory",
+    "skill-workshop",
+    "browser",
+    "tokenjuice",
+    "lobster",
+    "lossless-claw",
+    "openclaw-id-access",
+    "cua-computer",
+    "talk-voice"
+  ],
+  "slots": {
+    "memory": "memory-core",
+    "contextEngine": "lossless-claw"
+  },
+  "entries": {
+    "openai": {
+      "enabled": true
+    },
+    "codex": {
+      "enabled": true,
+      "config": {
+        "appServer": {
+          "approvalPolicy": "on-request",
+          "approvalsReviewer": "user",
+          "sandbox": "workspace-write"
+        }
+      }
+    },
+    "memory-core": {
+      "enabled": true
+    },
+    "active-memory": {
+      "enabled": true
+    },
+    "skill-workshop": {
+      "enabled": true,
+      "config": {
+        "autonomous": {
+          "mode": "propose"
+        }
+      }
+    },
+    "browser": {
+      "enabled": true
+    },
+    "tokenjuice": {
+      "enabled": true
+    },
+    "lobster": {
+      "enabled": true
+    },
+    "lossless-claw": {
+      "enabled": true,
+      "hooks": {
+        "allowConversationAccess": true
+      }
+    },
+    "openclaw-id-access": {
+      "enabled": true
+    },
+    "cua-computer": {
+      "enabled": true
+    },
+    "talk-voice": {
+      "enabled": true
+    }
+  }
+}

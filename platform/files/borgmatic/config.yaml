@@ -1,0 +1,44 @@
+source_directories:
+  - /mnt/applications
+
+exclude_patterns:
+  - sh:/mnt/applications/omniroute/storage.sqlite
+  - sh:/mnt/applications/omniroute/storage.sqlite-wal
+  - sh:/mnt/applications/omniroute/storage.sqlite-shm
+  - sh:/mnt/applications/omniroute/storage.sqlite-journal
+
+repositories:
+  - path: ssh://u000000-sub1@u000000.your-storagebox.de:23/./homelab
+
+remote_path: borg-1.4
+numeric_ids: true
+ssh_command: /etc/borgmatic.d/storagebox-ssh
+encryption_passphrase: "{credential container borg_passphrase}"
+
+keep_daily: 7
+keep_weekly: 4
+keep_monthly: 12
+
+loki:
+  url: http://loki.homelab.internal:3100/loki/api/v1/push
+  labels:
+    service_name: borgmatic
+  send_logs: true
+
+postgresql_databases:
+  - name: "*"
+    format: custom
+    hostname: postgres.homelab.internal
+    username: postgres
+    password: "{credential container postgres_password}"
+
+sqlite_databases:
+  - name: omniroute
+    path: /mnt/applications/omniroute/storage.sqlite
+
+commands:
+  - after: action
+    when: [create]
+    states: [finish]
+    run:
+      - echo borgmatic_archive_created

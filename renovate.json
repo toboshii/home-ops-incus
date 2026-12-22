@@ -1,0 +1,46 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+
+  "automerge": true,
+
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "minimumReleaseAge": "3 days"
+    }
+  ],
+
+  "nix": {
+    "enabled": true
+  },
+
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^platform\\/.*\\.tf$/"],
+      "matchStrings": [
+        "\"ghcr:(?<depName>[^\"\\s:]+):(?<currentValue>[^\"\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""
+      ],
+      "datasourceTemplate": "docker",
+      "registryUrlTemplate": "https://ghcr.io"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^platform\\/.*\\.tf$/"],
+      "matchStrings": [
+        "\"docker:(?<depName>[^\"\\s:]+):(?<currentValue>[^\"\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+
+  "docker-compose": {
+    "managerFilePatterns": ["/(^|/)stack\\.ya?ml$/"],
+    "pinDigests": true
+  }
+}

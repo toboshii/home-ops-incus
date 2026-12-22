@@ -1,0 +1,6 @@
+creation_rules:
+  # Domain-level secrets.
+  # Encrypt all values, but keep top-level keys visible.
+  - path_regex: ^secrets/.*\.sops\.(env|yaml)$
+    encrypted_regex: ^.*$
+    age: age1w9rz6ypwdsgu0ggdzftvugv8krgeh3wdw0czcdr0njnqswr4ufdq06ru9x

@@ -79,7 +79,8 @@ groups:
               editorMode: code
               expr: |
                 (1 - up{job="blackbox",path="lab"})
-                # or absent_over_time(probe_success{job="blackbox",path="lab",service="authentik"}[3m])
+                or absent_over_time(probe_success{job="blackbox",path="lab",service="pocket-id"}[3m])
+                or absent_over_time(probe_success{job="blackbox",path="lab",service="tinyauth"}[3m])
                 or absent_over_time(probe_success{job="blackbox",path="lab",service="grafana"}[3m])
                 # or absent_over_time(probe_success{job="blackbox",path="lab",service="immich"}[3m])
                 # or absent_over_time(probe_success{job="blackbox",path="lab",service="mail-archiver"}[3m])

@@ -38,7 +38,7 @@ network = "homelab"`,
 }
 
 test_cidr_peers_limited_to_lan_and_tailnet if {
-	external_peer("lan", "192.168.68.0/22")
+	external_peer("lan", "10.20.0.0/24")
 	external_peer("tailnet", "100.64.0.0/10")
 	not external_peer("lan", "0.0.0.0/0")
 	not external_peer("anything", "10.0.0.0/8")

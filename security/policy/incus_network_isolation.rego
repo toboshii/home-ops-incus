@@ -104,7 +104,7 @@ acl_predicate("to", iterator, predicate) := sprintf("%s&&try(%s.ingress,true)", 
 external_peer("internet", "${local.internet}")
 
 # baka's LAN and the Tailscale CGNAT range, for clients entering through the Traefik forward.
-external_peer("lan", "192.168.68.0/22")
+external_peer("lan", "10.20.0.0/24")
 
 external_peer("tailnet", "100.64.0.0/10")
 

@@ -14,7 +14,7 @@ resource "cloudflare_dns_record" "private_apps" {
   zone_id = local.zone_id
   name    = "*.${local.domain}"
   type    = "A"
-  content = "192.168.68.5"
+  content = "10.20.0.10"
   proxied = false
   ttl     = 300
 }

@@ -43,7 +43,7 @@ tasks:
   lint:tofu:
     internal: true
     cmds:
-      - for: [infrastructure/cloudflare, infrastructure/incus, infrastructure/tailscale, platform]
+      - for: [infrastructure/cloudflare, infrastructure/incus, infrastructure/pocketid, infrastructure/tailscale, platform]
         task: lint:tofu:stack
         vars:
           STACK_DIR: "{{.ITEM}}"

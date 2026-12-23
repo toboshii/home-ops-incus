@@ -12,6 +12,8 @@ entryPoints:
     forwardedHeaders:
       trustedIPs: ["10.100.0.13/32"]
     http:
+      # Stops clients passing Remote_User as Remote-User.
+      aliasHeadersStrategy: delete
       tls:
         certResolver: cloudflare
         domains:

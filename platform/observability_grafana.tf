@@ -8,36 +8,33 @@ resource "incus_instance" "grafana" {
 
   # Disabled until the Hetzner Storage Box is set up:
   # "environment.HETZNER_STORAGE_METRICS_TOKEN" = var.hetzner_storage_metrics_token
-  # SQLite and the local admin login until Postgres, Authentik and ntfy are restored:
+  # SQLite until Postgres and ntfy are restored:
   # "environment.NTFY_GRAFANA_TOKEN" = var.ntfy_grafana_token
   # "environment.GF_DATABASE_TYPE" = "postgres"
   # "environment.GF_DATABASE_HOST" = "postgres.homelab.internal:5432"
   # "environment.GF_DATABASE_NAME" = "grafana"
   # "environment.GF_DATABASE_USER" = "grafana"
   # "environment.GF_DATABASE_PASSWORD" = var.postgres_grafana_password
-  # "environment.GF_AUTH_DISABLE_LOGIN_FORM" = "true"
-  # "environment.GF_AUTH_OAUTH_AUTO_LOGIN" = "true"
-  # "environment.GF_AUTH_GENERIC_OAUTH_ENABLED" = "true"
-  # "environment.GF_AUTH_GENERIC_OAUTH_NAME" = "authentik"
-  # "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_ID" = var.grafana_client_id
-  # "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET" = var.grafana_client_secret
-  # "environment.GF_AUTH_GENERIC_OAUTH_AUTH_URL" = "https://authentik.${var.domain}/application/o/authorize/"
-  # "environment.GF_AUTH_GENERIC_OAUTH_TOKEN_URL" = "https://authentik.${var.domain}/application/o/token/"
-  # "environment.GF_AUTH_GENERIC_OAUTH_API_URL" = "https://authentik.${var.domain}/application/o/userinfo/"
-  # "environment.GF_AUTH_GENERIC_OAUTH_SCOPES" = "openid profile email entitlements"
-  # "environment.GF_AUTH_SIGNOUT_REDIRECT_URL" = "https://authentik.${var.domain}/application/o/grafana/end-session/"
-  # "environment.GF_AUTH_GENERIC_OAUTH_USE_PKCE" = "true"
-  # "environment.GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH" = "contains(groups[*], 'grafana-admins') && 'GrafanaAdmin' || 'Viewer'"
-  # "environment.GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN" = "true"
   config = {
-    "limits.cpu"                                            = "2"
-    "limits.memory"                                         = "1GiB"
-    "environment.GF_PATHS_PROVISIONING"                     = "/etc/homelab/provisioning"
-    "environment.GF_SERVER_ROOT_URL"                        = "https://grafana.${var.domain}"
-    "environment.GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH" = "/etc/homelab/dashboards/infrastructure.json"
-    "environment.GF_PLUGINS_PREINSTALL_SYNC"                = "yesoreyeram-infinity-datasource@4.1.6"
-    "environment.GF_SECURITY_ADMIN_PASSWORD"                = var.grafana_admin_password
-    "environment.GF_SMTP_ENABLED"                           = "false"
+    "limits.cpu"                                                   = "2"
+    "limits.memory"                                                = "1GiB"
+    "environment.GF_PATHS_PROVISIONING"                            = "/etc/homelab/provisioning"
+    "environment.GF_SERVER_ROOT_URL"                               = "https://grafana.${var.domain}"
+    "environment.GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH"        = "/etc/homelab/dashboards/infrastructure.json"
+    "environment.GF_PLUGINS_PREINSTALL_SYNC"                       = "yesoreyeram-infinity-datasource@4.1.6"
+    "environment.GF_SECURITY_ADMIN_PASSWORD"                       = var.grafana_admin_password
+    "environment.GF_SMTP_ENABLED"                                  = "false"
+    "environment.GF_AUTH_GENERIC_OAUTH_ENABLED"                    = "true"
+    "environment.GF_AUTH_GENERIC_OAUTH_NAME"                       = "Pocket ID"
+    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_ID"                  = var.grafana_client_id
+    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET"              = var.grafana_client_secret
+    "environment.GF_AUTH_GENERIC_OAUTH_AUTH_URL"                   = "https://id.${var.domain}/authorize"
+    "environment.GF_AUTH_GENERIC_OAUTH_TOKEN_URL"                  = "https://id.${var.domain}/api/oidc/token"
+    "environment.GF_AUTH_GENERIC_OAUTH_API_URL"                    = "https://id.${var.domain}/api/oidc/userinfo"
+    "environment.GF_AUTH_GENERIC_OAUTH_SCOPES"                     = "openid profile email groups"
+    "environment.GF_AUTH_GENERIC_OAUTH_USE_PKCE"                   = "true"
+    "environment.GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH"        = "contains(groups[*], 'admins') && 'GrafanaAdmin' || 'Viewer'"
+    "environment.GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN" = "true"
   }
 
   device {

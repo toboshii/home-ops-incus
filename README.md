@@ -48,8 +48,8 @@ Applications run as containers and virtual machines on a single NixOS host runni
 <details>
 <summary><b>Security</b></summary>
 
-- Centralized application SSO through Authentik.
-- WebAuthn and TOTP multi-factor authentication.
+- Centralized application SSO through Pocket ID and Tinyauth.
+- Passkey-only sign-in.
 - Group-based authorization and application role mapping.
 - Certificate-based infrastructure administration.
 - Incoming and outgoing workload traffic blocked unless explicitly allowed.
@@ -136,7 +136,7 @@ Find every placeholder with `grep -rnE 'REPLACE_ME|example\.com|u000000|00000000
 | Boot disk and data disks | `infrastructure/nixos/disko.nix`, `infrastructure/nixos/disko-ssdtank.nix` |
 | Hetzner Storage Box user and host key | `platform/files/borgmatic/` |
 | age public key | `.sops.yaml` |
-| Host address (`192.168.68.5`) and LAN (`192.168.68.0/22`) | `infrastructure/nixos/configuration.nix`, `platform/network_acls.tf`, `platform/locals.tf` |
+| Host address (`10.20.0.10`) and LAN (`10.20.0.0/24`) | `infrastructure/nixos/configuration.nix`, `platform/network_acls.tf`, `platform/locals.tf` |
 
 The files in `secrets/` are blank, unencrypted templates. Create an age key:
 

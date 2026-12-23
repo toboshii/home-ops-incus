@@ -5,7 +5,7 @@ vars:
   MENU_ORDER: 3
   # hetzner: Disabled until the Hetzner Storage Box is set up.
   STACKS: [tailscale, incus, cloudflare]
-  HOST: root@192.168.68.5
+  HOST: root@10.20.0.10
 
 tasks:
   host:install:
@@ -67,3 +67,22 @@ tasks:
           STACK: "{{.ITEM}}"
           ACTION: apply
           ARGS: -auto-approve
+
+  identity:plan:
+    desc: Preview Pocket ID changes
+    cmd:
+      task: tofu
+      vars:
+        STACK: pocketid
+        ACTION: plan
+        ARGS: ""
+
+  identity:apply:
+    desc: Apply Pocket ID groups and clients
+    prompt: Apply Pocket ID changes?
+    cmd:
+      task: tofu
+      vars:
+        STACK: pocketid
+        ACTION: apply
+        ARGS: -auto-approve

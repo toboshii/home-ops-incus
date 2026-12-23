@@ -21,7 +21,7 @@ groups:
                 uid: metrics
               editorMode: code
               expr: |
-                1 - up{job!~"blackbox|network_probe"}
+                1 - up{job!~"blackbox|network_probe|openwrt"}
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
@@ -77,9 +77,9 @@ groups:
                 or absent_over_time(up{job="zfs"}[3m])
                 or absent_over_time(up{job="loki"}[3m])
                 # or absent_over_time(up{job="miniflux"}[3m])
-                # or absent_over_time(up{job="postgres-exporter"}[3m])
+                or absent_over_time(up{job="postgres-exporter"}[3m])
                 or absent_over_time(up{job="traefik"}[3m])
-                # or absent_over_time(up{job="valkey-exporter"}[3m])
+                or absent_over_time(up{job="valkey-exporter"}[3m])
                 or absent_over_time(up{job="victoriametrics"}[3m])
           - *reduce
           - *threshold
@@ -101,8 +101,8 @@ groups:
               !!merge <<: *model
               expr: |
                 label_replace(clamp_min(1 - cloudflared_tunnel_ha_connections{job="cloudflared"}, 0), "problem", "tunnel disconnected", "", "")
-                # or label_replace(1 - pg_up{job="postgres-exporter"}, "problem", "database unavailable", "", "")
-                # or label_replace(1 - redis_up{job="valkey-exporter"}, "problem", "cache unavailable", "", "")
+                or label_replace(1 - pg_up{job="postgres-exporter"}, "problem", "database unavailable", "", "")
+                or label_replace(1 - redis_up{job="valkey-exporter"}, "problem", "cache unavailable", "", "")
           - *reduce
           - *threshold
         noDataState: OK
@@ -136,7 +136,7 @@ groups:
           resolved_summary: '{{ $labels.job }} · {{ if eq $labels.problem "broken feeds" }}broken feeds alert cleared{{ else }}no new {{ if eq $labels.problem "database deadlocks" }}deadlocks{{ else if eq $labels.problem "cache evictions" }}evictions{{ else }}failures{{ end }} in the last 5m{{ end }}'
         labels:
           severity: warning
-        isPaused: true
+        isPaused: false
       - uid: metrics-ingestion-failed
         title: "Observability: ingestion failures"
         condition: C

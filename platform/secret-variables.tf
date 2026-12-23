@@ -23,3 +23,83 @@ variable "incus_metrics_key" {
   type      = string
   sensitive = true
 }
+
+variable "paperless_db_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "postgres_authentik_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "postgres_exporter_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "postgres_grafana_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "postgres_immich_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "postgres_mail_archiver_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "postgres_miniflux_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "postgres_ntfy_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "postgres_superuser_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "postgres_vaultwarden_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "grafana_client_id" {
+  type      = string
+  sensitive = true
+}
+
+variable "grafana_client_secret" {
+  type      = string
+  sensitive = true
+}
+
+variable "pocket_id_api_key" {
+  type      = string
+  sensitive = true
+}
+
+variable "pocket_id_encryption_key" {
+  type      = string
+  sensitive = true
+}
+
+variable "tinyauth_client_id" {
+  type      = string
+  sensitive = true
+}
+
+variable "tinyauth_client_secret" {
+  type      = string
+  sensitive = true
+}

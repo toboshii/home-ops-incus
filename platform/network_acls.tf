@@ -4,8 +4,9 @@ locals {
   acl_external_peers = {
     internet       = local.internet
     host           = cidrhost(local.subnet, 1)
-    incus          = "192.168.68.5"
-    lan            = "192.168.68.0/22"
+    incus          = "10.20.0.10"
+    router         = "10.20.0.1"
+    lan            = "10.20.0.0/24"
     tailnet        = "100.64.0.0/10"
     cloudflare_dns = "1.1.1.1"
     quad9_dns      = "9.9.9.9"
@@ -21,19 +22,16 @@ locals {
     # { from = "alloy", to = "miniflux", port = "8080" },
     { from = "alloy", to = "traefik", port = "8082" },
     { from = "alloy", to = "grafana", port = "3000" },
-    # { from = "alloy", to = "postgres-exporter", port = "9187" },
-    # { from = "alloy", to = "valkey-exporter", port = "9121" },
+    { from = "alloy", to = "postgres-exporter", port = "9187" },
+    { from = "alloy", to = "valkey-exporter", port = "9121" },
     { from = "alloy", to = "cloudflared", port = "2000" },
     { from = "alloy", to = "traefik", port = "443" },
+    { from = "alloy", to = "router", port = "9101" },
+    { from = "alloy", to = "router", port = "53", protocol = "udp" },
     { from = "alloy", to = "cloudflare_dns", port = "53", protocol = "udp" },
     { from = "alloy", to = "cloudflare_dns", protocol = "icmp4" },
     { from = "alloy", to = "quad9_dns", protocol = "icmp4" },
-
-    # Authentik
-    # { from = "authentik", to = "postgres", port = "5432" },
-    # { from = "authentik-worker", to = "postgres", port = "5432" },
-    # { from = "authentik-worker", to = "internet", port = "443" },
-    # { from = "authentik-worker", to = "traefik", port = "443" },
+    { from = "router", to = "alloy", port = "1514" },
 
     # Backup
     # Disabled until the Hetzner Storage Box is set up.
@@ -51,7 +49,8 @@ locals {
     { from = "grafana", to = "victoriametrics", port = "8428" },
     { from = "grafana", to = "loki", port = "3100" },
     # { from = "grafana", to = "ntfy", port = "8080", ingress = false },
-    # { from = "grafana", to = "traefik", port = "443" },
+    # Pocket ID's public address resolves to Traefik inside the lab.
+    { from = "grafana", to = "traefik", port = "443" },
     { from = "grafana", to = "internet", port = "443" },
 
     # Immich
@@ -69,7 +68,6 @@ locals {
 
     # Miniflux
     # { from = "miniflux", to = "postgres", port = "5432" },
-    # Authentik's public issuer resolves to Traefik inside the lab.
     # { from = "miniflux", to = "traefik", port = "443" },
     # { from = "miniflux", to = "internet", port = "80,443" },
 
@@ -91,12 +89,16 @@ locals {
     # { from = "paperless", to = "internet", port = "443" },
 
     # Exporters
-    # { from = "postgres-exporter", to = "postgres", port = "5432" },
-    # { from = "valkey-exporter", to = "valkey", port = "6379" },
+    { from = "postgres-exporter", to = "postgres", port = "5432" },
+    { from = "valkey-exporter", to = "valkey", port = "6379" },
+
+    # Tinyauth
+    { from = "tinyauth", to = "traefik", port = "443" },
 
     # Traefik
     # { from = "traefik", to = "miniflux", port = "8080" },
-    # { from = "traefik", to = "authentik", port = "9000" },
+    { from = "traefik", to = "pocket-id", port = "1411" },
+    { from = "traefik", to = "tinyauth", port = "3000" },
     # { from = "traefik", to = "immich", port = "2283" },
     # { from = "traefik", to = "vaultwarden", port = "80" },
     # { from = "traefik", to = "ntfy", port = "8080" },

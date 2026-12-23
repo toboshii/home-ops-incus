@@ -1,11 +1,17 @@
 resource "tailscale_acl" "tailnet" {
   acl = jsonencode({
     grants = [
-      # Allow all connections.
+      # Everything except the router. Grants cannot exclude, so new tags and subnet routes must be added here.
       {
-        src = ["*"]
-        dst = ["*"]
+        src = ["autogroup:member", "tag:server", "tag:komodo", "tag:incus"]
+        dst = ["autogroup:member", "tag:server", "tag:komodo", "tag:incus", "10.20.0.10/32", "autogroup:internet"]
         ip  = ["*"]
+      },
+      # Router administration: SSH, HTTPS and AdGuard Home.
+      {
+        src = ["autogroup:owner", "autogroup:admin"]
+        dst = ["tag:router"]
+        ip  = ["tcp:22", "tcp:443", "tcp:3000"]
       },
     ]
 
@@ -23,12 +29,21 @@ resource "tailscale_acl" "tailnet" {
       "tag:server" = []
       "tag:komodo" = []
       "tag:incus"  = ["autogroup:owner", "autogroup:admin"]
+      "tag:router" = ["autogroup:owner", "autogroup:admin"]
     }
+
+    tests = [
+      {
+        src    = "tag:incus"
+        accept = ["tag:server:22", "10.20.0.10:443"]
+        deny   = ["tag:router:22", "tag:router:443", "tag:router:3000"]
+      },
+    ]
 
     # baka advertises its own address so tailnet clients reach Traefik through it.
     autoApprovers = {
       routes = {
-        "192.168.68.5/32" = ["tag:incus"]
+        "10.20.0.10/32" = ["tag:incus"]
       }
     }
 
@@ -56,5 +71,5 @@ resource "tailscale_tailnet_settings" "tailnet" {
 # Tailnet clients resolve the homelab domain through CoreDNS on baka and skip the tunnel.
 resource "tailscale_dns_split_nameservers" "homelab" {
   domain      = var.domain
-  nameservers = ["192.168.68.5"]
+  nameservers = ["10.20.0.10"]
 }

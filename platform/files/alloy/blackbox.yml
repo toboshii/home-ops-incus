@@ -19,5 +19,5 @@ modules:
     prober: http
     timeout: 5s
     http:
-      valid_status_codes: [200]
+      valid_status_codes: [200, 204]
       follow_redirects: false

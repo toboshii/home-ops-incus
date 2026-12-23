@@ -77,17 +77,26 @@ resource "incus_storage_volume" "traefik_config" {
   }
 }
 
-# LAN and Tailscale clients reach Traefik on baka's address.
-resource "incus_network_forward" "traefik" {
+# Incus allows one forward per address, so Traefik and router syslog share baka's.
+resource "incus_network_forward" "baka" {
   project        = "default"
   network        = local.nics.traefik.network
   listen_address = local.acl_peers.incus
 
-  ports = [{
-    description    = "Traefik"
-    protocol       = "tcp"
-    listen_port    = "443"
-    target_port    = "443"
-    target_address = local.addresses.traefik
-  }]
+  ports = [
+    {
+      description    = "Traefik"
+      protocol       = "tcp"
+      listen_port    = "443"
+      target_port    = "443"
+      target_address = local.addresses.traefik
+    },
+    {
+      description    = "Router syslog"
+      protocol       = "tcp"
+      listen_port    = "1514"
+      target_port    = "1514"
+      target_address = local.addresses.alloy
+    },
+  ]
 }

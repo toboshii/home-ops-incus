@@ -3,13 +3,13 @@ locals {
 
   services = {
     # Disabled while only the network stack runs; restore with the files in platform/disabled/.
-    # postgres                  = 10
+    postgres = 10
     # miniflux                  = 11
     traefik     = 12
     cloudflared = 13
-    # valkey                    = 14
-    # authentik                 = 15
-    # "authentik-worker"        = 16
+    valkey      = 14
+    "pocket-id" = 15
+    tinyauth    = 16
     # immich                    = 17
     # "immich-machine-learning" = 18
     # vaultwarden               = 19
@@ -17,12 +17,12 @@ locals {
     # paperless                 = 21
     # "mail-archiver"           = 22
     # openclaw                  = 23
-    victoriametrics = 25
-    loki            = 26
-    alloy           = 27
-    grafana         = 28
-    # "postgres-exporter"       = 29
-    # "valkey-exporter"         = 30
+    victoriametrics     = 25
+    loki                = 26
+    alloy               = 27
+    grafana             = 28
+    "postgres-exporter" = 29
+    "valkey-exporter"   = 30
     # omniroute                 = 31
     whoami = 32
   }

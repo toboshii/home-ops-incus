@@ -5,7 +5,7 @@
   ...
 }:
 let
-  address = "192.168.68.5";
+  address = "10.20.0.10";
   # Samba user names. Set passwords once on baka with `smbpasswd -a <user>`.
   shareUsers = [
     "toboshii"
@@ -76,9 +76,9 @@ in
     };
     networks."20-br0" = {
       matchConfig.Name = "br0";
-      address = [ "${address}/22" ];
-      gateway = [ "192.168.68.1" ];
-      dns = [ "192.168.68.1" ];
+      address = [ "${address}/24" ];
+      gateway = [ "10.20.0.1" ];
+      dns = [ "10.20.0.1" ];
       linkConfig.RequiredForOnline = "routable";
     };
   };
@@ -125,6 +125,8 @@ in
       "--advertise-tags=tag:incus"
       "--accept-dns=false"
     ];
+    # extraUpFlags only apply at login; this follows address changes.
+    extraSetFlags = [ "--advertise-routes=${address}/32" ];
   };
 
   virtualisation.incus = {

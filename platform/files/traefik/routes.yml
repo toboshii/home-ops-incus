@@ -1,15 +1,38 @@
 # The full app routes are in platform/disabled/routes.yml.
 http:
   routers:
+    pocket-id:
+      rule: "Host(`id.example.com`)"
+      entryPoints: [websecure]
+      service: pocket-id
+    tinyauth:
+      rule: "Host(`auth.example.com`)"
+      entryPoints: [websecure]
+      service: tinyauth
     whoami:
       rule: "Host(`whoami.example.com`)"
       entryPoints: [websecure]
+      middlewares: [tinyauth]
       service: whoami
     grafana:
       rule: "Host(`grafana.example.com`) && !PathPrefix(`/metrics`)"
       entryPoints: [websecure]
       service: grafana
+  middlewares:
+    tinyauth:
+      forwardAuth:
+        address: http://tinyauth.homelab.internal:3000/api/auth/traefik
+        trustForwardHeader: false
+        authResponseHeaders: [Remote-User, Remote-Name, Remote-Email, Remote-Groups, Remote-Sub]
   services:
+    pocket-id:
+      loadBalancer:
+        servers:
+          - url: http://pocket-id.homelab.internal:1411
+    tinyauth:
+      loadBalancer:
+        servers:
+          - url: http://tinyauth.homelab.internal:3000
     whoami:
       loadBalancer:
         servers:

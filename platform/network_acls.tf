@@ -7,6 +7,7 @@ locals {
     incus          = "10.20.0.10"
     router         = "10.20.0.1"
     lan            = "10.20.0.0/24"
+    clients        = "10.30.0.0/24"
     tailnet        = "100.64.0.0/10"
     cloudflare_dns = "1.1.1.1"
     quad9_dns      = "9.9.9.9"
@@ -122,6 +123,7 @@ locals {
     { from = "host", to = "traefik", port = "443" },
     { from = "traefik", to = "whoami", port = "80" },
     { from = "lan", to = "traefik", port = "443" },
+    { from = "clients", to = "traefik", port = "443" },
     { from = "tailnet", to = "traefik", port = "443" },
     { from = "host", to = "loki", port = "3100" },
   ]

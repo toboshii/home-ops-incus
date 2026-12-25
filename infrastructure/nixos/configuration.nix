@@ -74,8 +74,25 @@ in
       networkConfig.Bridge = "br0";
       linkConfig.RequiredForOnline = "enslaved";
     };
+    # The uplink is a VLAN trunk: the Deco port carries VLAN 20 tagged and nothing untagged.
+    netdevs."20-br0.20" = {
+      netdevConfig = {
+        Name = "br0.20";
+        Kind = "vlan";
+      };
+      vlanConfig.Id = 20;
+    };
     networks."20-br0" = {
       matchConfig.Name = "br0";
+      vlan = [ "br0.20" ];
+      networkConfig = {
+        LinkLocalAddressing = "no";
+        IPv6AcceptRA = false;
+      };
+      linkConfig.RequiredForOnline = "carrier";
+    };
+    networks."30-br0.20" = {
+      matchConfig.Name = "br0.20";
       address = [ "${address}/24" ];
       gateway = [ "10.20.0.1" ];
       dns = [ "10.20.0.1" ];

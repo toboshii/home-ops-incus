@@ -198,6 +198,67 @@ loki.source.syslog "openwrt" {
 	forward_to = [loki.write.native.receiver]
 }
 
+loki.relabel "deco" {
+	forward_to = []
+
+	rule {
+		source_labels = ["__syslog_message_hostname"]
+		target_label  = "node"
+	}
+
+	rule {
+		source_labels = ["__syslog_message_app_name"]
+		target_label  = "app"
+	}
+
+	rule {
+		source_labels = ["__syslog_message_severity"]
+		target_label  = "severity"
+	}
+}
+
+// The Decos send UDP because their logread does not delimit messages over TCP.
+loki.source.syslog "deco" {
+	listener {
+		address       = "0.0.0.0:1514"
+		protocol      = "udp"
+		syslog_format = "rfc3164"
+		labels        = {job = "deco", service_name = "deco"}
+	}
+
+	relabel_rules = loki.relabel.deco.rules
+	forward_to    = [loki.process.deco.receiver]
+}
+
+// Drop Wi-Fi steering and radio debug noise, about 97% of all lines.
+loki.process "deco" {
+	stage.match {
+		selector = `{app="nrd"}`
+
+		stage.drop {
+			expression = `^(estimatorPerformMeasurement:|qca_send_rrm_beacon_req |bcnrpt_append_chan_report:|nr_get_mesh_channel |wlanifBSteerEventsHandleBeaconReport:|triggerMonSteering:|stadbEntry_modifyTriggerThreshold:|ar_pat_calc_cand_datarate\[|ar_apinfo_collect\[|estimatorCmnHandleBeaconReportEvent:|estimatorDot11kIterateCB:)`
+		}
+	}
+
+	stage.match {
+		selector = `{app="awn"}`
+
+		stage.drop {
+			expression = `lxdebug|_uci_get_record_mode_value:|fail to get (record_channel|auto_bandwidth)_?\w* record_mode`
+		}
+	}
+
+	stage.match {
+		selector = `{app="/usr/bin/apsd"}`
+
+		stage.drop {
+			expression = `^path_selection_init_path_quota:`
+		}
+	}
+
+	forward_to = [loki.write.native.receiver]
+}
+
 loki.write "native" {
 	endpoint {
 		url = "http://loki.homelab.internal:3100/loki/api/v1/push"

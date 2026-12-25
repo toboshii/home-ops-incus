@@ -79,3 +79,36 @@ groups:
         labels:
           severity: critical
         isPaused: false
+
+      # Units keep 9 to 14 lines a minute. Only units that sent logs in the last day are checked.
+      - uid: deco-logs
+        title: "Deco: logs stopped"
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              datasource:
+                type: loki
+                uid: logs
+              editorMode: code
+              expr: |
+                sum by (node) (count_over_time({job="deco"}[1d]))
+                unless sum by (node) (count_over_time({job="deco"}[30m]))
+              instant: true
+              queryType: instant
+              refId: A
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: '{{ $labels.node }} · logs stopped'
+          description: No syslog received for 30m
+        labels:
+          severity: warning
+        isPaused: false

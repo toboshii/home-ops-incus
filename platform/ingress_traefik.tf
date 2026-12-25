@@ -77,7 +77,7 @@ resource "incus_storage_volume" "traefik_config" {
   }
 }
 
-# Incus allows one forward per address, so Traefik and router syslog share baka's.
+# Incus allows one forward per address, so Traefik and syslog share baka's.
 resource "incus_network_forward" "baka" {
   project        = "default"
   network        = local.nics.traefik.network
@@ -94,6 +94,13 @@ resource "incus_network_forward" "baka" {
     {
       description    = "Router syslog"
       protocol       = "tcp"
+      listen_port    = "1514"
+      target_port    = "1514"
+      target_address = local.addresses.alloy
+    },
+    {
+      description    = "Deco syslog"
+      protocol       = "udp"
       listen_port    = "1514"
       target_port    = "1514"
       target_address = local.addresses.alloy

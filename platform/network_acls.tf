@@ -37,6 +37,8 @@ locals {
     { from = "alloy", to = "cloudflare_dns", protocol = "icmp4" },
     { from = "alloy", to = "quad9_dns", protocol = "icmp4" },
     { from = "router", to = "alloy", port = "1514" },
+    { from = "deco_main", to = "alloy", port = "1514", protocol = "udp" },
+    { from = "deco_relay", to = "alloy", port = "1514", protocol = "udp" },
 
     # Backup
     # Disabled until the Hetzner Storage Box is set up.

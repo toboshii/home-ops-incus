@@ -96,8 +96,8 @@ groups:
                 uid: logs
               editorMode: code
               expr: |
-                sum by (node) (count_over_time({job="deco"}[1d]))
-                unless sum by (node) (count_over_time({job="deco"}[30m]))
+                sum by (node) (count_over_time({job="deco", node=~"deco-main|deco-relay"}[1d]))
+                unless sum by (node) (count_over_time({job="deco", node=~"deco-main|deco-relay"}[30m]))
               instant: true
               queryType: instant
               refId: A

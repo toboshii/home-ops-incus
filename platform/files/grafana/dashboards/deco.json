@@ -1239,7 +1239,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "((bottomk_last(5, max by (mac) (deco_station_signal_dbm{job=\"deco\",role=\"client\"}))) * on (mac) group_left (hostname) (topk by (mac) (1, max by (mac,hostname) (dnsmasq_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})) * 0 + 1)) or label_replace((bottomk_last(5, max by (mac) (deco_station_signal_dbm{job=\"deco\",role=\"client\"}))) unless on (mac) topk by (mac) (1, max by (mac,hostname) (dnsmasq_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})), \"hostname\", \"$1\", \"mac\", \"(.+)\")",
+          "expr": "((bottomk_last(5, max by (mac) (deco_station_signal_dbm{job=\"deco\",role=\"client\"}))) * on (mac) group_left (hostname) (topk by (mac) (1, max by (mac,hostname) (openwrt_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})) * 0 + 1)) or label_replace((bottomk_last(5, max by (mac) (deco_station_signal_dbm{job=\"deco\",role=\"client\"}))) unless on (mac) topk by (mac) (1, max by (mac,hostname) (openwrt_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})), \"hostname\", \"$1\", \"mac\", \"(.+)\")",
           "legendFormat": "{{hostname}}"
         }
       ],
@@ -1291,7 +1291,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "((topk_avg(5, 8 * sum by (mac) (rate(deco_client_receive_bytes_total{job=\"deco\",node=\"deco-main\"}[$__rate_interval]) + rate(deco_client_transmit_bytes_total{job=\"deco\",node=\"deco-main\"}[$__rate_interval])) and on (mac) max by (mac) (last_over_time(deco_station_signal_dbm{job=\"deco\",role=\"client\"}[$__range])))) * on (mac) group_left (hostname) (topk by (mac) (1, max by (mac,hostname) (dnsmasq_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})) * 0 + 1)) or label_replace((topk_avg(5, 8 * sum by (mac) (rate(deco_client_receive_bytes_total{job=\"deco\",node=\"deco-main\"}[$__rate_interval]) + rate(deco_client_transmit_bytes_total{job=\"deco\",node=\"deco-main\"}[$__rate_interval])) and on (mac) max by (mac) (last_over_time(deco_station_signal_dbm{job=\"deco\",role=\"client\"}[$__range])))) unless on (mac) topk by (mac) (1, max by (mac,hostname) (dnsmasq_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})), \"hostname\", \"$1\", \"mac\", \"(.+)\")",
+          "expr": "((topk_avg(5, 8 * sum by (mac) (rate(deco_client_receive_bytes_total{job=\"deco\",node=\"deco-main\"}[$__rate_interval]) + rate(deco_client_transmit_bytes_total{job=\"deco\",node=\"deco-main\"}[$__rate_interval])) and on (mac) max by (mac) (last_over_time(deco_station_signal_dbm{job=\"deco\",role=\"client\"}[$__range])))) * on (mac) group_left (hostname) (topk by (mac) (1, max by (mac,hostname) (openwrt_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})) * 0 + 1)) or label_replace((topk_avg(5, 8 * sum by (mac) (rate(deco_client_receive_bytes_total{job=\"deco\",node=\"deco-main\"}[$__rate_interval]) + rate(deco_client_transmit_bytes_total{job=\"deco\",node=\"deco-main\"}[$__rate_interval])) and on (mac) max by (mac) (last_over_time(deco_station_signal_dbm{job=\"deco\",role=\"client\"}[$__range])))) unless on (mac) topk by (mac) (1, max by (mac,hostname) (openwrt_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})), \"hostname\", \"$1\", \"mac\", \"(.+)\")",
           "legendFormat": "{{hostname}}"
         }
       ],
@@ -1344,7 +1344,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "((max by (mac,node,band) (deco_station_signal_dbm{job=\"deco\",role=\"client\"})) * on (mac) group_left (hostname) (topk by (mac) (1, max by (mac,hostname) (dnsmasq_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})) * 0 + 1)) or label_replace((max by (mac,node,band) (deco_station_signal_dbm{job=\"deco\",role=\"client\"})) unless on (mac) topk by (mac) (1, max by (mac,hostname) (dnsmasq_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})), \"hostname\", \"$1\", \"mac\", \"(.+)\")",
+          "expr": "((max by (mac,node,band) (deco_station_signal_dbm{job=\"deco\",role=\"client\"})) * on (mac) group_left (hostname) (topk by (mac) (1, max by (mac,hostname) (openwrt_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})) * 0 + 1)) or label_replace((max by (mac,node,band) (deco_station_signal_dbm{job=\"deco\",role=\"client\"})) unless on (mac) topk by (mac) (1, max by (mac,hostname) (openwrt_dhcp_lease_info{job=\"openwrt\",hostname!~\"|[*]\"})), \"hostname\", \"$1\", \"mac\", \"(.+)\")",
           "instant": true,
           "range": false,
           "format": "table"

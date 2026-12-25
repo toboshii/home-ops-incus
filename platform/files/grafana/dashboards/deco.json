@@ -1621,7 +1621,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{job=\"deco\"}",
+          "expr": "{job=\"deco\"} | line_format \"{{.node}} {{.app}}: {{__line__}}\"",
           "queryType": "range"
         }
       ],

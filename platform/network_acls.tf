@@ -8,6 +8,7 @@ locals {
     router         = "10.20.0.1"
     lan            = "10.20.0.0/24"
     clients        = "10.30.0.0/24"
+    decos          = "10.30.0.11,10.30.0.12"
     tailnet        = "100.64.0.0/10"
     cloudflare_dns = "1.1.1.1"
     quad9_dns      = "9.9.9.9"
@@ -28,6 +29,7 @@ locals {
     { from = "alloy", to = "cloudflared", port = "2000" },
     { from = "alloy", to = "traefik", port = "443" },
     { from = "alloy", to = "router", port = "9101" },
+    { from = "alloy", to = "decos", port = "9101" },
     { from = "alloy", to = "router", port = "53", protocol = "udp" },
     { from = "alloy", to = "cloudflare_dns", port = "53", protocol = "udp" },
     { from = "alloy", to = "cloudflare_dns", protocol = "icmp4" },

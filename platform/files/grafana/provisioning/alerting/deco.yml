@@ -1,0 +1,81 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: deco
+    folder: Alerts
+    interval: 1m
+    rules:
+      - uid: deco-filter
+        title: "Deco: VLAN 20 tag filter missing"
+        condition: C
+        data:
+          - &query
+            refId: A
+            datasourceUid: metrics
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model: &model
+              datasource:
+                type: prometheus
+                uid: metrics
+              editorMode: code
+              expr: 1 - max(deco_trunk_filter_up{job="deco"})
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - &reduce
+            refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              settings:
+                mode: dropNN
+              type: reduce
+          - &threshold
+            refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $B > 0
+              refId: C
+              type: math
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: Deco · VLAN 20 tag filter missing
+          description: Clients can tag themselves into VLAN 20
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: deco-watcher
+        title: "Deco: VLAN 20 watcher stopped"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: 1 - max by (node) (deco_trunk_watcher_up{job="deco"})
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: '{{ $labels.node }} · VLAN 20 watcher stopped'
+          description: The trunk will not recover from a network reload
+        labels:
+          severity: critical
+        isPaused: false

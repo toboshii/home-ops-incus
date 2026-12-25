@@ -48,6 +48,15 @@ prometheus.scrape "openwrt" {
 	forward_to = [prometheus.remote_write.native.receiver]
 }
 
+prometheus.scrape "deco" {
+	targets = [
+		{__address__ = "10.30.0.11:9101", job = "deco", node = "deco-main"},
+		{__address__ = "10.30.0.12:9101", job = "deco", node = "deco-relay"},
+	]
+	metrics_path = "/cgi-bin/metrics"
+	forward_to   = [prometheus.remote_write.native.receiver]
+}
+
 local.file "blackbox" {
 	filename = "/etc/alloy/blackbox.yml"
 }

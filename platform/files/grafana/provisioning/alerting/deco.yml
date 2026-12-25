@@ -112,3 +112,23 @@ groups:
         labels:
           severity: warning
         isPaused: false
+
+      - uid: deco-backhaul-drops
+        title: "Deco: backhaul dropping frames"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: max by (node, device) (increase(node_network_transmit_drop_total{job="deco", device=~"ath(12|13|22|23)"}[5m])) > bool 1000
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: '{{ $labels.node }} · backhaul dropping frames'
+          description: 'Above 1000 dropped frames in 5m · {{ $labels.device }}'
+        labels:
+          severity: warning
+        isPaused: false

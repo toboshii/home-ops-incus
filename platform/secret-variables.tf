@@ -113,3 +113,28 @@ variable "tinyauth_client_secret" {
   type      = string
   sensitive = true
 }
+
+variable "ntfy_database_url" {
+  type      = string
+  sensitive = true
+}
+
+variable "ntfy_grafana_hash" {
+  type      = string
+  sensitive = true
+}
+
+variable "ntfy_grafana_token" {
+  type      = string
+  sensitive = true
+}
+
+variable "ntfy_reader_hash" {
+  type      = string
+  sensitive = true
+}
+
+variable "ntfy_web_push_keys" {
+  type      = string
+  sensitive = true
+}

@@ -17,18 +17,17 @@ resource "incus_instance" "ntfy" {
     "environment.NTFY_BASE_URL"               = "https://ntfy.${var.domain}"
     "environment.NTFY_LISTEN_HTTP"            = ":8080"
     "environment.NTFY_AUTH_DEFAULT_ACCESS"    = "deny-all"
-    "environment.NTFY_AUTH_ACCESS"            = "grafana:grafana:wo,authentik:authentik:wo,reader:grafana:ro,reader:authentik:ro"
+    "environment.NTFY_AUTH_ACCESS"            = "grafana:grafana:wo,reader:grafana:ro"
     "environment.NTFY_ENABLE_LOGIN"           = "true"
     "environment.NTFY_REQUIRE_LOGIN"          = "true"
     "environment.NTFY_ENABLE_SIGNUP"          = "false"
     "environment.NTFY_ENABLE_RESERVATIONS"    = "false"
     "environment.NTFY_BEHIND_PROXY"           = "true"
     "environment.NTFY_CACHE_DURATION"         = "72h"
-    "environment.NTFY_UPSTREAM_BASE_URL"      = "https://ntfy.sh"
     "environment.NTFY_WEB_PUSH_EMAIL_ADDRESS" = "homelab@${var.domain}"
     "environment.NTFY_DATABASE_URL"           = var.ntfy_database_url
-    "environment.NTFY_AUTH_USERS"             = "reader:${var.ntfy_reader_hash}:user,grafana:${var.ntfy_grafana_hash}:user,authentik:${var.ntfy_authentik_hash}:user"
-    "environment.NTFY_AUTH_TOKENS"            = "grafana:${var.ntfy_grafana_token},authentik:${var.ntfy_authentik_token}"
+    "environment.NTFY_AUTH_USERS"             = "reader:${var.ntfy_reader_hash}:user,grafana:${var.ntfy_grafana_hash}:user"
+    "environment.NTFY_AUTH_TOKENS"            = "grafana:${var.ntfy_grafana_token}"
     "environment.NTFY_WEB_PUSH_PUBLIC_KEY"    = yamldecode(var.ntfy_web_push_keys)["web-push-public-key"]
     "environment.NTFY_WEB_PUSH_PRIVATE_KEY"   = yamldecode(var.ntfy_web_push_keys)["web-push-private-key"]
   }
@@ -38,17 +37,4 @@ resource "incus_instance" "ntfy" {
     type       = "nic"
     properties = local.nics.ntfy
   }
-
 }
-
-resource "incus_storage_volume" "ntfy_config" {
-  lifecycle {
-    prevent_destroy = true
-  }
-
-  name    = "ntfy-config"
-  project = local.project
-  pool    = local.pool
-
-}
-

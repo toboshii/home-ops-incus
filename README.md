@@ -86,7 +86,7 @@ Applications run as containers and virtual machines on a single NixOS host runni
 - Network traffic, latency and Wi-Fi monitoring.
 - Centralized Incus events, router logs and backup logs.
 - Grafana dashboards and alerting.
-- Infrastructure, backup and authentication event notifications through ntfy.
+- Alert notifications through ntfy.
 
 </details>
 

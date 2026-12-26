@@ -135,12 +135,12 @@ prometheus.exporter.blackbox "native" {
 	// 	labels  = {service = "miniflux", path = "lab", __param_hostname = "miniflux.example.com"}
 	// }
 
-	// target {
-	// 	name    = "ntfy"
-	// 	address = "https://traefik.homelab.internal/v1/health"
-	// 	module  = "https"
-	// 	labels  = {service = "ntfy", path = "lab", __param_hostname = "ntfy.example.com"}
-	// }
+	target {
+		name    = "ntfy"
+		address = "https://traefik.homelab.internal/v1/health"
+		module  = "https"
+		labels  = {service = "ntfy", path = "lab", __param_hostname = "ntfy.example.com"}
+	}
 
 	// target {
 	// 	name    = "omniroute"

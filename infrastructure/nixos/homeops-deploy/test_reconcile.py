@@ -379,6 +379,19 @@ class Parts(unittest.TestCase):
                 unlocked,
             )
 
+    def test_waits_for_ci_only_after_a_webhook(self):
+        with (
+            tempfile.NamedTemporaryFile() as trigger,
+            mock.patch.object(reconcile, "TRIGGER", Path(trigger.name)),
+            mock.patch.object(reconcile, "CI_INTERVAL", 0),
+            mock.patch.object(reconcile, "passed_ci") as passed_ci,
+        ):
+            passed_ci.side_effect = [False, False, True]
+            self.assertTrue(reconcile.wait_for_ci("one"))
+            os.utime(trigger.name, (0, 0))
+            passed_ci.side_effect = [False]
+            self.assertFalse(reconcile.wait_for_ci("one"))
+
     def test_waits_for_a_router_deploy(self):
         run = mock.Mock(
             side_effect=[result("python3\0/etc/deploy.py\0"), result("sleep")]

@@ -26,6 +26,8 @@ NTFY_URL = "http://10.100.0.20:8080/homeops"
 SECRETS_FILE = os.environ.get("SECRETS_FILE", "")
 STATE = Path("/var/lib/homeops-deploy")
 CURRENT_SYSTEM = Path("/run/current-system")
+# The webhook touches this file.
+TRIGGER = Path("/run/webhook/homeops")
 # In the order they are applied. Pocket ID runs on the platform.
 STACKS = {
     "tailscale": ("infrastructure/tailscale", "infrastructure"),
@@ -50,6 +52,8 @@ FAILING_AFTER = 900
 HEALTH_TIMEOUT = 300
 HEALTH_INTERVAL = 10
 ROUTER_TIMEOUT = 1800
+CI_TIMEOUT = 60
+CI_INTERVAL = 5
 
 SECRETS = {}
 
@@ -185,6 +189,20 @@ def fetch():
 def passed_ci(commit):
     query = f"head_sha={commit}&branch=main&event=push&status=success&per_page=1"
     return github(f"actions/workflows/checks.yml/runs?{query}")["total_count"] > 0
+
+
+def triggered():
+    """Returns the time of the last webhook."""
+    return TRIGGER.stat().st_mtime if TRIGGER.exists() else 0
+
+
+def wait_for_ci(commit):
+    """GitHub can send the webhook before its API lists the successful run."""
+    while not passed_ci(commit):
+        if time.time() - triggered() > CI_TIMEOUT:
+            return False
+        time.sleep(CI_INTERVAL)
+    return True
 
 
 def checkout(commit):
@@ -602,7 +620,7 @@ def reconcile():
     send_notifications()
     newest = fetch()
     commit = read("commit")
-    if newest != commit and passed_ci(newest):
+    if newest != commit and wait_for_ci(newest):
         commit = newest
     if not commit:
         return
@@ -685,4 +703,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    while True:
+        started = time.time()
+        code = main()
+        # systemd ignores a webhook that arrives during a run.
+        if triggered() <= started:
+            sys.exit(code)

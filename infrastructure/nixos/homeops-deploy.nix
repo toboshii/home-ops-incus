@@ -81,6 +81,13 @@ in
                     {
                       "match": {
                         "type": "value",
+                        "value": "checks",
+                        "parameter": { "source": "payload", "name": "workflow_run.name" }
+                      }
+                    },
+                    {
+                      "match": {
+                        "type": "value",
                         "value": "success",
                         "parameter": { "source": "payload", "name": "workflow_run.conclusion" }
                       }

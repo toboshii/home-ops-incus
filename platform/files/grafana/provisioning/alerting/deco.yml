@@ -80,6 +80,26 @@ groups:
           severity: critical
         isPaused: false
 
+      - uid: deco-reboot
+        title: "Deco: rebooted"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: time() - max by (node) (node_boot_time_seconds{job="deco"}) < bool 900
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: '{{ $labels.node }} · rebooted'
+          description: Booted in the last 15m
+        labels:
+          severity: warning
+        isPaused: false
+
       # Units keep 9 to 14 lines a minute. Only units that sent logs in the last day are checked.
       - uid: deco-logs
         title: "Deco: logs stopped"

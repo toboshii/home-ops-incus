@@ -12,3 +12,5 @@ scan:
     - .direnv
     - .git
     - .opencode
+    # Package recipes bundled with Nix images, not installed software.
+    - nix/store/*-source/pkgs

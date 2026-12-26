@@ -24,6 +24,16 @@ variable "incus_metrics_key" {
   sensitive = true
 }
 
+variable "netops_deploy_github_token" {
+  type      = string
+  sensitive = true
+}
+
+variable "netops_deploy_ssh_key" {
+  type      = string
+  sensitive = true
+}
+
 variable "paperless_db_password" {
   type      = string
   sensitive = true

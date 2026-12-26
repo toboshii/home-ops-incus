@@ -78,6 +78,10 @@ locals {
     # { from = "miniflux", to = "traefik", port = "443" },
     # { from = "miniflux", to = "internet", port = "80,443" },
 
+    # Netops deploy
+    { from = "netops-deploy", to = "router", port = "22" },
+    { from = "netops-deploy", to = "internet", port = "443" },
+
     # Ntfy
     # { from = "ntfy", to = "postgres", port = "5432" },
     # { from = "ntfy", to = "internet", port = "443" },

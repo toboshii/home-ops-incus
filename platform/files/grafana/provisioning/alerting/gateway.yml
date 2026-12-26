@@ -1,0 +1,221 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: gateway
+    folder: Alerts
+    interval: 1m
+    rules:
+      - uid: gateway-down
+        title: "Gateway: broadband down"
+        condition: C
+        data:
+          - &query
+            refId: A
+            datasourceUid: metrics
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model: &model
+              datasource:
+                type: prometheus
+                uid: metrics
+              editorMode: code
+              expr: 1 - max(gateway_broadband_up{job="openwrt"})
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - &reduce
+            refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              settings:
+                mode: dropNN
+              type: reduce
+          - &threshold
+            refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $B > 0
+              refId: C
+              type: math
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: Gateway · broadband down
+          description: The gateway reports no connection to AT&T
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: gateway-pon
+        title: "Gateway: fiber link down"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: max(gateway_pon_state{job="openwrt"}) != bool 5
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: Gateway · fiber link down
+          description: PON state is not O5 for 2m · an AT&T line fault if the fiber is plugged in
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: gateway-optical
+        title: "Gateway: optical level out of range"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: max by (sensor, level, bound) (gateway_optical_threshold_exceeded{job="openwrt"})
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: Gateway · optical level out of range
+          description: '{{ $labels.sensor }} · {{ $labels.bound }} {{ $labels.level }} for 10m'
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: gateway-nat
+        title: "Gateway: NAT table filling up"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: max(gateway_nat_sessions{job="openwrt"} / gateway_nat_sessions_max{job="openwrt"}) > bool 0.7
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: Gateway · NAT table filling up
+          description: Above 70% of the session limit for 5m
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: gateway-nat-full
+        title: "Gateway: NAT table nearly full"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: max(gateway_nat_sessions{job="openwrt"} / gateway_nat_sessions_max{job="openwrt"}) > bool 0.9
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        annotations:
+          summary: Gateway · NAT table nearly full
+          description: Above 90% of the session limit · new connections may fail
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: gateway-reboot
+        title: "Gateway: rebooted"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: max(gateway_uptime_seconds{job="openwrt"}) < bool 900
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: Gateway · rebooted
+          description: Started in the last 15m
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: gateway-firmware
+        title: "Gateway: firmware changed"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: count(count by (firmware) (last_over_time(gateway_info{job="openwrt"}[1h]))) > bool 1
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: Gateway · firmware changed
+          description: AT&T updated the gateway · check IP Passthrough and other settings
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: gateway-pages
+        title: "Gateway: page unreadable"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: 1 - max by (page) (gateway_page_success{job="openwrt"})
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 15m
+        annotations:
+          summary: Gateway · page unreadable
+          description: '{{ $labels.page }} failing for 15m · see gateway-poller in the router log'
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: gateway-missing
+        title: "Gateway: metrics missing"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: (max(up{job="openwrt"}) == bool 1) * (1 - max(node_scrape_collector_success{job="openwrt",collector="gateway"}))
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: Gateway · metrics missing
+          description: The poller on the router has no recent values for 10m
+        labels:
+          severity: warning
+        isPaused: false

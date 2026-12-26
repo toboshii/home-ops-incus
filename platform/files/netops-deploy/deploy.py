@@ -154,6 +154,20 @@ def task(name, prefix=(), **options):
     )
 
 
+def drift_message(paths):
+    """Adds the redacted diff to the paths. The alert must not depend on it."""
+    message = paths
+    result = task("drift-diff", ["timeout", "600"], stdout=subprocess.PIPE)
+    if result.returncode == 5:
+        message += "\n\n" + result.stdout.decode(errors="replace").strip()
+    else:
+        print("Could not show the drift")
+    # ntfy rejects messages over 4096 bytes.
+    if len(message.encode()) > 3000:
+        message = message.encode()[:2980].decode(errors="ignore") + "\n[truncated]"
+    return message
+
+
 def check_drift():
     """Compares the router hourly with the checkout, which only ever holds commits that passed CI."""
     checked = age("drift-checked")
@@ -172,10 +186,8 @@ def check_drift():
         if known and notify("low", "Router drift is gone", commit=commit):
             remove("drift")
     elif result.returncode == 5 and drift:
-        # ntfy rejects messages over 4096 bytes.
-        message = drift.encode()[:3000].decode(errors="ignore")
         if drift != known and notify(
-            "default", "Router configuration drifted", message, commit
+            "default", "Router configuration drifted", drift_message(drift), commit
         ):
             write("drift", drift)
     else:

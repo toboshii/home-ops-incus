@@ -13,7 +13,7 @@ locals {
     # immich                    = 17
     # "immich-machine-learning" = 18
     # vaultwarden               = 19
-    # ntfy                      = 20
+    ntfy = 20
     # paperless                 = 21
     # "mail-archiver"           = 22
     # openclaw                  = 23

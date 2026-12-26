@@ -8,8 +8,7 @@ resource "incus_instance" "grafana" {
 
   # Disabled until the Hetzner Storage Box is set up:
   # "environment.HETZNER_STORAGE_METRICS_TOKEN" = var.hetzner_storage_metrics_token
-  # SQLite until Postgres and ntfy are restored:
-  # "environment.NTFY_GRAFANA_TOKEN" = var.ntfy_grafana_token
+  # SQLite until Grafana moves to Postgres:
   # "environment.GF_DATABASE_TYPE" = "postgres"
   # "environment.GF_DATABASE_HOST" = "postgres.homelab.internal:5432"
   # "environment.GF_DATABASE_NAME" = "grafana"
@@ -24,6 +23,7 @@ resource "incus_instance" "grafana" {
     "environment.GF_PLUGINS_PREINSTALL_SYNC"                       = "yesoreyeram-infinity-datasource@4.1.6"
     "environment.GF_SECURITY_ADMIN_PASSWORD"                       = var.grafana_admin_password
     "environment.GF_SMTP_ENABLED"                                  = "false"
+    "environment.NTFY_GRAFANA_TOKEN"                               = var.ntfy_grafana_token
     "environment.GF_AUTH_GENERIC_OAUTH_ENABLED"                    = "true"
     "environment.GF_AUTH_GENERIC_OAUTH_NAME"                       = "Pocket ID"
     "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_ID"                  = var.grafana_client_id

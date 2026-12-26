@@ -1,0 +1,9 @@
+vulnerabilities:
+  - id: CVE-2026-124747
+    owner: toboshii
+    statement: BusyBox wget FTP resume overflow in the Alpine base image. ntfy does not use BusyBox wget. Remove once an ntfy image ships busybox 1.38.0-r12.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:apk/alpine/busybox@1.38.0-r9
+      - pkg:apk/alpine/busybox-binsh@1.38.0-r9
+      - pkg:apk/alpine/ssl_client@1.38.0-r9

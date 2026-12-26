@@ -55,7 +55,7 @@ locals {
     # { from = "grafana", to = "postgres", port = "5432" },
     { from = "grafana", to = "victoriametrics", port = "8428" },
     { from = "grafana", to = "loki", port = "3100" },
-    # { from = "grafana", to = "ntfy", port = "8080", ingress = false },
+    { from = "grafana", to = "ntfy", port = "8080" },
     # Pocket ID's public address resolves to Traefik inside the lab.
     { from = "grafana", to = "traefik", port = "443" },
     { from = "grafana", to = "internet", port = "443" },
@@ -83,8 +83,9 @@ locals {
     { from = "netops-deploy", to = "internet", port = "443" },
 
     # Ntfy
-    # { from = "ntfy", to = "postgres", port = "5432" },
-    # { from = "ntfy", to = "internet", port = "443" },
+    { from = "ntfy", to = "postgres", port = "5432" },
+    # Browser push services.
+    { from = "ntfy", to = "internet", port = "443" },
 
     # OpenClaw
     # { from = "openclaw", to = "internet", port = "80,443" },
@@ -112,7 +113,7 @@ locals {
     { from = "traefik", to = "tinyauth", port = "3000" },
     # { from = "traefik", to = "immich", port = "2283" },
     # { from = "traefik", to = "vaultwarden", port = "80" },
-    # { from = "traefik", to = "ntfy", port = "8080" },
+    { from = "traefik", to = "ntfy", port = "8080" },
     # { from = "traefik", to = "paperless", port = "8000" },
     # { from = "traefik", to = "mail-archiver", port = "5000" },
     # { from = "traefik", to = "openclaw", port = "18789" },

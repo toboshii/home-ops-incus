@@ -18,6 +18,10 @@ http:
       rule: "Host(`grafana.example.com`) && !PathPrefix(`/metrics`)"
       entryPoints: [websecure]
       service: grafana
+    ntfy:
+      rule: "Host(`ntfy.example.com`)"
+      entryPoints: [websecure]
+      service: ntfy
   middlewares:
     tinyauth:
       forwardAuth:
@@ -41,3 +45,7 @@ http:
       loadBalancer:
         servers:
           - url: http://grafana.homelab.internal:3000
+    ntfy:
+      loadBalancer:
+        servers:
+          - url: http://ntfy.homelab.internal:8080

@@ -81,6 +81,7 @@ locals {
     # Netops deploy
     { from = "netops-deploy", to = "router", port = "22" },
     { from = "netops-deploy", to = "internet", port = "443" },
+    { from = "netops-deploy", to = "ntfy", port = "8080" },
 
     # Ntfy
     { from = "ntfy", to = "postgres", port = "5432" },

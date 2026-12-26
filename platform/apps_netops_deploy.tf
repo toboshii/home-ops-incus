@@ -97,6 +97,12 @@ resource "incus_storage_volume" "netops_deploy_secrets" {
     content     = var.netops_deploy_github_token
     mode        = "0400"
   }
+
+  file {
+    target_path = "/ntfy_token"
+    content     = var.ntfy_netops_token
+    mode        = "0400"
+  }
 }
 
 resource "incus_storage_volume" "netops_deploy_state" {

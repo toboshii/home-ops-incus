@@ -129,6 +129,16 @@ variable "ntfy_grafana_token" {
   sensitive = true
 }
 
+variable "ntfy_netops_hash" {
+  type      = string
+  sensitive = true
+}
+
+variable "ntfy_netops_token" {
+  type      = string
+  sensitive = true
+}
+
 variable "ntfy_reader_hash" {
   type      = string
   sensitive = true

@@ -138,6 +138,7 @@ locals {
     { from = "clients", to = "traefik", port = "443" },
     { from = "tailnet", to = "traefik", port = "443" },
     { from = "host", to = "loki", port = "3100" },
+    { from = "host", to = "ntfy", port = "8080" },
   ]
 }
 

@@ -25,7 +25,9 @@ tasks:
     vars:
       NIXPKGS:
         sh: sed -n 's/^nixpkgs=//p' platform/files/netops-deploy/run
-    cmd: nix run github:NixOS/nixpkgs/{{.NIXPKGS}}#python3 -- -B -m unittest discover --buffer --start-directory platform/files/netops-deploy
+    cmds:
+      - nix run github:NixOS/nixpkgs/{{.NIXPKGS}}#python3 -- -B -m unittest discover --buffer --start-directory platform/files/netops-deploy
+      - python3 -B -m unittest discover --buffer --start-directory operations/scripts
 
   lint:actionlint:
     internal: true

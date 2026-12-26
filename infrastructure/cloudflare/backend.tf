@@ -9,6 +9,7 @@ terraform {
     key    = "prod/cloudflare/terraform.tfstate"
     region = "auto"
 
+    use_lockfile                = true
     use_path_style              = true
     skip_credentials_validation = true
     skip_region_validation      = true

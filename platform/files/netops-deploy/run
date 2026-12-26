@@ -2,11 +2,33 @@
 # Runs the deploy every two minutes. One loop, so runs never overlap.
 trap 'exit 0' TERM INT
 
+# Python from the nixpkgs in flake.lock: nix eval --raw --inputs-from . nixpkgs#python3
+# Nix downloads it once and then finds it in the container without a network.
+python=/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7
+root=/nix/var/nix/gcroots/netops-deploy-python
+
+# deploy.py reports the recovery and removes the file.
+report_missing_python() {
+  echo "Could not set up Python" >&2
+  [ -e /var/lib/netops-deploy/failing-notified ] || {
+    printf 'Authorization: Bearer %s' "$(cat /etc/netops-deploy-secrets/ntfy_token)" |
+      curl --fail --silent --show-error --max-time 5 --output /dev/null --header @- \
+        --header "Priority: high" --header "Title: Router deploys are not running" \
+        --data-raw "Python could not be set up in netops-deploy. Trying again every 2 minutes." \
+        http://ntfy.homelab.internal:8080/netops &&
+      touch /var/lib/netops-deploy/failing-notified
+  }
+}
+
 mkdir -p ~/.ssh
 cp /etc/netops-deploy/known_hosts ~/.ssh/known_hosts
 
 while true; do
-  /etc/netops-deploy/deploy || echo "Deploy run failed" >&2
+  if nix-store --realise "$python" --add-root "$root" >/dev/null && "$root/bin/python3" -c "import ssl"; then
+    "$root/bin/python3" -u /etc/netops-deploy/deploy.py || echo "Deploy run failed" >&2
+  else
+    report_missing_python
+  fi
   sleep 120 &
   wait $!
 done

@@ -64,7 +64,7 @@ resource "incus_storage_volume" "netops_deploy_config" {
 
   dynamic "file" {
     for_each = {
-      "deploy"      = "0755"
+      "deploy.py"   = "0755"
       "known_hosts" = "0644"
       "run"         = "0755"
     }

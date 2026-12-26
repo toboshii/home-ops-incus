@@ -20,6 +20,10 @@ tasks:
       - lint:alloy
       - lint:treefmt
 
+  test:
+    desc: Run tests
+    cmd: python3 -B -m unittest discover --buffer --start-directory platform/files/netops-deploy
+
   lint:actionlint:
     internal: true
     cmd: actionlint .github/workflows/*.yml
@@ -30,11 +34,11 @@ tasks:
 
   lint:python:
     internal: true
-    cmd: ruff check operations/scripts/*.py
+    cmd: ruff check operations/scripts platform/files
 
   lint:shellcheck:
     internal: true
-    cmd: shellcheck operations/scripts/*.sh
+    cmd: shellcheck operations/scripts/*.sh platform/files/netops-deploy/run
 
   lint:ansible:
     internal: true

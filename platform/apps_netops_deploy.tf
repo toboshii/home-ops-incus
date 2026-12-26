@@ -37,7 +37,7 @@ resource "incus_instance" "netops_deploy" {
     properties = {
       pool     = local.pool
       source   = incus_storage_volume.netops_deploy_secrets.name
-      path     = "/run/secrets"
+      path     = "/etc/netops-deploy-secrets"
       readonly = "true"
     }
   }

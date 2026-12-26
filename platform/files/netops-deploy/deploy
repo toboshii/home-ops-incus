@@ -3,7 +3,7 @@
 set -eu
 
 repo=toboshii/home-netops
-secrets=/run/secrets
+secrets=/etc/netops-deploy-secrets
 state=/var/lib/netops-deploy
 export ROUTER_HOST=10.20.0.1
 export ROUTER_SSH_KEY="$secrets/ssh_key"

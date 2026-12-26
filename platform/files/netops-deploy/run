@@ -1,0 +1,12 @@
+#!/bin/sh
+# Runs the deploy every two minutes. One loop, so runs never overlap.
+trap 'exit 0' TERM INT
+
+mkdir -p ~/.ssh
+cp /etc/netops-deploy/known_hosts ~/.ssh/known_hosts
+
+while true; do
+  /etc/netops-deploy/deploy || echo "Deploy run failed" >&2
+  sleep 120 &
+  wait $!
+done

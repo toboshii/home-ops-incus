@@ -24,7 +24,8 @@ locals {
     "postgres-exporter" = 29
     "valkey-exporter"   = 30
     # omniroute                 = 31
-    whoami = 32
+    whoami          = 32
+    "netops-deploy" = 33
   }
 
   addresses = {

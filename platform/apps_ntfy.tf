@@ -24,7 +24,7 @@ resource "incus_instance" "ntfy" {
     "environment.NTFY_ENABLE_RESERVATIONS"        = "false"
     "environment.NTFY_BEHIND_PROXY"               = "true"
     "environment.NTFY_CACHE_DURATION"             = "72h"
-    "environment.NTFY_ATTACHMENT_CACHE_DIR"       = "/tmp/attachments"
+    "environment.NTFY_ATTACHMENT_CACHE_DIR"       = "/var/cache/ntfy/attachments"
     "environment.NTFY_ATTACHMENT_EXPIRY_DURATION" = "72h"
     "environment.NTFY_WEB_PUSH_EMAIL_ADDRESS"     = "homelab@${var.domain}"
     "environment.NTFY_DATABASE_URL"               = var.ntfy_database_url
@@ -38,5 +38,31 @@ resource "incus_instance" "ntfy" {
     name       = "eth0"
     type       = "nic"
     properties = local.nics.ntfy
+  }
+
+  device {
+    name = "cache"
+    type = "disk"
+    properties = {
+      pool   = local.pool
+      source = incus_storage_volume.ntfy.name
+      path   = "/var/cache/ntfy"
+    }
+  }
+}
+
+# Attachments, which expire after 72 hours. Messages are in PostgreSQL.
+resource "incus_storage_volume" "ntfy" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
+  name    = "ntfy"
+  project = local.project
+  pool    = local.pool
+
+  config = {
+    "initial.uid" = "1000"
+    "initial.gid" = "1000"
   }
 }

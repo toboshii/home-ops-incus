@@ -28,6 +28,7 @@ tasks:
     cmds:
       - nix run github:NixOS/nixpkgs/{{.NIXPKGS}}#python3 -- -B -m unittest discover --buffer --start-directory platform/files/netops-deploy
       - python3 -B -m unittest discover --buffer --start-directory operations/scripts
+      - python3 -B -m unittest discover --buffer --start-directory infrastructure/nixos/homeops-deploy
 
   lint:actionlint:
     internal: true
@@ -39,7 +40,7 @@ tasks:
 
   lint:python:
     internal: true
-    cmd: ruff check operations/scripts platform/files
+    cmd: ruff check infrastructure/nixos operations/scripts platform/files
 
   lint:shellcheck:
     internal: true

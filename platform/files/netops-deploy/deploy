@@ -51,11 +51,21 @@ runs="$(github "actions/workflows/check.yml/runs?head_sha=$commit&branch=main&ev
 echo "$runs" | grep -Eq '"total_count": *[1-9]' || exit 0
 
 git checkout --quiet --force --detach "$commit"
-result=0
-nix develop --command task --yes --exit-code apply || result=$?
+run() {
+  result=0
+  nix develop --command task --yes --exit-code "$1" || result=$?
+}
+
+run apply
+success="Applied to the router"
+if [ "$result" = 3 ]; then
+  # Merging approves the flash.
+  run deploy
+  success="Flashed the router"
+fi
+
 case "$result" in
-0) finish success "Applied to the router" ;;
-3) finish failure "Needs a flash: run task deploy" ;;
-4) finish failure "Refused or rolled back by the router" ;;
+0) finish success "$success" ;;
+4) finish failure "Failed, refused or rolled back: check the router" ;;
 *) report pending "Router not changed, retrying" ;;
 esac

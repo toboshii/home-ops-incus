@@ -9,7 +9,7 @@ description: Use when adding a new app or service to the homelab, such as "add M
 
 2. Require Authentik SSO and disable regular/local login. Use the `question` tool only for decisions that cannot be inferred from the request or repository: hostname, who gets admin access, persistence/backup requirements, or incompatible upstream choices. If the app cannot support SSO-only authentication, stop and report the incompatibility rather than enable local fallback.
 
-3. Define the instance under `platform/` using existing native workload conventions: a digest-pinned image, an explicit network identity, and managed volumes for persistent data.
+3. Define the instance under `platform/` using existing native workload conventions: a digest-pinned image, an explicit network identity, and managed volumes for persistent data. Add it and its file volumes to `platform/restarts.tf`; except only files the application reloads itself.
 
 4. For needed secrets, use the existing production SecretSpec and OpenTofu variable conventions. Never commit plaintext. PostgreSQL password rotation remains manual.
 

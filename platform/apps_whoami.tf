@@ -9,7 +9,7 @@ resource "incus_instance" "whoami" {
 
   config = {
     "limits.cpu"    = "1"
-    "limits.memory" = "64MiB"
+    "limits.memory" = "96MiB"
   }
 
   device {

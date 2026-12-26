@@ -9,4 +9,6 @@ while true; do
   /etc/netops-deploy/deploy || echo "Deploy run failed" >&2
   sleep 120 &
   wait $!
+  # Pick up changes to this file, unless an apply is replacing it.
+  [ ! -s "$0" ] || exec "$0"
 done

@@ -52,6 +52,11 @@ resource "tailscale_acl" "tailnet" {
         target = ["autogroup:member"]
         attr   = ["funnel"]
       },
+      # GitHub webhooks for homeops-deploy.
+      {
+        target = ["tag:incus"]
+        attr   = ["funnel"]
+      },
       {
         target = ["100.96.201.28"]
         attr   = ["funnel"]

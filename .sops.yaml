@@ -3,4 +3,7 @@ creation_rules:
   # Encrypt all values, but keep top-level keys visible.
   - path_regex: ^secrets/.*\.sops\.(env|yaml)$
     encrypted_regex: ^.*$
-    age: age1w9rz6ypwdsgu0ggdzftvugv8krgeh3wdw0czcdr0njnqswr4ufdq06ru9x
+    # The operator, and baka's SSH host key for homeops-deploy.
+    age: >-
+      age1w9rz6ypwdsgu0ggdzftvugv8krgeh3wdw0czcdr0njnqswr4ufdq06ru9x,
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL/U5WgO9ylKE6lUfjmlI6HQ6Zhuk0LVFlXFphTaa6yR

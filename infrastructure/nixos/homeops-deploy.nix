@@ -1,4 +1,4 @@
-# Compares baka with main after every merge and every hour.
+# Applies merged OpenTofu changes, and compares baka with main every hour.
 { config, pkgs, ... }:
 let
   secrets = ../../secrets/production.sops.env;
@@ -13,16 +13,18 @@ in
       "network-online.target"
       "incus.service"
     ];
-    # A switch must not stop a running check.
+    # A switch must not stop a running apply.
     restartIfChanged = false;
     path = [
       config.nix.package
       config.virtualisation.incus.package
       pkgs.diffutils
       pkgs.git
+      pkgs.python3
       pkgs.sops
     ];
     environment = {
+      CHECK_DELETIONS = "${../../operations/scripts/check-deletions.py}";
       HOME = "/var/lib/homeops-deploy";
       PYTHONUNBUFFERED = "1";
       SECRETS_FILE = "${secrets}";
@@ -32,7 +34,9 @@ in
       Type = "oneshot";
       StateDirectory = "homeops-deploy";
       StateDirectoryMode = "0700";
-      TimeoutStartSec = "1h";
+      # A killed apply can leave objects that are not in the state.
+      TimeoutStartSec = "infinity";
+      TimeoutStopSec = "15min";
       ExecStart = "${pkgs.python3}/bin/python3 ${./homeops-deploy/reconcile.py}";
     };
   };
@@ -71,18 +75,33 @@ in
               }
             },
             {
-              "match": {
-                "type": "value",
-                "value": "success",
-                "parameter": { "source": "payload", "name": "workflow_run.conclusion" }
-              }
-            },
-            {
-              "match": {
-                "type": "value",
-                "value": "main",
-                "parameter": { "source": "payload", "name": "workflow_run.head_branch" }
-              }
+              "or": [
+                {
+                  "and": [
+                    {
+                      "match": {
+                        "type": "value",
+                        "value": "success",
+                        "parameter": { "source": "payload", "name": "workflow_run.conclusion" }
+                      }
+                    },
+                    {
+                      "match": {
+                        "type": "value",
+                        "value": "main",
+                        "parameter": { "source": "payload", "name": "workflow_run.head_branch" }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "match": {
+                    "type": "regex",
+                    "regex": "(?i)^\\s*approve\\s*$",
+                    "parameter": { "source": "payload", "name": "comment.body" }
+                  }
+                }
+              ]
             }
           ]
         }

@@ -1,5 +1,8 @@
+"""Runs reconcile.py with real git and OpenTofu, and with a fake Incus, GitHub and ntfy."""
+
 import contextlib
 import io
+import json
 import os
 import subprocess
 import tempfile
@@ -10,138 +13,330 @@ from unittest import mock
 import reconcile
 
 DIGEST = f"sha256:{'a' * 64}"
-SECRETS = {"HOMEOPS_DEPLOY_GITHUB_TOKEN": "github-token", "NTFY_HOMEOPS_TOKEN": "tk"}
+# Runs what follows "nix develop DIRECTORY --command" and "secretspec run ... --".
+FAKE_NIX = '#!/bin/sh\nshift 3\nexec "$@"\n'
+FAKE_SECRETSPEC = '#!/bin/sh\nwhile [ "$1" != -- ]; do shift; done\nshift\nexec "$@"\n'
+STACK = """
+terraform {{
+  backend "local" {{ path = "{root}/{name}.tfstate" }}
+}}
+resource "terraform_data" "app" {{
+  input = [{value}, file("{root}/outside")]
+}}
+{extra}
+"""
+# Appends a line on every try, and fails until the file has enough lines.
+FLAKY = """
+resource "terraform_data" "flaky" {{
+  triggers_replace = "{trigger}"
+  provisioner "local-exec" {{
+    command = "echo >>{root}/tries; test $(wc -l <{root}/tries) -ge {tries}"
+  }}
+}}
+"""
+
+
+class Deploy(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        (self.root / "bin").mkdir()
+        for name, text in (("nix", FAKE_NIX), ("secretspec", FAKE_SECRETSPEC)):
+            (self.root / "bin" / name).write_text(text)
+            (self.root / "bin" / name).chmod(0o755)
+        (self.root / "outside").write_text("same")
+        (self.root / "state").mkdir()
+        self.repo = self.root / "state/repo"
+        subprocess.run(["git", "init", "--quiet", self.repo], check=True)
+
+        self.sent = []
+        self.statuses = []
+        self.issues = []
+        self.comments = []
+        self.closed = []
+        self.problems = []
+        self.snapshots = []
+        self.exports = []
+        self.host = None
+        self.ci = True
+        self.delivered = True
+
+        def github(path, data=None, method=None):
+            if path.startswith("statuses/"):
+                self.statuses.append((data["state"], data["description"]))
+            elif path == "issues":
+                self.issues.append(data["body"])
+                return {"number": len(self.issues), "html_url": "https://issue"}
+            elif method == "PATCH":
+                self.closed.append(data["state_reason"])
+            elif "comments" in path:
+                return self.comments
+            return {"total_count": int(self.ci)}
+
+        def http(_, __, body, headers, **___):
+            if not self.delivered:
+                raise OSError("ntfy is down")
+            self.sent.append((headers["Title"], body.decode()))
+
+        def deletions(plan_json, approved=()):
+            return [
+                change["address"]
+                for change in json.loads(plan_json)["resource_changes"]
+                if "delete" in change["change"]["actions"]
+                and change["address"].startswith("terraform_data.data")
+                and change["address"] not in approved
+            ]
+
+        patches = {
+            "STATE": self.root / "state",
+            "STACKS": {"first": ("first", "x"), "second": ("second", "x")},
+            "STATEFUL": {"terraform_data.flaky": "postgres"},
+            "HEALTH_INTERVAL": 0,
+            "HEALTH_TIMEOUT": 0,
+            "fetch": lambda: reconcile.git("rev-parse", "main"),
+            "github": github,
+            "http": http,
+            "deletions": deletions,
+            "load_secrets": lambda *_: {
+                "NTFY_HOMEOPS_TOKEN": "tk",
+                "KEY": "hunter2hunter2",
+            },
+            "check_host": lambda: self.host,
+            "snapshot": lambda volumes, _: self.snapshots.extend(volumes),
+            "export": lambda _, addresses, __: self.exports.extend(addresses),
+            "unhealthy": lambda: self.problems.pop(0) if self.problems else set(),
+        }
+        for name, value in patches.items():
+            patch = mock.patch.object(reconcile, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        path = f"{self.root}/bin:{os.environ['PATH']}"
+        patch = mock.patch.dict(os.environ, {"PATH": path})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+        self.commit(first="1", second="1")
+        for name in reconcile.STACKS:
+            self.tofu(name, "init")
+            self.tofu(name, "apply", "-auto-approve")
+        self.assertEqual(self.reconcile(), [])
+        self.statuses.clear()
+
+    def tofu(self, name, *args):
+        subprocess.run(
+            ["tofu", *args],
+            cwd=self.repo / name,
+            env={**os.environ, "TF_DATA_DIR": str(self.root / "setup" / name)},
+            check=True,
+            capture_output=True,
+        )
+
+    def git(self, *args):
+        identity = ("-c", "user.name=t", "-c", "user.email=t@t")
+        subprocess.run(["git", "-C", self.repo, *identity, *args], check=True)
+
+    def commit(self, extra="", **values):
+        if self.repo.joinpath("first").exists():
+            self.git("checkout", "--quiet", "main")
+        else:
+            self.git("checkout", "--quiet", "-b", "main")
+        for name, value in values.items():
+            (self.repo / name).mkdir(exist_ok=True)
+            text = STACK.format(root=self.root, name=name, value=value, extra=extra)
+            (self.repo / name / "main.tf").write_text(text)
+        self.git("add", ".")
+        self.git("commit", "--quiet", "--message", "feat: change")
+
+    def flaky(self, tries, trigger="1"):
+        return FLAKY.format(root=self.root, tries=tries, trigger=trigger)
+
+    def reconcile(self, later=False):
+        """Returns the titles of the notifications."""
+        checked = self.root / "state/checked"
+        if later and checked.exists():
+            os.utime(checked, (0, 0))
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = reconcile.main()
+        self.assertEqual(result, 0, output.getvalue())
+        titles = [title for title, _ in self.sent]
+        self.last, self.sent = self.sent, []
+        return titles
+
+    def value(self, name):
+        state = json.loads((self.root / f"{name}.tfstate").read_text())
+        app = next(item for item in state["resources"] if item["name"] == "app")
+        return app["instances"][0]["attributes"]["input"]["value"][0]
+
+    def addresses(self, name):
+        state = json.loads((self.root / f"{name}.tfstate").read_text())
+        return {item["name"] for item in state["resources"]}
+
+    def test_applies_only_the_changed_stack(self):
+        self.commit(second="2")
+        self.assertEqual(self.reconcile(), ["Applied second"])
+        self.assertEqual((self.value("first"), self.value("second")), (1, 2))
+        self.assertEqual(self.statuses, [("success", "Applied")])
+        self.assertEqual(self.reconcile(later=True), [])
+
+    def test_waits_for_ci(self):
+        self.ci = False
+        self.commit(second="2")
+        self.assertEqual(self.reconcile(later=True), [])
+        self.assertEqual(self.value("second"), 1)
+
+    def test_reports_drift_without_changing_it(self):
+        (self.root / "outside").write_text("drifted")
+        self.assertEqual(self.reconcile(), [])
+        self.assertEqual(self.reconcile(later=True), ["baka differs from main"])
+        self.assertEqual(self.reconcile(later=True), [])
+        # Drift in one stack stays when a merge changes the other.
+        self.commit(second="2")
+        self.assertEqual(self.reconcile(), ["Applied second", "baka differs from main"])
+        self.assertEqual(self.statuses[-1], ("pending", "Differs: first"))
+        (self.root / "outside").write_text("same")
+        self.commit(second="3")
+        self.assertEqual(self.reconcile(), ["Applied second", "baka matches main"])
+
+    def test_retries_a_failed_apply_once(self):
+        self.commit(second="2", extra=self.flaky(2))
+        self.assertEqual(self.reconcile(), ["Applied second"])
+
+    def test_rolls_back_and_applies_the_next_merge(self):
+        self.commit(first="2", second="2")
+        self.commit(first="3", second="3", extra=self.flaky(99))
+        self.assertEqual(self.reconcile(), ["first failed and was rolled back"])
+        self.assertEqual((self.value("first"), self.value("second")), (1, 1))
+        self.assertNotIn("flaky", self.addresses("first"))
+        self.assertEqual(self.statuses, [("failure", "Failed: first; Waiting: second")])
+        self.assertEqual(self.reconcile(later=True), [])
+        self.assertEqual(len(self.statuses), 1)
+        self.commit(first="4", second="4")
+        self.assertEqual(self.reconcile(), ["Applied first", "Applied second"])
+        self.assertEqual((self.value("first"), self.value("second")), (4, 4))
+
+    def test_reverting_the_failed_merge_clears_the_failure(self):
+        self.commit(second="2", extra=self.flaky(99))
+        self.reconcile()
+        self.commit(second="1")
+        self.assertEqual(self.reconcile(), [])
+        self.assertEqual(self.statuses[-1], ("success", "Applied"))
+
+    def test_rolls_back_when_an_app_becomes_unhealthy(self):
+        # Before, after both attempts, and healthy again after the rollback.
+        self.problems = [{"old"}, {"old", "app"}, {"old", "app"}]
+        self.commit(second="2")
+        self.assertEqual(self.reconcile(), ["second failed and was rolled back"])
+        self.assertIn("Not healthy: app", self.last[0][1])
+        self.assertEqual(self.value("second"), 1)
+
+    def test_does_not_roll_back_upgraded_data(self):
+        self.commit(second="1", extra=self.flaky(1))
+        self.reconcile()
+        self.commit(second="2", extra=self.flaky(99, trigger="2"))
+        self.assertEqual(self.reconcile(), ["second failed and was not rolled back"])
+        self.assertEqual(self.snapshots, ["postgres"])
+        self.assertEqual(self.value("second"), 2)
+
+    def test_deletes_data_only_after_approval(self):
+        data = 'resource "terraform_data" "data" {}'
+        self.commit(second="1", extra=data)
+        self.reconcile()
+        self.commit(second="2")
+        self.assertEqual(self.reconcile(), ["second wants to delete data"])
+        self.assertIn("`terraform_data.data`", self.issues[0])
+        self.assertEqual(self.statuses[-1], ("pending", "Waiting: second"))
+        self.comments = [{"user": {"login": "someone"}, "body": "approve"}]
+        self.assertEqual(self.reconcile(later=True), [])
+        self.comments = [{"user": {"login": "toboshii"}, "body": "do not approve"}]
+        self.assertEqual(self.reconcile(later=True), [])
+        self.assertIn("data", self.addresses("second"))
+        self.assertEqual((len(self.issues), self.exports), (1, []))
+        self.comments = [{"user": {"login": "toboshii"}, "body": " Approve\n"}]
+        self.assertEqual(self.reconcile(), ["Applied second"])
+        self.assertEqual(self.exports, ["terraform_data.data"])
+        self.assertNotIn("data", self.addresses("second"))
+        self.assertEqual(self.closed, ["completed"])
+
+    def test_approval_does_not_cover_more_deletions(self):
+        one, two = (f'resource "terraform_data" "data{i}" {{}}\n' for i in "12")
+        self.commit(second="1", extra=one + two)
+        self.reconcile()
+        self.commit(second="1", extra=one)
+        self.reconcile()
+        self.commit(second="1")
+        self.comments = []
+        self.assertEqual(self.reconcile(), ["second wants to delete data"])
+        self.assertEqual((len(self.issues), self.closed), (2, ["not_planned"]))
+        self.commit(second="1", extra=one + two)
+        self.assertEqual(self.reconcile(), [])
+        self.assertEqual(self.closed, ["not_planned"] * 2)
+
+    def test_rollback_may_delete_data_that_the_apply_created(self):
+        data = 'resource "terraform_data" "data" {}'
+        self.commit(second="1", extra=data + self.flaky(99))
+        self.assertEqual(self.reconcile(), ["second failed and was rolled back"])
+        self.assertNotIn("data", self.addresses("second"))
+
+    def test_repeats_an_interrupted_apply(self):
+        self.commit(second="2")
+        with (
+            mock.patch.object(reconcile, "settle", side_effect=KeyboardInterrupt),
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            self.reconcile()
+        self.assertEqual(self.reconcile(), [])
+        self.assertEqual(self.statuses, [("success", "Applied")])
+        self.assertEqual(reconcile.read("unfinished-second"), "")
+
+    def test_keeps_notifications_while_ntfy_is_down(self):
+        self.delivered = False
+        self.commit(second="2")
+        self.assertEqual(self.reconcile(), [])
+        self.delivered = True
+        self.assertEqual(self.reconcile(), ["Applied second"])
+
+    def test_redacts_secrets(self):
+        self.host = ("changed", "token=hunter2hunter2")
+        self.reconcile(later=True)
+        self.assertIn("[redacted]", self.last[0][1])
+        self.assertNotIn("hunter2", self.last[0][1])
+
+    def test_reports_only_lasting_failures_and_the_recovery(self):
+        with (
+            mock.patch.object(reconcile, "fetch", side_effect=RuntimeError("down")),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(reconcile.main(), 1)
+            self.assertEqual(self.sent, [])
+            os.utime(self.root / "state/failing", (0, 0))
+            reconcile.main()
+            reconcile.main()
+        self.assertEqual(
+            self.reconcile(),
+            ["Merges are not applied to baka", "Merges are applied to baka again"],
+        )
 
 
 def result(stdout="", returncode=0, stderr=""):
     return subprocess.CompletedProcess([], returncode, stdout, stderr)
 
 
-def volume(content, sensitive=False):
-    return {
-        "type": "incus_storage_volume",
-        "values": {
-            "name": "config",
-            "pool": "data",
-            "project": "homelab",
-            "file": [{"target_path": "/app.yml", "content": content}],
-        },
-        "sensitive_values": {"file": True if sensitive else [{}]},
-    }
-
-
-class Reconcile(unittest.TestCase):
-    def setUp(self):
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.host = None
-        self.stacks = {}
-        self.sent = []
-        self.statuses = []
-        self.passed = {"one"}
-        self.newest = "one"
-        self.delivered = True
-
-        def notify(_, priority, title, message, attachment="", commit="main"):
-            self.sent.append((title, message, attachment))
-            return self.delivered
-
-        patches = {
-            "STATE": Path(directory.name),
-            "fetch": lambda _: self.newest,
-            "passed_ci": lambda _, commit: commit in self.passed,
-            "git": mock.Mock(),
-            "check_host": lambda: self.host,
-            "check_stack": self.stacks.get,
-            "notify": notify,
-            "report": lambda _, *status: self.statuses.append(status),
+class Parts(unittest.TestCase):
+    def files(self, live, content, sensitive=False):
+        volume = {
+            "type": "incus_storage_volume",
+            "values": {
+                "name": "config",
+                "pool": "data",
+                "project": "homelab",
+                "file": [{"target_path": "/app.yml", "content": content}],
+            },
+            "sensitive_values": {"file": True if sensitive else [{}]},
         }
-        for name, value in patches.items():
-            patch = mock.patch.object(reconcile, name, value)
-            patch.start()
-            self.addCleanup(patch.stop)
-
-    def run_once(self, hours=0):
-        if hours:
-            checked = reconcile.STATE / "checked"
-            old = checked.stat().st_mtime - hours * 3600
-            os.utime(checked, (old, old))
-        with contextlib.redirect_stdout(io.StringIO()):
-            reconcile.reconcile(SECRETS)
-        sent, self.sent = [title for title, _, _ in self.sent], []
-        return sent
-
-    def test_stays_quiet_while_baka_matches(self):
-        self.assertEqual(self.run_once(), [])
-        self.assertEqual(self.statuses, [("one", "success", "Applied")])
-        self.assertEqual(self.run_once(hours=2), [])
-        self.assertEqual(len(self.statuses), 1)
-
-    def test_reports_a_merge_once_until_it_is_applied(self):
-        self.run_once()
-        self.newest = "two"
-        self.passed.add("two")
-        self.stacks["platform"] = ("1 to add", "+ whoami")
-        self.assertEqual(self.run_once(), ["Merged changes are not applied"])
-        self.assertEqual(self.statuses[-1], ("two", "pending", "Not applied: platform"))
-        self.assertEqual(self.run_once(hours=2), [])
-        self.stacks.clear()
-        self.assertEqual(self.run_once(hours=2), ["baka matches main"])
-        self.assertEqual(self.statuses[-1], ("two", "success", "Applied"))
-
-    def test_waits_for_ci(self):
-        self.run_once()
-        self.newest = "two"
-        self.stacks["platform"] = ("1 to add", "+ whoami")
-        self.assertEqual(self.run_once(), [])
-        self.assertEqual(reconcile.read("commit"), "one")
-
-    def test_reports_drift_with_its_diff(self):
-        self.run_once()
-        self.host = ("new system configuration", "-old\n+new")
-        self.assertEqual(self.run_once(), [])
-        self.assertEqual(self.run_once(hours=2), ["baka differs from main"])
-
-    def test_repeats_a_lost_notification(self):
-        self.host = ("new system configuration", "+new")
-        self.delivered = False
-        self.run_once()
-        self.delivered = True
-        self.assertEqual(self.run_once(), ["baka differs from main"])
-
-    def test_redacts_secrets_in_details(self):
-        self.host = ("x", "token=github-token")
-        with contextlib.redirect_stdout(io.StringIO()):
-            reconcile.reconcile(SECRETS)
-        self.assertNotIn("github-token", self.sent[0][2])
-
-    def test_reports_only_lasting_failures_and_the_recovery(self):
-        with (
-            mock.patch.object(reconcile, "load_secrets", lambda: SECRETS),
-            mock.patch.object(reconcile, "fetch", side_effect=RuntimeError("down")),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
-            self.assertEqual(reconcile.main(), 1)
-            self.assertEqual(self.sent, [])
-            os.utime(reconcile.STATE / "failing", (0, 0))
-            reconcile.main()
-            reconcile.main()
-        self.assertEqual(
-            [title for title, _, _ in self.sent], ["baka cannot be compared with main"]
-        )
-        self.sent = []
-        with (
-            mock.patch.object(reconcile, "load_secrets", lambda: SECRETS),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
-            self.assertEqual(reconcile.main(), 0)
-        self.assertEqual(self.sent[-1][0], "baka can be compared with main again")
-
-
-class HiddenDrift(unittest.TestCase):
-    def files(self, live, *resource):
         with mock.patch.object(reconcile, "run", return_value=live):
-            return list(reconcile.check_files([volume(*resource)]))
+            return list(reconcile.check_files([volume]))
 
     def test_files(self):
         self.assertEqual(self.files(result("a\n"), "a\n"), [])
@@ -154,20 +349,48 @@ class HiddenDrift(unittest.TestCase):
             self.files(result(returncode=1, stderr="Error: timeout"), "a")
 
     def test_images(self):
-        resource = {
-            "type": "incus_instance",
-            "values": {
-                "name": "app",
-                "project": "homelab",
-                "image": f"docker:app:1@{DIGEST}",
-            },
+        values = {
+            "name": "app",
+            "project": "homelab",
+            "image": f"docker:app:1@{DIGEST}",
         }
+        resource = {"type": "incus_instance", "values": values}
         for live, expected in ((DIGEST, 0), (f"sha256:{'b' * 64}", 1)):
             output = f'{{"config": {{"image.id": "app@{live}"}}}}'
             with mock.patch.object(reconcile, "run", return_value=result(output)):
                 self.assertEqual(
                     len(list(reconcile.check_images([resource]))), expected
                 )
+
+    def test_unlocks_only_after_itself(self):
+        for who, unlocked in (("root@baka", True), ("toboshii@desktop", False)):
+            error = RuntimeError(
+                f"Error acquiring the state lock\n│   ID:  42\n│   Who: {who}"
+            )
+            tofu = mock.Mock(side_effect=[result(), error, result(), result()])
+            with (
+                mock.patch.object(reconcile, "tofu", tofu),
+                contextlib.suppress(RuntimeError),
+            ):
+                reconcile.plan("platform")
+            self.assertEqual(
+                mock.call("platform", "force-unlock", "-force", "42")
+                in tofu.call_args_list,
+                unlocked,
+            )
+
+    def test_waits_for_a_router_deploy(self):
+        run = mock.Mock(
+            side_effect=[result("python3\0/etc/deploy.py\0"), result("sleep")]
+        )
+        with (
+            mock.patch.object(reconcile, "run", run),
+            mock.patch.object(reconcile, "HEALTH_INTERVAL", 0),
+        ):
+            reconcile.wait_for_router(["incus_instance.whoami"])
+            self.assertEqual(run.call_count, 0)
+            reconcile.wait_for_router(["incus_instance.netops_deploy"])
+            self.assertEqual(run.call_count, 2)
 
 
 if __name__ == "__main__":

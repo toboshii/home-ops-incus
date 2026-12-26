@@ -17,7 +17,7 @@ resource "incus_instance" "ntfy" {
     "environment.NTFY_BASE_URL"                   = "https://ntfy.${var.domain}"
     "environment.NTFY_LISTEN_HTTP"                = ":8080"
     "environment.NTFY_AUTH_DEFAULT_ACCESS"        = "deny-all"
-    "environment.NTFY_AUTH_ACCESS"                = "grafana:grafana:wo,netops:netops:wo,reader:grafana:ro,reader:netops:ro"
+    "environment.NTFY_AUTH_ACCESS"                = "grafana:grafana:wo,netops:netops:wo,homeops:homeops:wo,reader:grafana:ro,reader:netops:ro,reader:homeops:ro"
     "environment.NTFY_ENABLE_LOGIN"               = "true"
     "environment.NTFY_REQUIRE_LOGIN"              = "true"
     "environment.NTFY_ENABLE_SIGNUP"              = "false"
@@ -28,8 +28,8 @@ resource "incus_instance" "ntfy" {
     "environment.NTFY_ATTACHMENT_EXPIRY_DURATION" = "72h"
     "environment.NTFY_WEB_PUSH_EMAIL_ADDRESS"     = "homelab@${var.domain}"
     "environment.NTFY_DATABASE_URL"               = var.ntfy_database_url
-    "environment.NTFY_AUTH_USERS"                 = "reader:${var.ntfy_reader_hash}:user,grafana:${var.ntfy_grafana_hash}:user,netops:${var.ntfy_netops_hash}:user"
-    "environment.NTFY_AUTH_TOKENS"                = "grafana:${var.ntfy_grafana_token},netops:${var.ntfy_netops_token}"
+    "environment.NTFY_AUTH_USERS"                 = "reader:${var.ntfy_reader_hash}:user,grafana:${var.ntfy_grafana_hash}:user,netops:${var.ntfy_netops_hash}:user,homeops:${var.ntfy_homeops_hash}:user"
+    "environment.NTFY_AUTH_TOKENS"                = "grafana:${var.ntfy_grafana_token},netops:${var.ntfy_netops_token},homeops:${var.ntfy_homeops_token}"
     "environment.NTFY_WEB_PUSH_PUBLIC_KEY"        = yamldecode(var.ntfy_web_push_keys)["web-push-public-key"]
     "environment.NTFY_WEB_PUSH_PRIVATE_KEY"       = yamldecode(var.ntfy_web_push_keys)["web-push-private-key"]
   }

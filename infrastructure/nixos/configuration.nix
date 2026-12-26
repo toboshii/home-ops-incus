@@ -26,6 +26,7 @@ in
   imports = [
     ./disko.nix
     ./hardware.nix
+    ./homeops-deploy.nix
     ./storage.nix
   ];
 

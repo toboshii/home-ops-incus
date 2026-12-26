@@ -274,16 +274,29 @@ class DriftTest(Case):
 
     def test_appears_changes_and_clears(self):
         self.returns("drift", 5, "/etc/b\n/etc/a\n/etc/a\n")
-        self.assertEqual(self.next_hour(), (0, ["drift"], [DRIFTED]))
+        self.assertEqual(self.next_hour(), (0, ["drift", "drift-diff"], [DRIFTED]))
         self.assertEqual(self.messages[-1][0], "/etc/a\n/etc/b")
         self.assertEqual(self.run_once(), (0, [], []))
         self.returns("drift", 5, "/etc/a\n/etc/b\n")
         self.assertEqual(self.next_hour(), (0, ["drift"], []))
         self.returns("drift", 5, "/etc/a\n")
-        self.assertEqual(self.next_hour(), (0, ["drift"], [DRIFTED]))
+        self.assertEqual(self.next_hour(), (0, ["drift", "drift-diff"], [DRIFTED]))
         self.returns("drift", 0)
         self.assertEqual(self.next_hour(), (0, ["drift"], [DRIFT_GONE]))
         self.assertEqual(self.next_hour(), (0, ["drift"], []))
+
+    def test_diff(self):
+        self.returns("drift", 5, "/etc/a\n")
+        self.returns("drift-diff", 5, "-old\n+new\n")
+        self.next_hour()
+        self.assertEqual(self.messages[-1][0], "/etc/a\n\n-old\n+new")
+        self.assertEqual(deploy.read("drift"), "/etc/a")
+
+    def test_diff_fails(self):
+        self.returns("drift", 5, "/etc/a\n")
+        self.returns("drift-diff", 1, "half a diff\n")
+        self.assertEqual(self.next_hour(), (0, ["drift", "drift-diff"], [DRIFTED]))
+        self.assertEqual(self.messages[-1][0], "/etc/a")
 
     def test_could_not_check(self):
         self.returns("drift", 5, "/etc/a\n")
@@ -296,9 +309,9 @@ class DriftTest(Case):
     def test_failing_ntfy(self):
         self.ntfy_works = False
         self.returns("drift", 5, "/etc/a\n")
-        self.assertEqual(self.next_hour(), (0, ["drift"], []))
+        self.assertEqual(self.next_hour(), (0, ["drift", "drift-diff"], []))
         self.ntfy_works = True
-        self.assertEqual(self.next_hour(), (0, ["drift"], [DRIFTED]))
+        self.assertEqual(self.next_hour(), (0, ["drift", "drift-diff"], [DRIFTED]))
         self.ntfy_works = False
         self.returns("drift", 0)
         self.assertEqual(self.next_hour(), (0, ["drift"], []))
@@ -307,8 +320,9 @@ class DriftTest(Case):
 
     def test_long_message(self):
         self.returns("drift", 5, "".join(f"/etc/é{i}\n" for i in range(1000)))
-        self.assertEqual(self.next_hour(), (0, ["drift"], [DRIFTED]))
+        self.assertEqual(self.next_hour(), (0, ["drift", "drift-diff"], [DRIFTED]))
         self.assertLessEqual(len(self.messages[-1][0].encode()), 3000)
+        self.assertTrue(self.messages[-1][0].endswith("\n[truncated]"))
         self.assertEqual(self.next_hour(), (0, ["drift"], []))
 
 

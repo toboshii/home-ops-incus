@@ -2,16 +2,14 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
 
-  "automerge": true,
-
   "packageRules": [
-    {
-      "matchUpdateTypes": ["major"],
-      "automerge": false
-    },
     {
       "matchManagers": ["github-actions"],
       "minimumReleaseAge": "3 days"
+    },
+    {
+      "matchDepNames": ["netops-deploy-python"],
+      "extends": ["schedule:monthly"]
     }
   ],
 
@@ -36,6 +34,15 @@
         "\"docker:(?<depName>[^\"\\s:]+):(?<currentValue>[^\"\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^platform\\/files\\/netops-deploy\\/run$/"],
+      "matchStrings": ["# renovate: branch=(?<currentValue>\\S+)\\nnixpkgs=(?<currentDigest>[a-f0-9]{40})"],
+      "depNameTemplate": "netops-deploy-python",
+      "packageNameTemplate": "https://github.com/NixOS/nixpkgs",
+      "datasourceTemplate": "git-refs",
+      "versioningTemplate": "exact"
     }
   ],
 

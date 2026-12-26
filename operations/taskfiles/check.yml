@@ -22,7 +22,10 @@ tasks:
 
   test:
     desc: Run tests
-    cmd: python3 -B -m unittest discover --buffer --start-directory platform/files/netops-deploy
+    vars:
+      NIXPKGS:
+        sh: sed -n 's/^nixpkgs=//p' platform/files/netops-deploy/run
+    cmd: nix run github:NixOS/nixpkgs/{{.NIXPKGS}}#python3 -- -B -m unittest discover --buffer --start-directory platform/files/netops-deploy
 
   lint:actionlint:
     internal: true

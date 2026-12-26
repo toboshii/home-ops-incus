@@ -42,8 +42,22 @@ tasks:
       TF_DATA_DIR: "{{.ROOT_DIR}}/.artifacts/tofu/{{.STACK}}"
     cmds:
       - mkdir -p -- "$TF_DATA_DIR"
-      - secretspec run -P production -S infrastructure -- tofu init -input=false -lockfile=readonly >/dev/null
-      - secretspec run -P production -S infrastructure -- tofu {{.ACTION}} -input=false {{.ARGS}}
+      - secretspec run -P production -S infrastructure -- tofu init -input=false -lockfile=readonly -reconfigure >/dev/null
+      - secretspec run -P production -S infrastructure -- tofu plan -input=false {{.ARGS}}
+
+  tofu:apply:
+    internal: true
+    dir: infrastructure/{{.STACK}}
+    env:
+      TF_DATA_DIR: "{{.ROOT_DIR}}/.artifacts/tofu/{{.STACK}}"
+    cmds:
+      - defer: rm -f -- "$TF_DATA_DIR/apply.tfplan"
+      - task: tofu
+        vars:
+          STACK: "{{.STACK}}"
+          ARGS: -out={{.ROOT_DIR}}/.artifacts/tofu/{{.STACK}}/apply.tfplan
+      - secretspec run -P production -S infrastructure -- tofu show -json "$TF_DATA_DIR/apply.tfplan" | {{.ROOT_DIR}}/operations/scripts/check-deletions.py {{.CLI_ARGS}}
+      - secretspec run -P production -S infrastructure -- tofu apply -input=false "$TF_DATA_DIR/apply.tfplan"
 
   plan:
     desc: Preview infrastructure changes
@@ -53,20 +67,17 @@ tasks:
         task: tofu
         vars:
           STACK: "{{.ITEM}}"
-          ACTION: plan
-          ARGS: ""
 
   apply:
     desc: Apply infrastructure changes
+    summary: "Usage: task infra:apply -- [APPROVED_DELETION...]"
     prompt: Apply infrastructure changes?
     cmds:
       - for:
           var: STACKS
-        task: tofu
+        task: tofu:apply
         vars:
           STACK: "{{.ITEM}}"
-          ACTION: apply
-          ARGS: -auto-approve
 
   identity:plan:
     desc: Preview Pocket ID changes
@@ -74,15 +85,11 @@ tasks:
       task: tofu
       vars:
         STACK: pocketid
-        ACTION: plan
-        ARGS: ""
 
   identity:apply:
     desc: Apply Pocket ID groups and clients
     prompt: Apply Pocket ID changes?
     cmd:
-      task: tofu
+      task: tofu:apply
       vars:
         STACK: pocketid
-        ACTION: apply
-        ARGS: -auto-approve

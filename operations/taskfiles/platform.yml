@@ -23,12 +23,17 @@ tasks:
 
   apply:
     desc: Apply platform changes
+    summary: "Usage: task platform:apply -- [APPROVED_DELETION...]"
     prompt: Apply platform changes?
+    dir: platform
     cmds:
+      - defer: rm -f -- .terraform/apply.tfplan
       - task: tofu
         vars:
-          ACTION: apply
-          ARGS: -auto-approve
+          ACTION: plan
+          ARGS: -out=.terraform/apply.tfplan
+      - secretspec run -P production -S platform -- tofu show -json .terraform/apply.tfplan | ../operations/scripts/check-deletions.py {{.CLI_ARGS}}
+      - secretspec run -P production -S platform -- tofu apply -input=false .terraform/apply.tfplan
 
   destroy:
     desc: Destroy managed platform resources

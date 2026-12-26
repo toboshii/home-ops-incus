@@ -24,3 +24,6 @@ jobs:
 
       - name: Run lint checks
         run: nix develop .#ci --command task lint
+
+      - name: Run tests
+        run: nix develop .#ci --command task test

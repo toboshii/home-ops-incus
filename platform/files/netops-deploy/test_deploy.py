@@ -384,7 +384,7 @@ deploy.main()
 
 
 class RunTest(Case):
-    """Starts run with a fake Nix store, curl and deploy.py."""
+    """Starts run with a fake nix, curl and deploy.py."""
 
     def setUp(self):
         super().setUp()
@@ -396,13 +396,15 @@ class RunTest(Case):
         (config / "deploy.py").write_text(
             f"open({str(self.log)!r}, 'a').write('deployed\\n')"
         )
-        (self.root / "python/bin").mkdir(parents=True)
+        self.python = self.root / "built/bin/python3"
+        self.python.parent.mkdir(parents=True)
+        self.python.symlink_to(sys.executable)
         script = (HERE / "run").read_text()
         for old, new in {
             "/etc/netops-deploy-secrets": self.secrets,
             "/etc/netops-deploy": config,
             "/var/lib/netops-deploy": self.state,
-            "/nix/var/nix/gcroots/netops-deploy-python": self.root / "python",
+            "/nix/var/nix/gcroots": self.root,
         }.items():
             self.assertIn(old, script)
             script = script.replace(old, str(new))
@@ -412,11 +414,10 @@ class RunTest(Case):
             f'#!/bin/sh\necho "$@" >>{self.log}\n[ ! -e "$FAKE/ntfy-down" ]\n',
         )
 
-    def set_python(self, works):
-        self.program("nix-store", f"#!/bin/sh\nexit {int(not works)}\n")
-        python = self.root / "python/bin/python3"
-        python.unlink(missing_ok=True)
-        python.symlink_to(sys.executable)
+    def set_nix(self, works):
+        """nix build links the fake Python to the path after --out-link."""
+        build = f'ln -sfn {self.root}/built "$3"' if works else "exit 1"
+        self.program("nix", f'#!/bin/sh\necho "$1" >>{self.log}\n{build}\n')
 
     def loops(self, count):
         """Runs the loop count times and returns what it logged."""
@@ -438,25 +439,28 @@ echo loop >>{self.root}/loops
         )
         return self.log.read_text()
 
-    def test_python_works(self):
-        self.set_python(True)
-        self.assertEqual(self.loops(2), "deployed\n" * 2)
+    def test_python_is_built_once(self):
+        self.set_nix(True)
+        self.assertEqual(self.loops(2), "build\n" + "deployed\n" * 2)
+        self.set_nix(False)
+        self.assertEqual(self.loops(1), "deployed\n")
 
     def test_python_missing(self):
-        self.set_python(False)
+        self.set_nix(False)
         (self.fake / "ntfy-down").touch()
         self.assertEqual(self.loops(2).count("Router deploys are not running"), 2)
         (self.fake / "ntfy-down").unlink()
         self.assertEqual(self.loops(2).count("Router deploys are not running"), 1)
-        self.assertEqual(self.loops(2), "")
+        self.assertEqual(self.loops(2), "build\n" * 2)
         # A restart with Python reports the recovery.
+        self.program("nix", FAKE_NIX)
         self.assertEqual(self.run_once(), (0, ["apply"], [APPLIED, WORKING]))
 
     def test_python_broken(self):
-        self.set_python(True)
-        (self.root / "python/bin/python3").unlink()
-        self.program("false-python", "#!/bin/sh\nexit 1\n")
-        (self.root / "python/bin/python3").symlink_to(self.fake / "false-python")
+        self.set_nix(True)
+        self.python.unlink()
+        self.program("broken-python", "#!/bin/sh\nexit 1\n")
+        self.python.symlink_to(self.fake / "broken-python")
         self.assertIn("Router deploys are not running", self.loops(1))
 
 

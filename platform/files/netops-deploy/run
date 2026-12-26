@@ -2,10 +2,20 @@
 # Runs the deploy every two minutes. One loop, so runs never overlap.
 trap 'exit 0' TERM INT
 
-# Python from the nixpkgs in flake.lock: nix eval --raw --inputs-from . nixpkgs#python3
-# Nix downloads it once and then finds it in the container without a network.
-python=/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7
-root=/nix/var/nix/gcroots/netops-deploy-python
+# renovate: branch=nixos-26.11
+nixpkgs=278fc0985ac9e8660f513971a9192699f0b63dd1
+root=/nix/var/nix/gcroots/netops-deploy-python-$nixpkgs
+
+python_works() {
+  "$root/bin/python3" -c "import ssl"
+}
+
+# Needs the network only once for each nixpkgs commit.
+set_up_python() {
+  python_works 2>/dev/null || {
+    nix build --out-link "$root" "github:NixOS/nixpkgs/$nixpkgs#python3" && python_works
+  }
+}
 
 # deploy.py reports the recovery and removes the file.
 report_missing_python() {
@@ -24,7 +34,7 @@ mkdir -p ~/.ssh
 cp /etc/netops-deploy/known_hosts ~/.ssh/known_hosts
 
 while true; do
-  if nix-store --realise "$python" --add-root "$root" >/dev/null && "$root/bin/python3" -c "import ssl"; then
+  if set_up_python; then
     "$root/bin/python3" -u /etc/netops-deploy/deploy.py || echo "Deploy run failed" >&2
   else
     report_missing_python

@@ -918,6 +918,13 @@
           "instant": true,
           "range": false,
           "format": "table"
+        },
+        {
+          "refId": "H",
+          "expr": "max by (network,address) (openwrt_network_address_info{job=\"openwrt\",node=\"$router\",family=\"ipv4\"} and (time() - timestamp(openwrt_network_address_info{job=\"openwrt\",node=\"$router\",family=\"ipv4\"}) < 120)) or on () label_replace(label_replace(vector(0/0),\"network\",\"__schema__\",\"\",\"\"),\"address\",\"UNKNOWN\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
         }
       ],
       "transformations": [
@@ -965,6 +972,7 @@
                 "network",
                 "name",
                 "l3_device",
+                "address",
                 "Value #A",
                 "Value #C",
                 "Value #D",
@@ -982,16 +990,18 @@
               "network": 0,
               "name": 1,
               "l3_device": 2,
-              "Value #A": 3,
-              "Value #C": 4,
-              "Value #D": 5,
-              "Value #E": 6,
-              "Value #F": 7,
-              "Value #G": 8
+              "address": 3,
+              "Value #A": 4,
+              "Value #C": 5,
+              "Value #D": 6,
+              "Value #E": 7,
+              "Value #F": 8,
+              "Value #G": 9
             },
             "renameByName": {
               "network": "Network",
               "l3_device": "Device",
+              "address": "IP",
               "Value #A": "State",
               "Value #C": "Uptime",
               "Value #D": "RX",

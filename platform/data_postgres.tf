@@ -4,7 +4,7 @@ resource "incus_instance" "postgres" {
   name     = "postgres"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7@sha256:144a8b17a1ad69b10086b64d5a5a76d360faf40d371f1d9818089329dfa9a122"
+  image    = "ghcr:immich-app/postgres:19-vectorchord1.5.0-pgvector0.8.7@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3"
 
   config = {
     "limits.cpu"                                  = "4"

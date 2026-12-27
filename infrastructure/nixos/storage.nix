@@ -45,6 +45,9 @@ let
   props = attrs: lib.concatStringsSep " " (lib.mapAttrsToList (k: v: "${k}=${v}") attrs);
 in
 {
+  # SATA link power saving can cause CRC errors on the WTR PRO. 1 = max_performance.
+  boot.kernelParams = [ "ahci.mobile_lpm_policy=1" ];
+
   boot.supportedFilesystems = [ "zfs" ];
   boot.zfs.extraPools = [ "tank" ] ++ lib.optional ssdtankRecreated "ssdtank";
   networking.hostId = "346d1fd3";

@@ -153,6 +153,17 @@ class HookTest(unittest.TestCase):
             response | {"stdout": "  environment.A: [redacted]\n"},
         )
 
+    def test_antigravity(self):
+        call = {"name": "run_command", "args": {"CommandLine": "incus list"}}
+        self.assertEqual(hook.antigravity({"toolCall": call}), {})
+        self.assertEqual(hook.antigravity({"toolCall": call, "result": "ok"}), {})
+        self.assertEqual(
+            hook.antigravity({"toolCall": call, "result": "  environment.A: FAKE\n"}),
+            {"overwriteResult": "  environment.A: [redacted]\n"},
+        )
+        call["args"]["CommandLine"] = "incus config show"
+        self.assertEqual(hook.antigravity({"toolCall": call})["decision"], "deny")
+
 
 if __name__ == "__main__":
     unittest.main()

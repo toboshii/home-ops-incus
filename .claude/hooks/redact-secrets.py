@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude Code hook. With --filter, redacts stdin: incus config show | redact-secrets.py --filter"""
+"""Claude Code and Antigravity hook. With --filter, redacts stdin: incus config show | redact-secrets.py --filter"""
 
 import json
 import re
@@ -59,14 +59,25 @@ def denial(command):
     return None
 
 
+def antigravity(event):
+    if "result" in event:
+        redacted = redact(event["result"])
+        return {} if redacted == event["result"] else {"overwriteResult": redacted}
+    reason = denial(event["toolCall"]["args"].get("CommandLine", ""))
+    return {"decision": "deny", "reason": reason} if reason else {}
+
+
 def main():
     if sys.argv[1:] == ["--filter"]:
         sys.stdout.write(redact(sys.stdin.read()))
         return
     event = json.load(sys.stdin)
+    if "toolCall" in event:
+        print(json.dumps(antigravity(event)))
+        return
     output = {"hookEventName": event["hook_event_name"]}
     if event["hook_event_name"] == "PreToolUse":
-        reason = denial(event["tool_input"]["command"])
+        reason = denial(event["tool_input"].get("command", ""))
         if not reason:
             return
         output |= {"permissionDecision": "deny", "permissionDecisionReason": reason}

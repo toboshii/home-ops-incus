@@ -1,13 +1,31 @@
-# Applies merged OpenTofu changes, and compares baka with main every hour.
+# Applies merged changes to baka, and compares baka with main every hour.
 { config, pkgs, ... }:
 let
   secrets = ../../secrets/production.sops.env;
   # baka's SSH host key is a SOPS recipient, so no other key is needed.
   hostKey = "/etc/ssh/ssh_host_ed25519_key";
   trigger = "/run/webhook/homeops";
+  command = "${pkgs.python3}/bin/python3 ${./homeops-deploy/reconcile.py}";
+  path = [
+    config.nix.package
+    config.services.tailscale.package
+    config.virtualisation.incus.package
+    pkgs.diffutils
+    pkgs.git
+    pkgs.python3
+    pkgs.sops
+  ];
+  environment = {
+    CHECK_DELETIONS = "${../../operations/scripts/check-deletions.py}";
+    HOME = "/var/lib/homeops-deploy";
+    PYTHONUNBUFFERED = "1";
+    SECRETS_FILE = "${secrets}";
+    SOPS_AGE_SSH_PRIVATE_KEY_FILE = hostKey;
+  };
 in
 {
   systemd.services.homeops-deploy = {
+    inherit environment path;
     wants = [ "network-online.target" ];
     after = [
       "network-online.target"
@@ -15,21 +33,6 @@ in
     ];
     # A switch must not stop a running apply.
     restartIfChanged = false;
-    path = [
-      config.nix.package
-      config.virtualisation.incus.package
-      pkgs.diffutils
-      pkgs.git
-      pkgs.python3
-      pkgs.sops
-    ];
-    environment = {
-      CHECK_DELETIONS = "${../../operations/scripts/check-deletions.py}";
-      HOME = "/var/lib/homeops-deploy";
-      PYTHONUNBUFFERED = "1";
-      SECRETS_FILE = "${secrets}";
-      SOPS_AGE_SSH_PRIVATE_KEY_FILE = hostKey;
-    };
     serviceConfig = {
       Type = "oneshot";
       StateDirectory = "homeops-deploy";
@@ -37,7 +40,17 @@ in
       # A killed apply can leave objects that are not in the state.
       TimeoutStartSec = "infinity";
       TimeoutStopSec = "15min";
-      ExecStart = "${pkgs.python3}/bin/python3 ${./homeops-deploy/reconcile.py}";
+      ExecStart = command;
+    };
+  };
+
+  # Started by homeops-deploy before it keeps a new system.
+  systemd.services.homeops-deploy-check = {
+    inherit environment path;
+    serviceConfig = {
+      Type = "oneshot";
+      TimeoutStartSec = "3min";
+      ExecStart = "${command} --check";
     };
   };
 

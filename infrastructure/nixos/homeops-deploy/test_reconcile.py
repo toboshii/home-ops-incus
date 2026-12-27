@@ -112,7 +112,7 @@ class Deploy(unittest.TestCase):
                 "NTFY_HOMEOPS_TOKEN": "tk",
                 "KEY": "hunter2hunter2",
             },
-            "check_host": lambda: self.host,
+            "check_host": lambda _: self.host,
             "snapshot": lambda volumes, _: self.snapshots.extend(volumes),
             "export": lambda _, addresses, __: self.exports.extend(addresses),
             "unhealthy": lambda: self.problems.pop(0) if self.problems else set(),
@@ -318,6 +318,15 @@ class Deploy(unittest.TestCase):
         self.assertEqual(self.deployments, [("in_progress", ""), ("success", summary)])
         self.assertEqual(reconcile.read("unfinished-second"), "")
 
+    def test_waits_for_a_failed_host(self):
+        self.host = ("failed", "failed", "")
+        self.commit(second="2")
+        self.assertEqual(self.reconcile(), [])
+        self.assertEqual(self.value("second"), 1)
+        self.assertEqual(self.statuses, [("failure", "Failed: host; Waiting: second")])
+        self.host = None
+        self.assertEqual(self.reconcile(later=True), ["Applied second"])
+
     def test_keeps_notifications_while_ntfy_is_down(self):
         self.delivered = False
         self.commit(second="2")
@@ -326,7 +335,7 @@ class Deploy(unittest.TestCase):
         self.assertEqual(self.reconcile(), ["Applied second"])
 
     def test_redacts_secrets(self):
-        self.host = ("changed", "token=hunter2hunter2")
+        self.host = ("drift", "changed", "token=hunter2hunter2")
         self.reconcile(later=True)
         self.assertIn("[redacted]", self.last[0][1])
         self.assertNotIn("hunter2", self.last[0][1])
@@ -349,6 +358,211 @@ class Deploy(unittest.TestCase):
 
 def result(stdout="", returncode=0, stderr=""):
     return subprocess.CompletedProcess([], returncode, stdout, stderr)
+
+
+class Host(unittest.TestCase):
+    """Runs check_host() with real git, and with systems that are only directories."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve()
+        (self.root / "repo").mkdir()
+        self.git("init", "--quiet", "--initial-branch=main")
+        self.commands = []
+        self.codes = {}
+        self.failing = {}
+        self.check_works = True
+        self.sent = []
+        self.records = []
+        self.new = self.old = self.system("old")
+        for link in ("current", "booted", "profile"):
+            self.link(link, self.old)
+        patches = {
+            "STATE": self.root,
+            "CURRENT_SYSTEM": self.root / "current",
+            "BOOTED_SYSTEM": self.root / "booted",
+            "SYSTEM_PROFILE": self.root / "profile",
+            "HEALTH_INTERVAL": 0,
+            "HEALTH_TIMEOUT": 0,
+            "build_host": self.build,
+            "run": self.run_command,
+            "stopped": set,
+            "host_problems": lambda: self.failing.get(self.active("current"), set()),
+            "notify": lambda priority, title, *_: self.sent.append((priority, title)),
+            "record": lambda _, state, line="": self.records.append((state, line)),
+        }
+        for name, value in patches.items():
+            patch = mock.patch.object(reconcile, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.assertEqual(self.check(self.commit()), None)
+
+    def git(self, *args):
+        identity = ("-c", "user.name=t", "-c", "user.email=t@t")
+        command = ["git", "-C", self.root / "repo", *identity, *args]
+        return subprocess.run(command, check=True, capture_output=True, text=True)
+
+    def commit(self, path="infrastructure/nixos/a.nix"):
+        file = self.root / "repo" / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        with file.open("a") as text:
+            text.write("change\n")
+        self.git("add", ".")
+        self.git("commit", "--quiet", "--message", "feat: change")
+        return self.git("rev-parse", "HEAD").stdout.strip()
+
+    def system(self, name, inhibitor="1", vlan="20"):
+        system = self.root / name
+        network = system / "etc/systemd/network"
+        network.mkdir(parents=True)
+        (network / "20.netdev").write_text(vlan)
+        (system / "switch-inhibitors").write_text(json.dumps({"dbus": inhibitor}))
+        for part in ("kernel", "initrd", "kernel-modules"):
+            (system / part).symlink_to("/dev/null")
+        return system
+
+    def link(self, name, system):
+        (self.root / name).unlink(missing_ok=True)
+        (self.root / name).symlink_to(system)
+
+    def active(self, name):
+        return (self.root / name).resolve().name
+
+    def build(self):
+        if isinstance(self.new, Exception):
+            raise self.new
+        return self.new
+
+    def run_command(self, *command, **_):
+        command = [str(part) for part in command]
+        if command[0] == "git":
+            return subprocess.run(command, check=True, capture_output=True, text=True)
+        self.commands.append(command)
+        if command[0] == "nix-env":
+            self.link("profile", command[-1])
+        elif "--unit=homeops-switch" in command and command[-1] == "test":
+            system = Path(command[-2]).parent.parent
+            self.link("current", system)
+            return result(returncode=self.codes.get(system.name, 0))
+        elif command[-1] == "homeops-deploy-check.service" and not self.check_works:
+            raise RuntimeError("The check failed")
+        return result()
+
+    def timers(self):
+        """Returns whether the rollback timer was started and stopped, in order."""
+        return [
+            "stop" if "stop" in command else "start"
+            for command in self.commands
+            if "--unit=homeops-rollback" in command
+            or command[:3] == ["systemctl", "stop", "homeops-rollback.timer"]
+        ]
+
+    def check(self, commit):
+        return reconcile.check_host(commit)
+
+    def assert_applied(self, commit, title="Applied host"):
+        with self.assertRaises(SystemExit):
+            self.check(commit)
+        self.assertEqual(self.active("current"), self.new.name)
+        self.assertEqual(self.active("profile"), self.new.name)
+        self.assertEqual(self.sent.pop()[1], title)
+        self.assertEqual(self.timers(), ["stop", "start", "stop"])
+        self.assertEqual(self.commands[-1][-1], "homeops-deploy.service")
+        self.assertIsNone(self.check(commit))
+
+    def assert_rolled_back(self, commit):
+        outcome = "failed and was rolled back"
+        self.assertEqual(self.check(commit), ("failed", outcome, ""))
+        self.assertEqual((self.active("current"), self.active("profile")), ("old",) * 2)
+        self.assertEqual(self.sent, [("high", f"host {outcome}")])
+        self.assertEqual(self.records[-1], ("failure", f"host {outcome}"))
+        self.assertEqual(self.timers()[-1], "stop")
+        self.commands.clear()
+        self.assertEqual(self.check(commit), ("failed", "failed earlier", ""))
+        self.assertEqual(self.commands, [])
+
+    def test_applies_a_merge(self):
+        self.new = self.system("new")
+        self.assert_applied(self.commit())
+
+    def test_ignores_units_that_failed_before(self):
+        self.new = self.system("new")
+        self.codes = {"new": 4}
+        self.failing = {"old": {"a.service"}, "new": {"a.service"}}
+        self.assert_applied(self.commit())
+
+    def test_rolls_back_and_applies_the_next_merge(self):
+        self.new = self.system("new")
+        self.codes = {"new": 4}
+        self.failing = {"new": {"a.service"}}
+        self.assert_rolled_back(self.commit())
+        self.new = self.system("fixed")
+        self.sent.clear()
+        # The next merge is applied even when it changes something else.
+        self.assert_applied(self.commit("other"))
+
+    def test_rolls_back_a_failed_switch(self):
+        self.new = self.system("new")
+        self.codes = {"new": 2}
+        self.assert_rolled_back(self.commit())
+
+    def test_rolls_back_a_broken_homeops_deploy(self):
+        self.new = self.system("new")
+        self.check_works = False
+        self.assert_rolled_back(self.commit())
+
+    def test_keeps_the_timer_when_the_rollback_fails(self):
+        self.new = self.system("new")
+        self.failing = {"new": {"GitHub"}, "old": set()}
+        with mock.patch.object(
+            reconcile, "settle", side_effect=RuntimeError("Not healthy")
+        ):
+            outcome = self.check(self.commit())
+        self.assertEqual(outcome[1], "failed, and so did the rollback")
+        self.assertEqual(self.timers(), ["stop", "start"])
+
+    def test_does_not_repeat_an_interrupted_switch(self):
+        self.new = self.system("new")
+        commit = self.commit()
+        with (
+            mock.patch.object(reconcile, "settle", side_effect=KeyboardInterrupt),
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            self.check(commit)
+        self.link("current", self.old)
+        self.assertEqual(self.check(commit), ("failed", "was interrupted", ""))
+        self.assertEqual(self.active("current"), "old")
+
+    def test_only_reports_drift(self):
+        self.new = self.system("new")
+        self.assertEqual(self.check(self.commit("platform/a.tf"))[0], "drift")
+        self.assertEqual((self.active("current"), self.sent), ("old", []))
+
+    def test_reports_a_failed_build(self):
+        self.new = RuntimeError("syntax error")
+        self.assertEqual(self.check(self.commit())[1], "could not be built")
+        self.assertEqual(self.sent, [("high", "host could not be built")])
+
+    def test_waits_for_a_reboot(self):
+        self.new = self.system("new", inhibitor="2")
+        commit = self.commit()
+        for _ in range(2):
+            self.assertEqual(self.check(commit)[:2], ("waiting", "waits for a reboot"))
+        self.assertEqual(self.sent, [("high", "Reboot baka to apply host")])
+        self.assertEqual(
+            (self.active("current"), self.active("profile")), ("old", "new")
+        )
+        # A revert before the reboot also changes what boots.
+        self.new = self.old
+        self.assertIsNone(self.check(self.commit()))
+        self.assertEqual(self.active("profile"), "old")
+
+    def test_asks_for_a_reboot_to_change_the_vlan(self):
+        self.new = self.system("new", vlan="30")
+        with self.assertRaises(SystemExit):
+            self.check(self.commit())
+        self.assertEqual(self.sent, [("default", "Applied host")])
 
 
 class Parts(unittest.TestCase):

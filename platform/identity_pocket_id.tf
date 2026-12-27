@@ -4,7 +4,7 @@ resource "incus_instance" "pocket_id" {
   name     = "pocket-id"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:pocket-id/pocket-id:v3.3.0@sha256:61e663242502fd0db1207219b3837ac08e6cfa3b82c5391b22852a5fd758aa75"
+  image    = "ghcr:pocket-id/pocket-id:v3.4.0@sha256:a8ea109244b62dec1384f70715ba6a9b1a3a155f86c6bcf8792a08915f85611d"
 
   config = {
     "limits.cpu"                         = "1"

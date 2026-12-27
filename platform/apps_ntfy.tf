@@ -8,7 +8,10 @@ resource "incus_instance" "ntfy" {
   profiles = [incus_profile.homelab.name]
   image    = "docker:binwiederhier/ntfy:v2.39.0@sha256:0d9454429e6ae94723076da75068319e9ad6a9a0d1a4cf73004ba9f21a48e16d"
 
+  # ntfy exits when PostgreSQL is not ready.
   config = {
+    "boot.autostart"                              = "true"
+    "boot.autorestart"                            = "true"
     "limits.cpu"                                  = "1"
     "limits.memory"                               = "256MiB"
     "oci.entrypoint"                              = "ntfy serve"

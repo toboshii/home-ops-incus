@@ -180,6 +180,26 @@ groups:
           severity: warning
         isPaused: false
 
+      - uid: gateway-passthrough
+        title: "Gateway: IP Passthrough lost"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: max(openwrt_network_address_info{job="openwrt",network="wan",family="ipv4",address=~"10\\..+|192\\.168\\..+|172\\.(1[6-9]|2[0-9]|3[01])\\..+"}) or vector(0)
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: Gateway · IP Passthrough lost
+          description: The router has had a private WAN address for 5m · restart the gateway or check its IP Passthrough settings
+        labels:
+          severity: warning
+        isPaused: false
+
       - uid: gateway-pages
         title: "Gateway: page unreadable"
         condition: C

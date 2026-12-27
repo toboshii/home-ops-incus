@@ -27,6 +27,22 @@ prometheus.scrape "host" {
 	forward_to = [prometheus.remote_write.native.receiver]
 }
 
+prometheus.scrape "zfs_vdev" {
+	targets    = [{__address__ = "10.100.0.1:9700", instance = "baka", job = "zfs-vdev"}]
+	forward_to = [prometheus.relabel.zfs_vdev.receiver]
+}
+
+// Drop latency, queue and size histograms, about 11,000 series.
+prometheus.relabel "zfs_vdev" {
+	forward_to = [prometheus.remote_write.native.receiver]
+
+	rule {
+		source_labels = ["__name__"]
+		regex         = "zfs_vdev_(queue|io_size|latency|zio_latency)_.+"
+		action        = "drop"
+	}
+}
+
 // Disabled services are commented out; restore them with the files in platform/disabled/.
 prometheus.scrape "services" {
 	targets = [

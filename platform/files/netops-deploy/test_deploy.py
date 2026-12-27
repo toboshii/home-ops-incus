@@ -31,7 +31,9 @@ exit "$(cat "$FAKE/$task.code" 2>/dev/null || echo 0)"
 class Server(BaseHTTPRequestHandler):
     def do_GET(self):
         self.server.test.github_requests.append(self.headers["Authorization"])
-        self.answer({"total_count": int(self.server.test.ci_passed)})
+        test = self.server.test
+        self.answer({"total_count": int(test.ci_passed)})
+        test.ci_passed = test.ci_passed or test.ci_passes_later
 
     def do_POST(self):
         test = self.server.test
@@ -72,6 +74,7 @@ class Case(unittest.TestCase):
         self.program("nix", FAKE_NIX)
 
         self.ci_passed = self.ntfy_works = self.github_works = True
+        self.ci_passes_later = False
         self.sent, self.messages, self.statuses = [], [], []
         self.github_requests, self.ntfy_tokens = [], set()
         server = ThreadingHTTPServer(("127.0.0.1", 0), Server)
@@ -122,7 +125,7 @@ class Case(unittest.TestCase):
         (self.fake / f"{task}.code").write_text(str(code))
         (self.fake / f"{task}.out").write_text(out)
 
-    def run_once(self):
+    def run_once(self, webhook=False):
         """Returns the exit code and the tasks and notifications of one run."""
         self.sent.clear()
         (self.fake / "tasks").write_text("")
@@ -131,7 +134,7 @@ class Case(unittest.TestCase):
             contextlib.redirect_stdout(self.log),
             contextlib.redirect_stderr(self.log),
         ):
-            code = deploy.main()
+            code = deploy.main(webhook)
         return code, (self.fake / "tasks").read_text().split(), list(self.sent)
 
     def handled(self):
@@ -226,6 +229,18 @@ class DeployTest(Case):
         self.merge()
         self.ci_passed = False
         self.assertEqual(self.run_once(), (0, ["drift"], []))
+
+    def test_webhook_before_ci_is_listed(self):
+        self.ci_passed = False
+        self.ci_passes_later = True
+        self.assertEqual(self.run_once(webhook=True), (0, ["apply"], [APPLIED]))
+        self.assertEqual(len(self.github_requests), 2)
+
+    def test_webhook_without_passed_ci(self):
+        self.ci_passed = False
+        with mock.patch.object(deploy, "CI_TIMEOUT", 0.1):
+            self.assertEqual(self.run_once(webhook=True), (0, [], []))
+        self.assertGreater(len(self.github_requests), 1)
 
     def test_failing_ntfy(self):
         self.ntfy_works = False
@@ -408,8 +423,10 @@ class RunTest(Case):
         config.mkdir()
         (config / "known_hosts").touch()
         (config / "deploy.py").write_text(
-            f"open({str(self.log)!r}, 'a').write('deployed\\n')"
+            f"import sys\nopen({str(self.log)!r}, 'a').write(' '.join(['deployed', *sys.argv[1:]]) + '\\n')\n"
         )
+        self.deploy = config / "deploy.py"
+        self.webhook = self.root / "webhook"
         self.python = self.root / "built/bin/python3"
         self.python.parent.mkdir(parents=True)
         self.python.symlink_to(sys.executable)
@@ -419,6 +436,7 @@ class RunTest(Case):
             "/etc/netops-deploy": config,
             "/var/lib/netops-deploy": self.state,
             "/nix/var/nix/gcroots": self.root,
+            "/run/netops-webhook": self.webhook,
         }.items():
             self.assertIn(old, script)
             script = script.replace(old, str(new))
@@ -433,14 +451,17 @@ class RunTest(Case):
         build = f'ln -sfn {self.root}/built "$3"' if works else "exit 1"
         self.program("nix", f'#!/bin/sh\necho "$1" >>{self.log}\n{build}\n')
 
-    def loops(self, count):
-        """Runs the loop count times and returns what it logged."""
+    def loops(self, count, webhook=True):
+        """Stops at the given sleep and returns what was logged. A webhook ends each wait."""
         self.log.write_text("")
+        self.webhook.unlink(missing_ok=True)
+        touch = f"touch {self.webhook}" if webhook else ""
         self.program(
             "sleep",
             f"""#!/bin/sh
 echo loop >>{self.root}/loops
 [ "$(wc -l <{self.root}/loops)" -lt {count} ] || kill "$PPID"
+{touch}
 """,
         )
         (self.root / "loops").write_text("")
@@ -455,9 +476,24 @@ echo loop >>{self.root}/loops
 
     def test_python_is_built_once(self):
         self.set_nix(True)
-        self.assertEqual(self.loops(2), "build\n" + "deployed\n" * 2)
+        self.assertEqual(self.loops(2), "build\ndeployed\ndeployed --webhook\n")
         self.set_nix(False)
         self.assertEqual(self.loops(1), "deployed\n")
+
+    def test_runs_without_a_webhook(self):
+        self.set_nix(True)
+        self.assertEqual(self.loops(300, webhook=False), "build\ndeployed\n")
+        self.assertEqual(self.loops(301, webhook=False), "deployed\n" * 2)
+
+    def test_webhook_during_a_run(self):
+        self.set_nix(True)
+        with self.deploy.open("a") as file:
+            file.write(
+                f"if len(sys.argv) == 1: open({str(self.webhook)!r}, 'w').close()\n"
+            )
+        self.assertEqual(
+            self.loops(1, webhook=False), "build\ndeployed\ndeployed --webhook\n"
+        )
 
     def test_python_missing(self):
         self.set_nix(False)

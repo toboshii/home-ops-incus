@@ -5,6 +5,7 @@ let
   # baka's SSH host key is a SOPS recipient, so no other key is needed.
   hostKey = "/etc/ssh/ssh_host_ed25519_key";
   trigger = "/run/webhook/homeops";
+  netopsTrigger = "/run/webhook/netops";
   command = "${pkgs.python3}/bin/python3 ${./homeops-deploy/reconcile.py}";
   path = [
     config.nix.package
@@ -68,6 +69,21 @@ in
     pathConfig.PathChanged = trigger;
   };
 
+  systemd.paths.netops-webhook = {
+    wantedBy = [ "paths.target" ];
+    pathConfig.PathChanged = netopsTrigger;
+  };
+
+  # Wakes the loop in the netops-deploy container, which also polls.
+  systemd.services.netops-webhook = {
+    environment.HOME = "/var/lib/homeops-deploy";
+    serviceConfig = {
+      Type = "oneshot";
+      TimeoutStartSec = "1min";
+      ExecStart = "${config.virtualisation.incus.clientPackage}/bin/incus exec netops-deploy --project homelab -- touch /run/netops-webhook";
+    };
+  };
+
   # The webhook can only touch a file; the service fetches main and checks CI itself.
   services.webhook = {
     enable = true;
@@ -127,6 +143,45 @@ in
         }
       }
     '';
+    hooksTemplated.netops = ''
+      {
+        "id": "netops",
+        "execute-command": "${pkgs.coreutils}/bin/touch",
+        "pass-arguments-to-command": [{ "source": "string", "name": "${netopsTrigger}" }],
+        "trigger-rule": {
+          "and": [
+            {
+              "match": {
+                "type": "payload-hmac-sha256",
+                "secret": "{{ credential "secret" | js }}",
+                "parameter": { "source": "header", "name": "X-Hub-Signature-256" }
+              }
+            },
+            {
+              "match": {
+                "type": "value",
+                "value": "Check",
+                "parameter": { "source": "payload", "name": "workflow_run.name" }
+              }
+            },
+            {
+              "match": {
+                "type": "value",
+                "value": "success",
+                "parameter": { "source": "payload", "name": "workflow_run.conclusion" }
+              }
+            },
+            {
+              "match": {
+                "type": "value",
+                "value": "main",
+                "parameter": { "source": "payload", "name": "workflow_run.head_branch" }
+              }
+            }
+          ]
+        }
+      }
+    '';
   };
 
   systemd.services.webhook = {
@@ -152,7 +207,7 @@ in
     '';
   };
 
-  # Publishes only this path. Tailscale keeps the setting.
+  # Publishes only these paths. Tailscale keeps the setting.
   systemd.services.webhook-funnel = {
     wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];
@@ -168,6 +223,7 @@ in
     };
     script = ''
       ${config.services.tailscale.package}/bin/tailscale funnel --bg --https=443 --set-path=/homeops http://127.0.0.1:${toString config.services.webhook.port}/hooks/homeops
+      ${config.services.tailscale.package}/bin/tailscale funnel --bg --https=443 --set-path=/netops http://127.0.0.1:${toString config.services.webhook.port}/hooks/netops
     '';
   };
 }

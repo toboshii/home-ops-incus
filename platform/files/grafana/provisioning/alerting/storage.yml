@@ -179,3 +179,179 @@ groups:
         labels:
           severity: critical
         isPaused: false
+
+      # ZFS POOL UNHEALTHY
+      # Critical when a pool is in any state other than online.
+      - uid: zfs-pool-unhealthy
+        title: "Storage: ZFS pool unhealthy"
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              datasource:
+                type: prometheus
+                uid: metrics
+              editorMode: code
+              expr: |
+                zfs_pool_health{job="zfs"}
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              settings:
+                mode: dropNN
+              type: reduce
+
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $B > 0
+              refId: C
+              type: math
+
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        annotations:
+          summary: '{{ $labels.instance }} · ZFS pool unhealthy'
+          description: 'Pool not online for 1m · {{ $labels.pool }}'
+        labels:
+          severity: critical
+        isPaused: false
+
+      # ZFS ERRORS
+      # Warning on drive or data errors. Fires until `zpool clear` or a reboot resets the counters.
+      - uid: zfs-errors
+        title: "Storage: ZFS errors"
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              datasource:
+                type: prometheus
+                uid: metrics
+              editorMode: code
+              expr: |
+                sum by (instance, zpool, path) (zfs_vdev_errors{job="zfs-vdev",path!="",type=~"read|write|checksum"})
+                or max by (instance, zpool) (zfs_pool_errors{job="zfs-vdev"})
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              settings:
+                mode: dropNN
+              type: reduce
+
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $B > 0
+              refId: C
+              type: math
+
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        annotations:
+          summary: '{{ $labels.instance }} · ZFS errors'
+          description: '{{ printf "%.0f" $values.B.Value }} errors · {{ $labels.zpool }}{{ with $labels.path }} · {{ . }}{{ end }}'
+        labels:
+          severity: warning
+        isPaused: false
+
+      # ZFS SCRUB OVERDUE
+      # Scrubs run monthly. Only finished scrubs count; pools never scrubbed have no data.
+      - uid: zfs-scrub-overdue
+        title: "Storage: ZFS scrub overdue"
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              datasource:
+                type: prometheus
+                uid: metrics
+              editorMode: code
+              expr: |
+                (time() - max_over_time((
+                  zfs_pool_scan_end_time_seconds{job="zfs-vdev"}
+                  and on (instance, zpool) zfs_pool_scan_func{job="zfs-vdev"} == 1
+                  and on (instance, zpool) zfs_pool_scan_state{job="zfs-vdev"} == 2
+                )[80d:1h])) / 86400
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              settings:
+                mode: dropNN
+              type: reduce
+
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $B > 35
+              refId: C
+              type: math
+
+        noDataState: OK
+        execErrState: Error
+        for: 1h
+        annotations:
+          summary: '{{ $labels.instance }} · ZFS scrub overdue'
+          description: 'Last scrub {{ printf "%.0f" $values.B.Value }} days ago · {{ $labels.zpool }}'
+        labels:
+          severity: warning
+        isPaused: false

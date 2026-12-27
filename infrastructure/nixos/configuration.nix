@@ -62,6 +62,7 @@ in
           config.services.prometheus.exporters.node.port
           config.services.prometheus.exporters.smartctl.port
           config.services.prometheus.exporters.zfs.port
+          config.services.prometheus.exporters.zfs-siebenmann.port
         ];
       };
     };
@@ -199,6 +200,11 @@ in
     node.enable = true;
     smartctl.enable = true;
     zfs.enable = true;
+    # Scrubs and drive errors, which the zfs exporter lacks.
+    zfs-siebenmann = {
+      enable = true;
+      depth = 2;
+    };
   };
 
   services.samba = {

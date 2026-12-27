@@ -1005,7 +1005,7 @@
         },
         {
           "refId": "F",
-          "expr": "max by (device) (increase_prometheus(smartctl_device_attribute{job=\"smartctl\",attribute_value_type=\"raw\",attribute_name=~\"UDMA_CRC_Error_Count\"}[7d]))",
+          "expr": "max by (device) ((smartctl_device_attribute{job=\"smartctl\",attribute_value_type=\"raw\",attribute_name=\"UDMA_CRC_Error_Count\"} * on (instance,device) group_left (serial_number) smartctl_device{job=\"smartctl\"}) - on (serial_number) group_left () max by (serial_number) (smartctl_device_attribute{job=\"smartctl\",attribute_value_type=\"raw\",attribute_name=\"UDMA_CRC_Error_Count\"} offset 7d * on (instance,device) group_left (serial_number) smartctl_device{job=\"smartctl\"} offset 7d))",
           "instant": true,
           "range": false,
           "format": "table"

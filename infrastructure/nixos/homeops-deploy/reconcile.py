@@ -167,6 +167,44 @@ def report(commit, state, description):
         write("status", f"{commit} {description}")
 
 
+def record(commit, state, line=""):
+    """Adds the result of a stack to the GitHub deployment of the commit."""
+    deployment = json.loads(read("deployment") or "{}")
+    if deployment.get("commit") != commit:
+        deployment = {"commit": commit, "id": None, "lines": []}
+    if line:
+        deployment["lines"].append(line)
+    deployment |= {"state": state, "sent": False}
+    write("deployment", json.dumps(deployment))
+    send_deployment()
+
+
+def send_deployment():
+    """An apply must not depend on this record, so the next run tries again."""
+    deployment = json.loads(read("deployment") or "{}")
+    if not deployment or deployment["sent"]:
+        return
+    try:
+        if not deployment["id"]:
+            request = {
+                "ref": deployment["commit"],
+                "environment": "baka",
+                "production_environment": True,
+                "auto_merge": False,
+                # CI has passed. The status of baka itself is still pending.
+                "required_contexts": [],
+            }
+            deployment["id"] = github("deployments", request)["id"]
+            write("deployment", json.dumps(deployment))
+        description = redact("; ".join(deployment["lines"]))[:140]
+        status = {"state": deployment["state"], "description": description}
+        github(f"deployments/{deployment['id']}/statuses", status)
+    except (OSError, HTTPException, ValueError, KeyError) as error:
+        print(f"Could not record the deployment: {error}")
+        return
+    write("deployment", json.dumps(deployment | {"sent": True}))
+
+
 def git(*args, **options):
     return run("git", "-C", STATE / "repo", *args, **options).stdout.strip()
 
@@ -523,6 +561,7 @@ def deploy(name, commit, good, text, approved):
     seen = {"commit": commit, "created": set(), "upgraded": set()}
     # Until the apply has succeeded, the next commit has to be applied in any case.
     write(f"unfinished-{name}", commit)
+    record(commit, "in_progress")
     for attempt in range(2):
         try:
             # A second attempt helps when a download or a cloud API failed.
@@ -538,6 +577,7 @@ def deploy(name, commit, good, text, approved):
             write(f"applied-{name}", commit)
             remove(f"unfinished-{name}")
             message = f"{subject}\n{summary}"
+            record(commit, "success", f"{name}: {summary}")
             notify("low", f"Applied {name}", message, "\n\n".join(log), commit)
             return None
 
@@ -555,6 +595,7 @@ def deploy(name, commit, good, text, approved):
             log.append(f"Rollback failed\n{error}")
             result, advice = "failed, and so did the rollback", "Check baka."
     write(f"failed-{name}", commit)
+    record(commit, "failure", f"{name} {result}")
     print(redact("\n\n".join(log)))
     message = f"{subject}\n{advice} The next merge is applied again."
     notify("high", f"{name} {result}", message, "\n\n".join(log), commit)
@@ -628,6 +669,8 @@ def check_stack(name, commit, blocker):
     good = read(f"applied-{name}")
     text = plan(name)
     if not text:
+        if read(f"unfinished-{name}") == commit:
+            record(commit, "success", f"{name}: completed after an interruption")
         write(f"applied-{name}", commit)
         remove(f"failed-{name}")
         remove(f"unfinished-{name}")
@@ -657,6 +700,7 @@ def check_stack(name, commit, blocker):
 
 def reconcile():
     send_notifications()
+    send_deployment()
     newest = fetch()
     commit = read("commit")
     if newest != commit and wait_for_ci(newest):
@@ -713,6 +757,9 @@ def reconcile():
         )
         if named(state)
     ]
+    deployment = json.loads(read("deployment") or "{}")
+    if not results and deployment.get("commit") == commit:
+        descriptions = [f"Applied {'; '.join(deployment['lines'])}"]
     state = "failure" if named("failed") else "pending" if results else "success"
     report(commit, state, "; ".join(descriptions) or "Applied")
     write("checked", "")

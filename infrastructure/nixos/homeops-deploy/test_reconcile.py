@@ -654,6 +654,61 @@ class Parts(unittest.TestCase):
             passed_ci.side_effect = [False]
             self.assertFalse(reconcile.wait_for_ci("one"))
 
+    def test_pulls_the_images_of_replaced_instances(self):
+        def change(*actions, image="docker:grafana/grafana:2@sha256:b"):
+            return {"actions": list(actions), "after": {"image": image}}
+
+        run = mock.Mock(return_value=result())
+        with mock.patch.object(reconcile, "run", run):
+            reconcile.pull_images(
+                {
+                    "incus_instance.new": change("create"),
+                    "incus_instance.changed": change("update"),
+                    "incus_instance.other": change("delete", "create", image="a:b"),
+                    "incus_instance.removed": {"actions": ["delete"], "after": None},
+                    "incus_storage_volume.data": change("delete", "create"),
+                }
+            )
+            self.assertEqual(run.call_count, 0)
+            reconcile.pull_images(
+                {"incus_instance.grafana": change("delete", "create")}
+            )
+        commands = [call.args for call in run.call_args_list]
+        self.assertEqual(
+            [command[1] for command in commands], ["delete", "query", "delete"]
+        )
+        source = json.loads(commands[1][commands[1].index("--data") + 1])["source"]
+        self.assertEqual(source["server"], "https://docker.io")
+        self.assertEqual(source["alias"], "grafana/grafana:2@sha256:b")
+
+    def test_a_failed_pull_changes_nothing(self):
+        plan = {
+            "resource_changes": [
+                {
+                    "address": "incus_instance.grafana",
+                    "change": {
+                        "actions": ["delete", "create"],
+                        "before": {"image": "docker:a"},
+                        "after": {"image": "docker:b"},
+                    },
+                }
+            ]
+        }
+        seen = {"commit": "one", "created": set(), "upgraded": set()}
+        with (
+            mock.patch.object(reconcile, "planned", return_value=json.dumps(plan)),
+            mock.patch.object(reconcile, "deletions", return_value=[]),
+            mock.patch.object(reconcile, "pull_images", side_effect=RuntimeError),
+            mock.patch.object(reconcile, "snapshot") as snapshot,
+            mock.patch.object(reconcile, "tofu") as tofu,
+            self.assertRaises(RuntimeError),
+        ):
+            reconcile.apply("platform", (), seen)
+        snapshot.assert_not_called()
+        tofu.assert_not_called()
+        # Without upgraded data, the failure is rolled back and not left as it is.
+        self.assertEqual(seen["upgraded"], set())
+
     def test_waits_for_a_router_deploy(self):
         run = mock.Mock(
             side_effect=[result("python3\0/etc/deploy.py\0"), result("sleep")]

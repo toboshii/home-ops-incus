@@ -58,6 +58,8 @@ STATEFUL = {
     "incus_instance.pocket_id": "pocket-id",
     "incus_instance.postgres": "postgres",
 }
+# The image remotes of the platform stack.
+REGISTRIES = {"docker": "https://docker.io", "ghcr": "https://ghcr.io"}
 CHECK_DELETIONS = os.environ.get("CHECK_DELETIONS", "")
 EXPORTS = Path("/tank/backups/homeops-deploy")
 CHECK_INTERVAL = 3600
@@ -410,6 +412,40 @@ def deletions(plan_json, approved=()):
     return blocked
 
 
+def pull_images(changes):
+    """The provider deletes an instance before it downloads the image of the new one."""
+    delete = ("incus", "delete", "--force", "--project", "homelab", "homeops-pull")
+    for address, change in changes.items():
+        if not address.startswith("incus_instance.") or not (
+            {"create", "delete"} <= set(change["actions"])
+        ):
+            continue
+        remote, _, alias = change["after"]["image"].partition(":")
+        if remote not in REGISTRIES:
+            continue
+        # Incus only expires images that it downloaded for an instance.
+        instance = {
+            "name": "homeops-pull",
+            "type": "container",
+            "profiles": [],
+            "devices": {"root": {"type": "disk", "path": "/", "pool": "data"}},
+            "source": {
+                "type": "image",
+                "mode": "pull",
+                "protocol": "oci",
+                "server": REGISTRIES[remote],
+                "alias": alias,
+            },
+        }
+        # A stopped run can leave it behind.
+        run(*delete, ok=range(256))
+        run(
+            *("incus", "query", "--wait", "--request", "POST"),
+            *("--data", json.dumps(instance), "/1.0/instances?project=homelab"),
+        )
+        run(*delete)
+
+
 def wait_for_router(changes):
     """An apply must not stop netops-deploy while it changes the router."""
     if not any("netops_deploy" in address for address in changes):
@@ -560,6 +596,7 @@ def apply(name, approved, seen):
         for change in json.loads(plan_json).get("resource_changes", [])
         if change["change"]["actions"] not in (["no-op"], ["read"])
     }
+    pull_images(changes)
     wait_for_router(changes)
     seen["created"] |= {
         key for key, change in changes.items() if change["actions"] == ["create"]

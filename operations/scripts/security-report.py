@@ -244,6 +244,9 @@ def table(columns):
 
 
 def sarif(target, source):
+    # GitHub accepts at most 20 images per upload, so only active ones are sent.
+    if target.startswith("platform/disabled/"):
+        return
     path = DIR / "sarif/images" / f"{digest(target)}.sarif"
     path.unlink(missing_ok=True)
     subprocess.run(

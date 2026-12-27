@@ -6,7 +6,7 @@ trap 'exit 0' TERM INT
 webhook=/run/netops-webhook
 
 # renovate: branch=nixos-26.11
-nixpkgs=278fc0985ac9e8660f513971a9192699f0b63dd1
+nixpkgs=a70507a5bf7d2cf17e49402ec3da4471a4d2867d
 root=/nix/var/nix/gcroots/netops-deploy-python-$nixpkgs
 
 python_works() {

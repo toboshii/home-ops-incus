@@ -109,6 +109,15 @@ in
     clock24 = true;
   };
 
+  # Always fails, to test the rollback of baka.
+  systemd.services.rollback-test = {
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.coreutils}/bin/false";
+    };
+  };
+
   services.openssh = {
     enable = true;
     settings = {

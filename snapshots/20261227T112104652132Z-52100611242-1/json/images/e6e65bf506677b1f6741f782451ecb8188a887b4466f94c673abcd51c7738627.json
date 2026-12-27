@@ -1,0 +1,1531 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.74.0"
+  },
+  "ReportID": "01a2b73a-e467-7ac7-b0b9-d56a79b39f56",
+  "CreatedAt": "2026-12-27T11:20:19.815708114Z",
+  "ArtifactID": "sha256:50d205da7742c3c0d95c0591beb8801fab2c2777b3728a4a55339ac509593f29",
+  "ArtifactName": "docker.io/nixos/nix:2.36.1@sha256:c6d705b3a31501522d4492c4c136d785618a593ea0f30a6be1cbf3e5d8e0fc90",
+  "ArtifactType": "container_image",
+  "Metadata": {
+    "Size": 617984000,
+    "ImageID": "sha256:9da8148e56d81375583fafb555e400c0a2b8bb5e6f1b861d9a8102de6bcf46c6",
+    "DiffIDs": [
+      "sha256:fe7190f4d5f8efcdddebe96dd39e2a2fca03aae4562b3ba2f87fd60f15ac784b",
+      "sha256:953912eb5a1313ad0731619021b99ada8866805d7fdf33161f4dda9833ce3b15",
+      "sha256:e4eb698cabd1d8d698624b80a0805cff0ac18c6eb0dc161e3309d55277833151",
+      "sha256:0c02500ca6db1963a7dba8ea71ba5dfce8da0cc1104365e09d46bc2e1db417ac",
+      "sha256:cf348a5a820fb94d3baa426c8e331817abf8f7e3067a79ffe2eb62242b31c575",
+      "sha256:57e76e8ffe862eaaf76e5660fbe0bf287df5b9f2762a078788fde9c766642714",
+      "sha256:afaac4a00f049ef784af7c6794588606f1ab3a70afd4466769505b3480c987c2",
+      "sha256:ade21a825328a7ec9df4c3f382be0871fa52f31f7eef9b1f03e7a9b4350ceb1e",
+      "sha256:cd2f99b834a1053bafedbae56ebaa1f4af11bac104e18eb4c6d21348a66f86e6",
+      "sha256:104a5b6e69a9d5df9d17aaf0624b707ed38fb935ec61bd345f9b656b02950e4d",
+      "sha256:20613d50c5fc16e3d43a08ef43695b3a84c45da805adc72fded107effc60e2dd",
+      "sha256:6eb5771e650d813762c77f265cc5e6c932129d2b47bdd1c41511e0fde3fb7f0b",
+      "sha256:dd7b5437a4b351478c80c72512992b63de1e7c050f0b292cea685560b72f7b27",
+      "sha256:424c765e67fad8d6d2a5760b2dad2dddd94064c65a050d4408145214e2c566c0",
+      "sha256:c6ad2460c6039a47c4b0d3784384b58f2e098b1f26482b4741ce489f276ddb22",
+      "sha256:858c36a45e325845c82749c18caea8aa0154c2b1eec44d55e0b0d530e1e6ca91",
+      "sha256:b4a64614882a78b9eabbc6a636426d45bcab9a9ff7a08f0ce3f54c3458b992f2",
+      "sha256:c27e717566b08a36ca9ab636e51e480d7df402c817aa56f13f4b333fc248dae8",
+      "sha256:b2739c89d71f7790e4e9d61ca13a21e192a64cc9eb14faf3d284d77af9b9c996",
+      "sha256:64717c477ce7d5f9471db0bb303a37deed6b19e31b1697052f3158e7cb00312b",
+      "sha256:42fbe00b8c027531f194c555b5678fe98dba49b827881c7dcf24e77668e87e46",
+      "sha256:096529368a1afef9f6646d34729a71e6eda63379245eb29a3cb7cf7df26f2596",
+      "sha256:153324fc1a6cab60c3c8828a9f9e05270b82146ec339575b01d52d6242189d21",
+      "sha256:113592a615ea7b66f9a0833aad7342b927cdbf09ab68cbd6b8764cc00f1e9219",
+      "sha256:d4114ab32707344ecda29e1e16363beb2c65b37f3254e073a21dd08ddaadd020",
+      "sha256:441da30ec0998c5eb5d8bb346d7fd9879ae1e57fda9772018da27a863904b474",
+      "sha256:f66a41840bfc20949ed60b498af4134977d46ef11a8c6ea56204300c3133f0f9",
+      "sha256:e18e95dddc904e40a09acac01770cc45df0835a2970430fd2c97c09cd5ee9deb",
+      "sha256:e18ce9318daf44d6487cd1fc6a58b08b6f44cd679438172fcb62cf9b7055a5fa",
+      "sha256:562f5e9514da95ea56790c7bbc1c9500f0dbdf47b5f005ce5ff897f3778f41a5",
+      "sha256:08b30ebd4df072c47d44abf034ebc66857736fedf5db043b45b870ae602b2243",
+      "sha256:aca11537042a23f23c3027d87399bef8b65f95a4f717ef9274747c91166b3217",
+      "sha256:8e247dcabe1d02751349b5b49e493f096ff713def37b986a62013e4e0270be0a",
+      "sha256:3177d331549d87a9b2a42fca799eb2dff4a55a0a40c213983b284347bacd1de9",
+      "sha256:b79fd14964c45303b7d8646ce9d25d1399794f0d7d28a610e71bb6a3915cec26",
+      "sha256:b939d1986823c50c779d21d316d09d024676260b977354124640b888aff0b326",
+      "sha256:64e0a6b7f69e8f734aaa9476ee5bcc190ced26e618fbf7df306b4206a0c0412d",
+      "sha256:be50e3a6aec3e344e85e5564b8576d93bd8ab6d77011095b3729a64315da5743",
+      "sha256:af6906c4bb39210c8e3b21c7255ae7cf6d97fa85c78b2d396ba444a56ea8f933",
+      "sha256:e7cea446ababf91b60088da811f34950af30e5c5ad9422821cd1341f8cb3db01",
+      "sha256:1621eaffdd22b1723da8a2be4f1f78c8a24026db27076c5e43dfc8effeed82bf",
+      "sha256:2dd924ee66baca25116d56bc6a5c8b077e4c40db22518784e1764608067e5e44",
+      "sha256:c105e9e0c796ed04ca99d63557d893231adfe268137438fdac124ddd10c33333",
+      "sha256:d5ed632b8c9f2cd7f7bc7ceb039ccd8e714720452975e9dd7dc2f2aeb331f9c0",
+      "sha256:7cacb5f6815ef31feac21af0e370293c361d6d3d837565dbde35a61b0c356dbe",
+      "sha256:1e6e0dbb4d6c9ceaf52497bf8e095bb1186923811f1031e88c893d35ac5c1dde",
+      "sha256:e50838be3e2f990b871c15c9c85747c9e531256422853d0b7757953c4f135b7c",
+      "sha256:bbba8246fe614f497ee2bc59616a8c3ebb1bd0a062ad0d2f41c96b9581526f2d",
+      "sha256:957ade31d7cd5a2ca0f8f127db955ae6e3d3b9e8510034e06646d9a32eba3a96",
+      "sha256:7252a41157cdf80e3bc8262622deef3715964af655600a71ea6affd93253cf99",
+      "sha256:10158c719690df909c0ff51fb3744d04be3a2e4e4654dac0d1880e0abc4d6976",
+      "sha256:0d67f5af0d0821330cb8e258e7a6df5a676151f02f0f1e445b89e0ddcdab9e57",
+      "sha256:9edd91062461c1e41129a2facd33c8db2576033f1a1cb57efeffff83b514b8a3",
+      "sha256:99b370c76e1cf3f2ea814ee15a782ae480a5fd0da3eebca8e5e76c8995fe4307",
+      "sha256:e2b24a77eec6bab74bbf170a977c9b9bdf678643ab79e6560edf819668648733",
+      "sha256:680328e1d8632d438d3e8736e2b14f72f9848982a2602eb50b5be24ce7bece16",
+      "sha256:8c7a25de6ccabb73f6591ed210efc72ef896a387b9ac0f4ebcc263b1e5ec811e",
+      "sha256:bde365327dc48728926c357fafd05826bff16a8630a3be589423daba10a2efdf",
+      "sha256:eed729a7fb5e8307381dab68e44b77026265fb5e7dc6d61d7d0cbdd4c59f14c6",
+      "sha256:6125c205e6e1ec5f69fd695c56776bda647ab79f57df5fb93b211bcbce2afac3",
+      "sha256:da6e0bec323633efa6547d85c3bd36985934164dd96b42723990ef6861d790f6",
+      "sha256:2ba9a30da921f0f509973146ca6c4242251358678121402ee90407f2aa910c74",
+      "sha256:66b0c798b8bc934a6834bea52dafc8980d8f178dcd37742987915ff9897ec0cb",
+      "sha256:f622088bac4cc271886fec924d094eea708104409edb6abb7a3a2244d1d6c448",
+      "sha256:4806ae17b8c7ab0d5f7b6cb329c94a27cb1f00297426c981ab6ed108af548368",
+      "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d",
+      "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee",
+      "sha256:2e212f20f95feda9a19922b5f02591846b6ddad2950ce24d9527aee8ca23f076",
+      "sha256:459565a550dcd7d5f901a727c888200bc978b8a4d161791c8f4c3da08dd62d80"
+    ],
+    "RepoDigests": [
+      "nixos/nix@sha256:c6d705b3a31501522d4492c4c136d785618a593ea0f30a6be1cbf3e5d8e0fc90"
+    ],
+    "Reference": "nixos/nix@sha256:c6d705b3a31501522d4492c4c136d785618a593ea0f30a6be1cbf3e5d8e0fc90",
+    "ImageConfig": {
+      "architecture": "amd64",
+      "created": "1970-01-01T00:00:01Z",
+      "history": [
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/r5gq55lq81cqlxsmja9a6zm0wmh77my1-iana-etc-20251215']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/nr953iiq928zxvrxf7p5zijjza5gvimi-nss-cacert-3.131.1']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/f2i0dpmh1pbk1mbjn4kbp1ddixm946ma-libunistring-1.4.2']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/fnbham638axrrfpkmkhrmkhs50d76cyh-glibc-2.44-79', '/nix/store/b595iz5p53fs9lgf9204vrcmis10b2pp-libidn2-2.3.8', '/nix/store/5yk9i4x442q0gi3xhjwlkmzq30m8dxmr-xgcc-16.2.0-libgcc']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/pvha6dmnfnji92zb30rkx3symmji8bng-bzip2-1.0.8']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/kqrzjfkc2xzvcsih90i22nxvc2phs4fd-attr-2.6.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/6ivk3l2mz817asr0qkj452pgxjqm3671-acl-2.4.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/a355iqyh4f55dya7p99dvh8bxhp9haph-zlib-1.4']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/i98mzpf1x7prr2y9x8cwb9gjacg8c6nf-libcap-ng-0.9.6', '/nix/store/93m8q73dy7v9c442c8z2qhfn0d57pszj-libxcrypt-4.5.2']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/r5lsshcw4077210635mx2ybs88ibcfs6-libsodium-1.0.22-unstable-2026-11-07']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/iii7kfaszyigq4df062cai17w6bns5rx-gnused-4.10']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/27a9j1rnr0mimah3yzbmvgnqi2c26yxa-xz-5.8.4']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/8hskir8xdgzlbmw7qmxlrkgsr341lfp3-brotli-1.2.1-lib']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/lnj3pnkmq84hlbnpgx5as27x161r1dis-aws-c-common-1.0.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/z17qcpc205hdnib5v4shaz18il5qdpka-libxml2-2.15.4']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/0pyz2yqh3dicxn8sgiqgbvp052rxm42h-bash-5.3p20']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/64hlzai4rmv2kp593yfcl6syxw87a6vw-pcre2-10.49']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/8xk4yip39j65f5300jxws5bfbiwqngcx-util-linux-minimal-2.42.4-lib']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/ql4l8iprlq91my11iqq053qhxcqgvqsi-gnutar-1.35']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/pmdmv5gj97smzc0c41x1lf7qvw57qjgq-gnugrep-3.12']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/z6wpcvcz7k826nv9ffps7b9wip22pj7n-glibc-2.44-79-bin']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/bqjm20hrkjmrpi41mlf3iw5rqxasmivf-ncurses-6.6']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/ylpx5szi34jfzqfw6cj74fbphw9l4hwx-readline-8.3p3']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/jbsdxp9ad8mrkfxjrbqxnqgl9fkd00hv-sqlite-3.54.1']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/8znaafghfjkhixmnbvmc8f1lnziha4i1-openssl-3.5.9']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/60vg3vxyq5wplp3pk5g57chz8rxibjhc-libssh2-1.11.1']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/sznagy4fa37az5mqarm1zk74m86xlw2b-ngtcp2-1.26.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/3r57nrabqka34f0rscv7i167sivz3fly-gcc-16.2.0-lib', '/nix/store/i2fnvbk2zf0ja5aqqg18gygfkv001y9m-gcc-16.2.0-libgcc']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/6dhcxp2ccl7hjwqyaqldzb742677kza8-s2n-tls-1.7.14']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/lxqzn2v9c86rc5v2jjsayq4zxfbwxym5-gmp-with-cxx-6.3.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/crarl39ys52bfrnyrzif19d2xfn91r36-gmp-with-cxx-6.3.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/wjs5vnkw1kxr0c76ncrmsr5sjsgz1iwi-bash-interactive-5.3p20']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/dz9ha36vfcz7q9l6x38jhx2cg7kph678-mimalloc-3.5.3']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/vgycy9bcapvq3l2h81kg2v6ll4c3rfri-hwloc-2.15.0-lib', '/nix/store/hn85hqgzdaxpwfp4wwazdbfcsaiw08xb-onetbb-2022.3.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/7ki4l9mgqs1bfr9s33vl6wy1jg6a7sqr-zstd-1.6.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/wrf25vavap691lrzjy04xlb696m03drb-keyutils-1.6.3-lib', '/nix/store/rnp1p8yagvcxs1jnrql18vri3ya50yqy-krb5-1.22.3-lib']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/p8pai5bk4s1n5n30d668bspcpywgyyd4-util-linux-minimal-2.42.4-bin', '/nix/store/zvagm80zwl1yrs7l0xsaimvicb1bmz3d-util-linux-minimal-2.42.4-login', '/nix/store/6bgf7pl5z0mgiihb1mky17d20nil3n8d-util-linux-minimal-2.42.4-mount', '/nix/store/yqqyc8gw1yb2fy3k065r9k7syrsv67dk-util-linux-minimal-2.42.4-swap']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/gv0ckaz5qvznhy6y0gjvl2bgsszqli1v-aws-c-cal-1.0.0', '/nix/store/19xv58v50yiyr1qlrrw1d1zs2dxan0yn-aws-c-io-1.0.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/dq6g7c4js4914pngiy51mj19jj1fnd27-coreutils-9.12']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/n3jakc5wn6wijavcik7w3ffapggnx9a1-aws-c-compression-1.0.0', '/nix/store/ilapp4rplr8jniq85zzwjzm31rm2gcnb-aws-c-http-1.0.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/0q8fa2pv3mz3b370k3v5g1wa503p8cmq-libgit2-1.9.7-lib', '/nix/store/mz32xf9sx1djrdq1prlqh0fxiywmi6pr-llhttp-9.4.4']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/njcip7k5957rhypsp71449xm59cdgy95-aws-c-mqtt-1.0.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/mp5dkricvlhb7iiy398gm2rcj45bzy09-boost-1.89.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/qarg1zvjv9qp35w4dqwqhv8gwypyns3l-db-4.8.30']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/m1zh4kxi9s7ybkngk8lhxvsvjss4nr9s-findutils-4.11.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/9q2j9jszs6s7xknasyw2hb5292vb7c7g-lz4-1.10.0-lib', '/nix/store/577qgcdd21rmbhzx29al4qnwavrlgkkh-systemd-minimal-libs-262.2']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/5fmhnr5pc5ywrn9d3bx4fjdhv156zi9z-wget-1.25.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/nyi4wvg77yz1zmcwvp14m8avzb5wvnyn-audit-4.2.1-lib', '/nix/store/xis1hbiys3hvswy166r05lsiffzvqz6f-linux-pam-1.7.3']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/cszzp5bayclqy7lanpvmy2lkxv8531ii-groff-1.24.2']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/gzip1lj98jls8l18pdiysn4ffkfp70vh-libarchive-3.8.10-lib']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/kp6k9rc7mi3yzwa59jvdcfqxcv8kgbmr-libcbor-0.14.1', '/nix/store/c8rwfz4896ipkwfqj7brc5z1yisc2knn-libfido2-1.17.0', '/nix/store/rmdbaxl7yflmywiz7crw8dphs07bfxz8-pcsclite-2.5.3-lib']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/s4k6af0l62pmbgmmw943si1si0nsr4c4-aws-c-auth-1.0.0', '/nix/store/ggrq3wdvky3z5mjp751xl8899zh21p7c-aws-c-event-stream-1.0.0', '/nix/store/sxvcmha1nwgj5q53m0wsszsf1whqfla1-aws-c-s3-1.1.2', '/nix/store/jxdipx1w2wiw3qrg0kj3f2rbg53am972-aws-c-sdkutils-1.0.0', '/nix/store/d4v5139gf7zizh5pflbbmrz4w37gpak5-aws-checksums-1.0.0', '/nix/store/w45vjrkkdjrdgnxmsxv18mmgqrc9q2qy-aws-crt-cpp-0.43.6']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/n1x7cnacjhcccdpy1n6dggk3nria3v27-curl-8.23.0', '/nix/store/jh7xf2xd4948ydvp212q6p94903mbaxg-libpsl-0.23.3', '/nix/store/jg8m2drxlvwx8wic93rlpkywf82jc96s-nghttp2-1.70.0-lib', '/nix/store/g659jiwjh3285h0x8akydk3xacf4v6g5-nghttp3-1.19.0', '/nix/store/cppmwpv2wnr3f2f4h0j4xym0iivjcsrp-publicsuffix-list-0-unstable-2026-10-22']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/wjrcxvbs3f1gq33mji4n8rzgkvhadgvh-libbsd-0.12.2', '/nix/store/lflkcda36209gnchwi307i8nhmjbqs70-libmd-1.3.0', '/nix/store/75bym4rklxxd7qs09xpdb83sswhx2waw-shadow-4.20.4', '/nix/store/gm17z0yfmvz453y5593b4qhaq34mfmyb-tcb-1.2']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/j9brwvz8z1k080gp1qm751qcc473mish-libblake3-1.8.7', '/nix/store/qvxvd32bmi4k4hydm9sqn25jl2kgixfk-libcpuid-0.8.1', '/nix/store/90q5mx3zdihxyk58z6ammc9zlgp8b30d-nix-util-2.36.1']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/xrb636k3qhq1zp44466r4ira4hz8wirg-coreutils-full-9.12']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/hw0drjxn92nidyn790as3gd5lprs9jzj-gettext-1.0']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/j8ji61b8hv3rwlj3cqha431qkhl0k7x1-gdbm-1.26-lib', '/nix/store/r964gff7spb4bajf845sa2258r5mapkm-gzip-1.15', '/nix/store/38knhr65dw6c6iazjahlbqf6gpqynhak-libpipeline-1.5.8', '/nix/store/sm82ssx3w7fa0kqm61bgsvfc0m18l8xz-man-db-2.13.1', '/nix/store/8svxa073vlzcp7pygxywwjv6lidsffq8-zstd-1.6.0-bin']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/svj3cdfv6yfqh64dmgypccw09jh84ndd-libedit-20260508-3.1', '/nix/store/fhydhyv46w7dz1m0jm3bnvbxyim32xh0-openssh-10.6p2']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/zsr6f343az4nbvkvw1lj4kbwnl16vc6w-busybox-1.37.0', '/nix/store/h12abh1k708db0pf4zqsiihl5rsx7vqj-libseccomp-2.6.2-lib', '/nix/store/5259zlkv2yxns043mm5rjlk1n4df8vcf-nix-store-2.36.1']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/cllbl6rsngc6kc4w9m1yvjbfbq8jbkv1-nix-fetchers-2.36.1']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/a5fnlwfszm4ksy4y0qvsn00vcf92nxhy-boehm-gc-8.2.12', '/nix/store/8x4xcf24j9q8mwv17ghcjv7idnnxa3qa-nix-expr-2.36.1']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/lvp63f97f01698hmppvf80slp6jmfamz-nix-flake-2.36.1']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/k2c7km916r6bxrffpabrilyvpyhfq4fi-editline-1.17.1-unstable-2025-05-24', '/nix/store/cdk2647i3rc9hj41h8gbw3bbd1fmaryc-lowdown-3.0.1-lib', '/nix/store/fqqham8rkzlaifjmgbl7k9xwy4dd7k51-nix-cmd-2.36.1', '/nix/store/y9z3hakkgag5x4q9w2r1hvc9ivdg3hx5-nix-main-2.36.1']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/1rq6jpv6lpwrv641bfhxmj64w6mc546m-nix-2.36.1']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/zll7d60y47v831x1rldvw9ql2dgz2x9y-expat-2.11.0', '/nix/store/ms53k7z85zlaa29firfhh81sxyr5haz3-git-minimal-2.56.1', '/nix/store/0bizdwfhzhx2xscsj7plfqkwp1vs6dad-zlib-ng-2.3.3']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/8dnrjwmmxbrh2a8n6q5wi8kqsmg4bakl-source']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/vnklkvxcy8jwpy2ahlygkdy9ja7s0cyi-base-system', '/nix/store/mb490hgkabqdnpn3pjjx4dvv8axqz780-bash-interactive-5.3p20-man', '/nix/store/a24ga9lzsvqrvj3qm3g1ayk5md32gzy3-channel-nixos', '/nix/store/ddbfflcnpqg2mg6dvw6ffcfijgir29pz-curl-8.23.0-bin', '/nix/store/1cnbn7c4rykqfvzncczlkqxbm1pb37d0-curl-8.23.0-man', '/nix/store/sq2f2q5wm4vwmwwjgjl78hzhvwvk7h7b-gzip-1.15-man', '/nix/store/z6fgpfqa4rnpr8qmw76ky53xs3z0q59k-less-710', '/nix/store/macba98n707whanrdbx2dq2899lpsrym-less-710-man', '/nix/store/qip6hbnzvbw4ys4cdcl0sbs11aa024vc-manifest.nix', '/nix/store/ppia65z5prdn0vy2vmvb5rk67m1f2w2c-openssh-10.6p2-man', '/nix/store/34lwnnz8ds7xqj6fcd5b2x48abpm04ki-root-profile-env', '/nix/store/bv9ywnw8gcy0wh4rngk694q4cmqf3mg1-wget-1.25.0-man', '/nix/store/7pnv9ki1bgxwxgr7smw03x5diiii3c26-which-2.25', '/nix/store/m4904s65sq4ldbb6xdb23iqm844fsw3v-which-2.25-man']"
+        },
+        {
+          "created": "1970-01-01T00:00:01Z",
+          "comment": "store paths: ['/nix/store/fpz3h5fxwhsy8fdpn18q0djz94baqdid-nix-customisation-layer']"
+        }
+      ],
+      "os": "linux",
+      "rootfs": {
+        "type": "layers",
+        "diff_ids": [
+          "sha256:fe7190f4d5f8efcdddebe96dd39e2a2fca03aae4562b3ba2f87fd60f15ac784b",
+          "sha256:953912eb5a1313ad0731619021b99ada8866805d7fdf33161f4dda9833ce3b15",
+          "sha256:e4eb698cabd1d8d698624b80a0805cff0ac18c6eb0dc161e3309d55277833151",
+          "sha256:0c02500ca6db1963a7dba8ea71ba5dfce8da0cc1104365e09d46bc2e1db417ac",
+          "sha256:cf348a5a820fb94d3baa426c8e331817abf8f7e3067a79ffe2eb62242b31c575",
+          "sha256:57e76e8ffe862eaaf76e5660fbe0bf287df5b9f2762a078788fde9c766642714",
+          "sha256:afaac4a00f049ef784af7c6794588606f1ab3a70afd4466769505b3480c987c2",
+          "sha256:ade21a825328a7ec9df4c3f382be0871fa52f31f7eef9b1f03e7a9b4350ceb1e",
+          "sha256:cd2f99b834a1053bafedbae56ebaa1f4af11bac104e18eb4c6d21348a66f86e6",
+          "sha256:104a5b6e69a9d5df9d17aaf0624b707ed38fb935ec61bd345f9b656b02950e4d",
+          "sha256:20613d50c5fc16e3d43a08ef43695b3a84c45da805adc72fded107effc60e2dd",
+          "sha256:6eb5771e650d813762c77f265cc5e6c932129d2b47bdd1c41511e0fde3fb7f0b",
+          "sha256:dd7b5437a4b351478c80c72512992b63de1e7c050f0b292cea685560b72f7b27",
+          "sha256:424c765e67fad8d6d2a5760b2dad2dddd94064c65a050d4408145214e2c566c0",
+          "sha256:c6ad2460c6039a47c4b0d3784384b58f2e098b1f26482b4741ce489f276ddb22",
+          "sha256:858c36a45e325845c82749c18caea8aa0154c2b1eec44d55e0b0d530e1e6ca91",
+          "sha256:b4a64614882a78b9eabbc6a636426d45bcab9a9ff7a08f0ce3f54c3458b992f2",
+          "sha256:c27e717566b08a36ca9ab636e51e480d7df402c817aa56f13f4b333fc248dae8",
+          "sha256:b2739c89d71f7790e4e9d61ca13a21e192a64cc9eb14faf3d284d77af9b9c996",
+          "sha256:64717c477ce7d5f9471db0bb303a37deed6b19e31b1697052f3158e7cb00312b",
+          "sha256:42fbe00b8c027531f194c555b5678fe98dba49b827881c7dcf24e77668e87e46",
+          "sha256:096529368a1afef9f6646d34729a71e6eda63379245eb29a3cb7cf7df26f2596",
+          "sha256:153324fc1a6cab60c3c8828a9f9e05270b82146ec339575b01d52d6242189d21",
+          "sha256:113592a615ea7b66f9a0833aad7342b927cdbf09ab68cbd6b8764cc00f1e9219",
+          "sha256:d4114ab32707344ecda29e1e16363beb2c65b37f3254e073a21dd08ddaadd020",
+          "sha256:441da30ec0998c5eb5d8bb346d7fd9879ae1e57fda9772018da27a863904b474",
+          "sha256:f66a41840bfc20949ed60b498af4134977d46ef11a8c6ea56204300c3133f0f9",
+          "sha256:e18e95dddc904e40a09acac01770cc45df0835a2970430fd2c97c09cd5ee9deb",
+          "sha256:e18ce9318daf44d6487cd1fc6a58b08b6f44cd679438172fcb62cf9b7055a5fa",
+          "sha256:562f5e9514da95ea56790c7bbc1c9500f0dbdf47b5f005ce5ff897f3778f41a5",
+          "sha256:08b30ebd4df072c47d44abf034ebc66857736fedf5db043b45b870ae602b2243",
+          "sha256:aca11537042a23f23c3027d87399bef8b65f95a4f717ef9274747c91166b3217",
+          "sha256:8e247dcabe1d02751349b5b49e493f096ff713def37b986a62013e4e0270be0a",
+          "sha256:3177d331549d87a9b2a42fca799eb2dff4a55a0a40c213983b284347bacd1de9",
+          "sha256:b79fd14964c45303b7d8646ce9d25d1399794f0d7d28a610e71bb6a3915cec26",
+          "sha256:b939d1986823c50c779d21d316d09d024676260b977354124640b888aff0b326",
+          "sha256:64e0a6b7f69e8f734aaa9476ee5bcc190ced26e618fbf7df306b4206a0c0412d",
+          "sha256:be50e3a6aec3e344e85e5564b8576d93bd8ab6d77011095b3729a64315da5743",
+          "sha256:af6906c4bb39210c8e3b21c7255ae7cf6d97fa85c78b2d396ba444a56ea8f933",
+          "sha256:e7cea446ababf91b60088da811f34950af30e5c5ad9422821cd1341f8cb3db01",
+          "sha256:1621eaffdd22b1723da8a2be4f1f78c8a24026db27076c5e43dfc8effeed82bf",
+          "sha256:2dd924ee66baca25116d56bc6a5c8b077e4c40db22518784e1764608067e5e44",
+          "sha256:c105e9e0c796ed04ca99d63557d893231adfe268137438fdac124ddd10c33333",
+          "sha256:d5ed632b8c9f2cd7f7bc7ceb039ccd8e714720452975e9dd7dc2f2aeb331f9c0",
+          "sha256:7cacb5f6815ef31feac21af0e370293c361d6d3d837565dbde35a61b0c356dbe",
+          "sha256:1e6e0dbb4d6c9ceaf52497bf8e095bb1186923811f1031e88c893d35ac5c1dde",
+          "sha256:e50838be3e2f990b871c15c9c85747c9e531256422853d0b7757953c4f135b7c",
+          "sha256:bbba8246fe614f497ee2bc59616a8c3ebb1bd0a062ad0d2f41c96b9581526f2d",
+          "sha256:957ade31d7cd5a2ca0f8f127db955ae6e3d3b9e8510034e06646d9a32eba3a96",
+          "sha256:7252a41157cdf80e3bc8262622deef3715964af655600a71ea6affd93253cf99",
+          "sha256:10158c719690df909c0ff51fb3744d04be3a2e4e4654dac0d1880e0abc4d6976",
+          "sha256:0d67f5af0d0821330cb8e258e7a6df5a676151f02f0f1e445b89e0ddcdab9e57",
+          "sha256:9edd91062461c1e41129a2facd33c8db2576033f1a1cb57efeffff83b514b8a3",
+          "sha256:99b370c76e1cf3f2ea814ee15a782ae480a5fd0da3eebca8e5e76c8995fe4307",
+          "sha256:e2b24a77eec6bab74bbf170a977c9b9bdf678643ab79e6560edf819668648733",
+          "sha256:680328e1d8632d438d3e8736e2b14f72f9848982a2602eb50b5be24ce7bece16",
+          "sha256:8c7a25de6ccabb73f6591ed210efc72ef896a387b9ac0f4ebcc263b1e5ec811e",
+          "sha256:bde365327dc48728926c357fafd05826bff16a8630a3be589423daba10a2efdf",
+          "sha256:eed729a7fb5e8307381dab68e44b77026265fb5e7dc6d61d7d0cbdd4c59f14c6",
+          "sha256:6125c205e6e1ec5f69fd695c56776bda647ab79f57df5fb93b211bcbce2afac3",
+          "sha256:da6e0bec323633efa6547d85c3bd36985934164dd96b42723990ef6861d790f6",
+          "sha256:2ba9a30da921f0f509973146ca6c4242251358678121402ee90407f2aa910c74",
+          "sha256:66b0c798b8bc934a6834bea52dafc8980d8f178dcd37742987915ff9897ec0cb",
+          "sha256:f622088bac4cc271886fec924d094eea708104409edb6abb7a3a2244d1d6c448",
+          "sha256:4806ae17b8c7ab0d5f7b6cb329c94a27cb1f00297426c981ab6ed108af548368",
+          "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d",
+          "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee",
+          "sha256:2e212f20f95feda9a19922b5f02591846b6ddad2950ce24d9527aee8ca23f076",
+          "sha256:459565a550dcd7d5f901a727c888200bc978b8a4d161791c8f4c3da08dd62d80"
+        ]
+      },
+      "config": {
+        "Cmd": [
+          "/nix/store/wjs5vnkw1kxr0c76ncrmsr5sjsgz1iwi-bash-interactive-5.3p20/bin/bash"
+        ],
+        "Env": [
+          "USER=root",
+          "PATH=/root/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/nix/var/nix/profiles/default/sbin",
+          "MANPATH=/root/.nix-profile/share/man:/nix/var/nix/profiles/default/share/man",
+          "SSL_CERT_FILE=/nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt",
+          "GIT_SSL_CAINFO=/nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt",
+          "NIX_SSL_CERT_FILE=/nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt",
+          "NIX_PATH=/nix/var/nix/profiles/per-user/root/channels:/root/.nix-defexpr/channels"
+        ],
+        "Labels": {
+          "org.opencontainers.image.description": "Nix container image",
+          "org.opencontainers.image.source": "https://github.com/NixOS/nix",
+          "org.opencontainers.image.title": "Nix",
+          "org.opencontainers.image.vendor": "Nix project",
+          "org.opencontainers.image.version": "2.36.1"
+        },
+        "User": "0:0"
+      }
+    },
+    "Layers": [
+      {
+        "Size": 583680,
+        "Digest": "sha256:87becfaa401706973fdaa534ae7b6368c4c7c5ab216c6e2b8526d2579e59d693",
+        "DiffID": "sha256:fe7190f4d5f8efcdddebe96dd39e2a2fca03aae4562b3ba2f87fd60f15ac784b"
+      },
+      {
+        "Size": 665600,
+        "Digest": "sha256:76a8c63003badaf736470f0dba54e7aaeb229e09339404d81e16104eaba18193",
+        "DiffID": "sha256:953912eb5a1313ad0731619021b99ada8866805d7fdf33161f4dda9833ce3b15"
+      },
+      {
+        "Size": 2088960,
+        "Digest": "sha256:b0a530c7c29cf0f75eda17ad7445c97992003d668fbcf7c7e7c1e84026f8c97b",
+        "DiffID": "sha256:e4eb698cabd1d8d698624b80a0805cff0ac18c6eb0dc161e3309d55277833151"
+      },
+      {
+        "Size": 36792320,
+        "Digest": "sha256:6a26dfcde3727b0ac5d35cdceda6a2eef9fa94271e63e7f696272488f63c8954",
+        "DiffID": "sha256:0c02500ca6db1963a7dba8ea71ba5dfce8da0cc1104365e09d46bc2e1db417ac"
+      },
+      {
+        "Size": 102400,
+        "Digest": "sha256:f26da53bd564aa000129366f9a117a3f45fb2bef82246fb3a355e7f3df4720e1",
+        "DiffID": "sha256:cf348a5a820fb94d3baa426c8e331817abf8f7e3067a79ffe2eb62242b31c575"
+      },
+      {
+        "Size": 112640,
+        "Digest": "sha256:9da1368b71790316c2383440217ec6445cb522b8242084f11736625dc404e65a",
+        "DiffID": "sha256:57e76e8ffe862eaaf76e5660fbe0bf287df5b9f2762a078788fde9c766642714"
+      },
+      {
+        "Size": 163840,
+        "Digest": "sha256:278233702d1d2f41aa2259f8cb00a1115edb9256969c7d592d4ebac2d3e2bef3",
+        "DiffID": "sha256:afaac4a00f049ef784af7c6794588606f1ab3a70afd4466769505b3480c987c2"
+      },
+      {
+        "Size": 153600,
+        "Digest": "sha256:2135afec69f212f68c3c23f65f9cfc97af8a1b92031fb63c2b3e67e96dc9de12",
+        "DiffID": "sha256:ade21a825328a7ec9df4c3f382be0871fa52f31f7eef9b1f03e7a9b4350ceb1e"
+      },
+      {
+        "Size": 358400,
+        "Digest": "sha256:dd721c9b8e3c0afdf2685d0f0ee4317d3126ffdcc1cbcfed4e6ee6ff44a3221a",
+        "DiffID": "sha256:cd2f99b834a1053bafedbae56ebaa1f4af11bac104e18eb4c6d21348a66f86e6"
+      },
+      {
+        "Size": 716800,
+        "Digest": "sha256:9e0ed4b38e17a5672f492c73ee09e802759276fb17c64d2c20f536e4ed6b0d62",
+        "DiffID": "sha256:104a5b6e69a9d5df9d17aaf0624b707ed38fb935ec61bd345f9b656b02950e4d"
+      },
+      {
+        "Size": 798720,
+        "Digest": "sha256:3d836b127698762ed1ac318ee41d23a49b215913e907ac2068d9471da3fb7077",
+        "DiffID": "sha256:20613d50c5fc16e3d43a08ef43695b3a84c45da805adc72fded107effc60e2dd"
+      },
+      {
+        "Size": 921600,
+        "Digest": "sha256:ce23ad7d2aaa37769d45e94ef7a71ebca924c1928caa6992b844f305401979ba",
+        "DiffID": "sha256:6eb5771e650d813762c77f265cc5e6c932129d2b47bdd1c41511e0fde3fb7f0b"
+      },
+      {
+        "Size": 1003520,
+        "Digest": "sha256:391fa958c21adda78bf194e2fc87c7d96128be6212d6f8452f630dc91064496d",
+        "DiffID": "sha256:dd7b5437a4b351478c80c72512992b63de1e7c050f0b292cea685560b72f7b27"
+      },
+      {
+        "Size": 1300480,
+        "Digest": "sha256:95f9a927666d89061f52349d5df637db5b576f98f41e90c05e464667a5087e61",
+        "DiffID": "sha256:424c765e67fad8d6d2a5760b2dad2dddd94064c65a050d4408145214e2c566c0"
+      },
+      {
+        "Size": 1536000,
+        "Digest": "sha256:b069279aa6354710975f4ed0f090501418ee4b11e04f488edb0c4eee8b340c54",
+        "DiffID": "sha256:c6ad2460c6039a47c4b0d3784384b58f2e098b1f26482b4741ce489f276ddb22"
+      },
+      {
+        "Size": 1914880,
+        "Digest": "sha256:d7f6471ed234ee8df3ac8a95eafb7cdabf5626c632b77685bd0bc68eaa6d0783",
+        "DiffID": "sha256:858c36a45e325845c82749c18caea8aa0154c2b1eec44d55e0b0d530e1e6ca91"
+      },
+      {
+        "Size": 2129920,
+        "Digest": "sha256:b811d2de5870d3b3a230d57b8c202dc2cc59891bd8a5de831f855d0f0987a36d",
+        "DiffID": "sha256:b4a64614882a78b9eabbc6a636426d45bcab9a9ff7a08f0ce3f54c3458b992f2"
+      },
+      {
+        "Size": 2201600,
+        "Digest": "sha256:ce0f73087e35124f0da5de3ea81a9de2a55a20e5ec1803768130c59bd4d1bc88",
+        "DiffID": "sha256:c27e717566b08a36ca9ab636e51e480d7df402c817aa56f13f4b333fc248dae8"
+      },
+      {
+        "Size": 2918400,
+        "Digest": "sha256:985d5fd6aa8256c84d9e527aa8e68ca939f7ab126e573d5358d945d024c781db",
+        "DiffID": "sha256:b2739c89d71f7790e4e9d61ca13a21e192a64cc9eb14faf3d284d77af9b9c996"
+      },
+      {
+        "Size": 1024000,
+        "Digest": "sha256:010388445f740784849f017281ebbfcf4bd6ff00d1c93109e9b28cbac6719bc8",
+        "DiffID": "sha256:64717c477ce7d5f9471db0bb303a37deed6b19e31b1697052f3158e7cb00312b"
+      },
+      {
+        "Size": 3092480,
+        "Digest": "sha256:36be6ab680b0a2d7b43c089d34cd10d1cd21591d36286a057e61f374f0ce0da1",
+        "DiffID": "sha256:42fbe00b8c027531f194c555b5678fe98dba49b827881c7dcf24e77668e87e46"
+      },
+      {
+        "Size": 5304320,
+        "Digest": "sha256:7196f71b7e93780794cac3e2d4c1b22b215716f94be0f0f7fb562289c8b26b45",
+        "DiffID": "sha256:096529368a1afef9f6646d34729a71e6eda63379245eb29a3cb7cf7df26f2596"
+      },
+      {
+        "Size": 532480,
+        "Digest": "sha256:86c719a3b5b0aad74ea722209834da5fe8a42f3cde6b6648a5b57f492b8199dd",
+        "DiffID": "sha256:153324fc1a6cab60c3c8828a9f9e05270b82146ec339575b01d52d6242189d21"
+      },
+      {
+        "Size": 6287360,
+        "Digest": "sha256:98e59a1399f583726cee1fccb47fb3f3efce76759ef4fbc234dc86c8e1a11d00",
+        "DiffID": "sha256:113592a615ea7b66f9a0833aad7342b927cdbf09ab68cbd6b8764cc00f1e9219"
+      },
+      {
+        "Size": 9441280,
+        "Digest": "sha256:10dc186486fb0614979348d11a2b27cad79cc9bee17f7d0556b3911d0ad09d69",
+        "DiffID": "sha256:d4114ab32707344ecda29e1e16363beb2c65b37f3254e073a21dd08ddaadd020"
+      },
+      {
+        "Size": 358400,
+        "Digest": "sha256:7c7936ef8b14bcd8563c806945c7ceba1173512a6150edf458e632e600cc6f30",
+        "DiffID": "sha256:441da30ec0998c5eb5d8bb346d7fd9879ae1e57fda9772018da27a863904b474"
+      },
+      {
+        "Size": 552960,
+        "Digest": "sha256:3d1e1d11a21e5a2c6e0a6e7a4ebbc59392225575b7c711f6b5ead38921f5356c",
+        "DiffID": "sha256:f66a41840bfc20949ed60b498af4134977d46ef11a8c6ea56204300c3133f0f9"
+      },
+      {
+        "Size": 11048960,
+        "Digest": "sha256:8a8a2dc1ccbf5ec7f49f3fee4ef9da64ebd0c2ec7412ec245d802a8ca8d3acf0",
+        "DiffID": "sha256:e18e95dddc904e40a09acac01770cc45df0835a2970430fd2c97c09cd5ee9deb"
+      },
+      {
+        "Size": 1617920,
+        "Digest": "sha256:6f101909c0801317665cde506de55d12cd6b3f9e0f32fb7f3a070672604983a1",
+        "DiffID": "sha256:e18ce9318daf44d6487cd1fc6a58b08b6f44cd679438172fcb62cf9b7055a5fa"
+      },
+      {
+        "Size": 798720,
+        "Digest": "sha256:470d9cf0dd34a35bfd9b8c83e3ee5facb4d7a023d33b372e4d180b97a70c4415",
+        "DiffID": "sha256:562f5e9514da95ea56790c7bbc1c9500f0dbdf47b5f005ce5ff897f3778f41a5"
+      },
+      {
+        "Size": 798720,
+        "Digest": "sha256:5e3c70c6219e0ad9f6203e2581550c5e5024348719ce443f796c5cd1dcae99ae",
+        "DiffID": "sha256:08b30ebd4df072c47d44abf034ebc66857736fedf5db043b45b870ae602b2243"
+      },
+      {
+        "Size": 7577600,
+        "Digest": "sha256:661423bb936f00f6a8f07e01f51540d0a947720dee0917c6fdb3a3f9624a85a1",
+        "DiffID": "sha256:aca11537042a23f23c3027d87399bef8b65f95a4f717ef9274747c91166b3217"
+      },
+      {
+        "Size": 1085440,
+        "Digest": "sha256:2520da16c847209276050512411a599c3323a38780735800c71c96b5f3efe219",
+        "DiffID": "sha256:8e247dcabe1d02751349b5b49e493f096ff713def37b986a62013e4e0270be0a"
+      },
+      {
+        "Size": 1157120,
+        "Digest": "sha256:9f8e3fa3902384cf21edf4f63357f8870e4029d32a79fba555a44df2a82e1a58",
+        "DiffID": "sha256:3177d331549d87a9b2a42fca799eb2dff4a55a0a40c213983b284347bacd1de9"
+      },
+      {
+        "Size": 1239040,
+        "Digest": "sha256:725bb052badc8e6779ab5d68c619f039d2c55885916b1508244a17c252484579",
+        "DiffID": "sha256:b79fd14964c45303b7d8646ce9d25d1399794f0d7d28a610e71bb6a3915cec26"
+      },
+      {
+        "Size": 3010560,
+        "Digest": "sha256:3af59f02b1adbd432ae2662c29db0f8f763c732ce152f919f53051248a3a3e12",
+        "DiffID": "sha256:b939d1986823c50c779d21d316d09d024676260b977354124640b888aff0b326"
+      },
+      {
+        "Size": 10127360,
+        "Digest": "sha256:c64d25e09de590adedd786a8e045036bca809da6f99e89936b509b19a92b0cf1",
+        "DiffID": "sha256:64e0a6b7f69e8f734aaa9476ee5bcc190ced26e618fbf7df306b4206a0c0412d"
+      },
+      {
+        "Size": 901120,
+        "Digest": "sha256:564f8e1aeeb60e91978cd217dcedb7d71068625e70d0e529ad497f2b15512d35",
+        "DiffID": "sha256:be50e3a6aec3e344e85e5564b8576d93bd8ab6d77011095b3729a64315da5743"
+      },
+      {
+        "Size": 1792000,
+        "Digest": "sha256:da6ad8f4d0bbd9bc9682f921f1737eebfc35cff687b11f56dd334bddc4f56347",
+        "DiffID": "sha256:af6906c4bb39210c8e3b21c7255ae7cf6d97fa85c78b2d396ba444a56ea8f933"
+      },
+      {
+        "Size": 737280,
+        "Digest": "sha256:441a871f7bc31105abcc9a5171e25bfc11d3ccf81237cf3fa25f68deb66b4a12",
+        "DiffID": "sha256:e7cea446ababf91b60088da811f34950af30e5c5ad9422821cd1341f8cb3db01"
+      },
+      {
+        "Size": 1853440,
+        "Digest": "sha256:b6d9ebc2502253b86057d330eb06bb2a373c69c142520e5aed537c068410a77c",
+        "DiffID": "sha256:1621eaffdd22b1723da8a2be4f1f78c8a24026db27076c5e43dfc8effeed82bf"
+      },
+      {
+        "Size": 624640,
+        "Digest": "sha256:ac19fc2cb061113002d98884dee2535d9e91dec9ec39a5e258b880f4761189ec",
+        "DiffID": "sha256:2dd924ee66baca25116d56bc6a5c8b077e4c40db22518784e1764608067e5e44"
+      },
+      {
+        "Size": 1341440,
+        "Digest": "sha256:12ff0e99c26b64c6d3016d475cf6d99f4f917e857e55333b167b1137d15bbf7e",
+        "DiffID": "sha256:c105e9e0c796ed04ca99d63557d893231adfe268137438fdac124ddd10c33333"
+      },
+      {
+        "Size": 3788800,
+        "Digest": "sha256:40f9ebefb074e2df06bacd587ea5cdd8144027b46d6e07a3969bc83b1d5e02ba",
+        "DiffID": "sha256:d5ed632b8c9f2cd7f7bc7ceb039ccd8e714720452975e9dd7dc2f2aeb331f9c0"
+      },
+      {
+        "Size": 2037760,
+        "Digest": "sha256:175cb8f04653d41e86db6796eb0ca732c675163e408abc0343d9c7e634ec6980",
+        "DiffID": "sha256:7cacb5f6815ef31feac21af0e370293c361d6d3d837565dbde35a61b0c356dbe"
+      },
+      {
+        "Size": 2703360,
+        "Digest": "sha256:a61c77fa1cb64c9b1fffcd8370c54d641ca9751bcc303854e0287f8d9c8aa7da",
+        "DiffID": "sha256:1e6e0dbb4d6c9ceaf52497bf8e095bb1186923811f1031e88c893d35ac5c1dde"
+      },
+      {
+        "Size": 3522560,
+        "Digest": "sha256:227f4119025281946f487af07f05089296d63c26f4e6eaaa3f2f86d8fc891d20",
+        "DiffID": "sha256:e50838be3e2f990b871c15c9c85747c9e531256422853d0b7757953c4f135b7c"
+      },
+      {
+        "Size": 2580480,
+        "Digest": "sha256:99ff125e25372eb950b6c6518b65f5896f990184dd415250b1cc24aeb4bd938e",
+        "DiffID": "sha256:bbba8246fe614f497ee2bc59616a8c3ebb1bd0a062ad0d2f41c96b9581526f2d"
+      },
+      {
+        "Size": 10106880,
+        "Digest": "sha256:779ecbc7e18f45f4a5c2e28a86a0adea5025ec552f160adfa6f877fae10e9004",
+        "DiffID": "sha256:957ade31d7cd5a2ca0f8f127db955ae6e3d3b9e8510034e06646d9a32eba3a96"
+      },
+      {
+        "Size": 972800,
+        "Digest": "sha256:5bb061cdb1baa22cdf326ba79812c68e48188f32bed129817f3a98e6452d5124",
+        "DiffID": "sha256:7252a41157cdf80e3bc8262622deef3715964af655600a71ea6affd93253cf99"
+      },
+      {
+        "Size": 1300480,
+        "Digest": "sha256:8b48c63dbe04fc84bd8d86be6ced455e0cb8c03b1d9097633a07fa06ba45dbbe",
+        "DiffID": "sha256:10158c719690df909c0ff51fb3744d04be3a2e4e4654dac0d1880e0abc4d6976"
+      },
+      {
+        "Size": 2795520,
+        "Digest": "sha256:967363ae5b95b5b2b2ff4ddd72fed0bc2226f32221c489f855b19a026363c121",
+        "DiffID": "sha256:0d67f5af0d0821330cb8e258e7a6df5a676151f02f0f1e445b89e0ddcdab9e57"
+      },
+      {
+        "Size": 2222080,
+        "Digest": "sha256:42fb9046007a25e0abd31796d0d48e6006d3557f515b17e4714b927f5e67f411",
+        "DiffID": "sha256:9edd91062461c1e41129a2facd33c8db2576033f1a1cb57efeffff83b514b8a3"
+      },
+      {
+        "Size": 5027840,
+        "Digest": "sha256:4caf82e7d00092301ccf482a604b6bf6b8a1a3d9835f54c86c20e4326c018765",
+        "DiffID": "sha256:99b370c76e1cf3f2ea814ee15a782ae480a5fd0da3eebca8e5e76c8995fe4307"
+      },
+      {
+        "Size": 3368960,
+        "Digest": "sha256:39333b7aba391c689df92e059555ba38981dcc090bcedb421052d1cf662d8f40",
+        "DiffID": "sha256:e2b24a77eec6bab74bbf170a977c9b9bdf678643ab79e6560edf819668648733"
+      },
+      {
+        "Size": 13434880,
+        "Digest": "sha256:eb5dbac0edc5515d161d466c135a9d9cd76a95115ffc628018356ea2f08be4c4",
+        "DiffID": "sha256:680328e1d8632d438d3e8736e2b14f72f9848982a2602eb50b5be24ce7bece16"
+      },
+      {
+        "Size": 25036800,
+        "Digest": "sha256:01b4736cca425593ea2d456afb544d0d3af45f3a51934ce6a2c8e3815b3db164",
+        "DiffID": "sha256:8c7a25de6ccabb73f6591ed210efc72ef896a387b9ac0f4ebcc263b1e5ec811e"
+      },
+      {
+        "Size": 3133440,
+        "Digest": "sha256:8d02ea8cafc558570539a643c108087b32122546716b873fd8730093562f296b",
+        "DiffID": "sha256:bde365327dc48728926c357fafd05826bff16a8630a3be589423daba10a2efdf"
+      },
+      {
+        "Size": 9543680,
+        "Digest": "sha256:f1760a4fe556b103f4ced264db2baa3eb1895567b77520aa5ea62ea5c1111648",
+        "DiffID": "sha256:eed729a7fb5e8307381dab68e44b77026265fb5e7dc6d61d7d0cbdd4c59f14c6"
+      },
+      {
+        "Size": 7976960,
+        "Digest": "sha256:ec3d18a3d6cac4719c0934dfe6259044f4b4fa266ddb58f25c8727764b235d1e",
+        "DiffID": "sha256:6125c205e6e1ec5f69fd695c56776bda647ab79f57df5fb93b211bcbce2afac3"
+      },
+      {
+        "Size": 1761280,
+        "Digest": "sha256:8a7194027a785ffc730ba4284dc6af49cd09d35d9770e2401ba6aac285de50f2",
+        "DiffID": "sha256:da6e0bec323633efa6547d85c3bd36985934164dd96b42723990ef6861d790f6"
+      },
+      {
+        "Size": 4055040,
+        "Digest": "sha256:675704722686f9c184c41efb64adc63e47f591fd1e455bd362b656fabcb38fe3",
+        "DiffID": "sha256:2ba9a30da921f0f509973146ca6c4242251358678121402ee90407f2aa910c74"
+      },
+      {
+        "Size": 1095680,
+        "Digest": "sha256:b392369d75efe7c86397a13e829bb80bf7939228281b647fe093192c399b8a93",
+        "DiffID": "sha256:66b0c798b8bc934a6834bea52dafc8980d8f178dcd37742987915ff9897ec0cb"
+      },
+      {
+        "Size": 2037760,
+        "Digest": "sha256:f18f26ca5371cc7d9a70759bf5c5ac7f95537025c155a11de817d96189033c2b",
+        "DiffID": "sha256:f622088bac4cc271886fec924d094eea708104409edb6abb7a3a2244d1d6c448"
+      },
+      {
+        "Size": 5007360,
+        "Digest": "sha256:a580ca72412d770f6b50804e56af3cc2880afc6ed79f7b3b40571b09441ca1f5",
+        "DiffID": "sha256:4806ae17b8c7ab0d5f7b6cb329c94a27cb1f00297426c981ab6ed108af548368"
+      },
+      {
+        "Size": 61020160,
+        "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+        "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+      },
+      {
+        "Size": 304332800,
+        "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+        "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+      },
+      {
+        "Size": 1822720,
+        "Digest": "sha256:e167bf792528e95a5badbb7a4485c78e8079df3192059614388a6934f5f3fe3c",
+        "DiffID": "sha256:2e212f20f95feda9a19922b5f02591846b6ddad2950ce24d9527aee8ca23f076"
+      },
+      {
+        "Size": 8529920,
+        "Digest": "sha256:daadd0211e129556a20130d6c3ee4c7f15905e58090c3a48e31ce6ecbc65a04b",
+        "DiffID": "sha256:459565a550dcd7d5f901a727c888200bc978b8a4d161791c8f4c3da08dd62d80"
+      }
+    ]
+  },
+  "Results": [
+    {
+      "Target": "nix/store/8dnrjwmmxbrh2a8n6q5wi8kqsmg4bakl-source/maintainers/scripts/convert-to-import-cargo-lock/Cargo.lock",
+      "Class": "lang-pkgs",
+      "Type": "cargo",
+      "Packages": [
+        {
+          "ID": "convert-to-import-cargo-lock@0.1.0",
+          "Name": "convert-to-import-cargo-lock",
+          "Identifier": {
+            "PURL": "pkg:cargo/convert-to-import-cargo-lock@0.1.0",
+            "UID": "b7bbe9bc329ec90c"
+          },
+          "Version": "0.1.0",
+          "Relationship": "root",
+          "DependsOn": [
+            "anyhow@1.0.69",
+            "basic-toml@0.1.1",
+            "serde@1.0.152",
+            "serde_json@1.0.93"
+          ],
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 20,
+              "EndLine": 28
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "anyhow@1.0.69",
+          "Name": "anyhow",
+          "Identifier": {
+            "PURL": "pkg:cargo/anyhow@1.0.69",
+            "UID": "74a28b441137072d"
+          },
+          "Version": "1.0.69",
+          "Relationship": "direct",
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 5,
+              "EndLine": 9
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "basic-toml@0.1.1",
+          "Name": "basic-toml",
+          "Identifier": {
+            "PURL": "pkg:cargo/basic-toml@0.1.1",
+            "UID": "6c119d9dc62de15e"
+          },
+          "Version": "0.1.1",
+          "Relationship": "direct",
+          "DependsOn": [
+            "serde@1.0.152"
+          ],
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 11,
+              "EndLine": 18
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "serde@1.0.152",
+          "Name": "serde",
+          "Identifier": {
+            "PURL": "pkg:cargo/serde@1.0.152",
+            "UID": "24a242aaa4083d"
+          },
+          "Version": "1.0.152",
+          "Relationship": "direct",
+          "DependsOn": [
+            "serde_derive@1.0.152"
+          ],
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 60,
+              "EndLine": 67
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "serde_json@1.0.93",
+          "Name": "serde_json",
+          "Identifier": {
+            "PURL": "pkg:cargo/serde_json@1.0.93",
+            "UID": "7865c9077f13628f"
+          },
+          "Version": "1.0.93",
+          "Relationship": "direct",
+          "DependsOn": [
+            "itoa@1.0.5",
+            "ryu@1.0.12",
+            "serde@1.0.152"
+          ],
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 80,
+              "EndLine": 89
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "itoa@1.0.5",
+          "Name": "itoa",
+          "Identifier": {
+            "PURL": "pkg:cargo/itoa@1.0.5",
+            "UID": "dcd4a3c97c58dc1a"
+          },
+          "Version": "1.0.5",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 30,
+              "EndLine": 34
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "proc-macro2@1.0.51",
+          "Name": "proc-macro2",
+          "Identifier": {
+            "PURL": "pkg:cargo/proc-macro2@1.0.51",
+            "UID": "a25939f90a7f05e4"
+          },
+          "Version": "1.0.51",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "DependsOn": [
+            "unicode-ident@1.0.6"
+          ],
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 36,
+              "EndLine": 43
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "quote@1.0.23",
+          "Name": "quote",
+          "Identifier": {
+            "PURL": "pkg:cargo/quote@1.0.23",
+            "UID": "57cf4710ca1524b9"
+          },
+          "Version": "1.0.23",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "DependsOn": [
+            "proc-macro2@1.0.51"
+          ],
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 45,
+              "EndLine": 52
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "ryu@1.0.12",
+          "Name": "ryu",
+          "Identifier": {
+            "PURL": "pkg:cargo/ryu@1.0.12",
+            "UID": "c398acf0105d6d1"
+          },
+          "Version": "1.0.12",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 54,
+              "EndLine": 58
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "serde_derive@1.0.152",
+          "Name": "serde_derive",
+          "Identifier": {
+            "PURL": "pkg:cargo/serde_derive@1.0.152",
+            "UID": "b36a0bb6e95585cd"
+          },
+          "Version": "1.0.152",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "DependsOn": [
+            "proc-macro2@1.0.51",
+            "quote@1.0.23",
+            "syn@1.0.107"
+          ],
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 69,
+              "EndLine": 78
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "syn@1.0.107",
+          "Name": "syn",
+          "Identifier": {
+            "PURL": "pkg:cargo/syn@1.0.107",
+            "UID": "f1c9f47bc7508011"
+          },
+          "Version": "1.0.107",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "DependsOn": [
+            "proc-macro2@1.0.51",
+            "quote@1.0.23",
+            "unicode-ident@1.0.6"
+          ],
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 91,
+              "EndLine": 100
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "unicode-ident@1.0.6",
+          "Name": "unicode-ident",
+          "Identifier": {
+            "PURL": "pkg:cargo/unicode-ident@1.0.6",
+            "UID": "5244aa1ecd6a2593"
+          },
+          "Version": "1.0.6",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:198a68898b34f8235c48f91772125f629d6d7ee7507d668c17de03427de8a0f3",
+            "DiffID": "sha256:8d2069db1e5d43a63dfee2ad67a980ff073b092cc9609055f2508314cec16fee"
+          },
+          "Locations": [
+            {
+              "StartLine": 102,
+              "EndLine": 106
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        }
+      ]
+    },
+    {
+      "Target": "nix/store/ms53k7z85zlaa29firfhh81sxyr5haz3-git-minimal-2.56.1/share/git/contrib/libgit-rs/Cargo.lock",
+      "Class": "lang-pkgs",
+      "Type": "cargo",
+      "Packages": [
+        {
+          "ID": "libgit@0.1.0",
+          "Name": "libgit",
+          "Identifier": {
+            "PURL": "pkg:cargo/libgit@0.1.0",
+            "UID": "51fa0ba3e0888a2d"
+          },
+          "Version": "0.1.0",
+          "Relationship": "root",
+          "DependsOn": [
+            "autocfg@1.4.0",
+            "libgit-sys@0.1.0"
+          ],
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 26,
+              "EndLine": 32
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "libgit-sys@0.1.0",
+          "Name": "libgit-sys",
+          "Identifier": {
+            "PURL": "pkg:cargo/libgit-sys@0.1.0",
+            "UID": "5054f225924cea27"
+          },
+          "Version": "0.1.0",
+          "Relationship": "direct",
+          "DependsOn": [
+            "autocfg@1.4.0",
+            "libz-sys@1.1.20",
+            "make-cmd@0.1.0"
+          ],
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 34,
+              "EndLine": 41
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "autocfg@1.4.0",
+          "Name": "autocfg",
+          "Identifier": {
+            "PURL": "pkg:cargo/autocfg@1.4.0",
+            "UID": "9e3362ba2eaabc1b"
+          },
+          "Version": "1.4.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 5,
+              "EndLine": 9
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "cc@1.1.15",
+          "Name": "cc",
+          "Identifier": {
+            "PURL": "pkg:cargo/cc@1.1.15",
+            "UID": "ed9bdfc5714c114b"
+          },
+          "Version": "1.1.15",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "DependsOn": [
+            "shlex@1.3.0"
+          ],
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 11,
+              "EndLine": 18
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "libc@0.2.158",
+          "Name": "libc",
+          "Identifier": {
+            "PURL": "pkg:cargo/libc@0.2.158",
+            "UID": "2e3cd2a79f25e4f7"
+          },
+          "Version": "0.2.158",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 20,
+              "EndLine": 24
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "libz-sys@1.1.20",
+          "Name": "libz-sys",
+          "Identifier": {
+            "PURL": "pkg:cargo/libz-sys@1.1.20",
+            "UID": "50263f8999e08804"
+          },
+          "Version": "1.1.20",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "DependsOn": [
+            "cc@1.1.15",
+            "libc@0.2.158",
+            "pkg-config@0.3.30",
+            "vcpkg@0.2.15"
+          ],
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 43,
+              "EndLine": 53
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "make-cmd@0.1.0",
+          "Name": "make-cmd",
+          "Identifier": {
+            "PURL": "pkg:cargo/make-cmd@0.1.0",
+            "UID": "d6a2e20a9ca156a6"
+          },
+          "Version": "0.1.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 55,
+              "EndLine": 59
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "pkg-config@0.3.30",
+          "Name": "pkg-config",
+          "Identifier": {
+            "PURL": "pkg:cargo/pkg-config@0.3.30",
+            "UID": "5c61ae5ba03e82e0"
+          },
+          "Version": "0.3.30",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 61,
+              "EndLine": 65
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "shlex@1.3.0",
+          "Name": "shlex",
+          "Identifier": {
+            "PURL": "pkg:cargo/shlex@1.3.0",
+            "UID": "2145ee6ee0b3519c"
+          },
+          "Version": "1.3.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 67,
+              "EndLine": 71
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "vcpkg@0.2.15",
+          "Name": "vcpkg",
+          "Identifier": {
+            "PURL": "pkg:cargo/vcpkg@0.2.15",
+            "UID": "d4b124471deb75c4"
+          },
+          "Version": "0.2.15",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 73,
+              "EndLine": 77
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        }
+      ]
+    },
+    {
+      "Target": "nix/store/ms53k7z85zlaa29firfhh81sxyr5haz3-git-minimal-2.56.1/share/git/contrib/libgit-sys/Cargo.lock",
+      "Class": "lang-pkgs",
+      "Type": "cargo",
+      "Packages": [
+        {
+          "ID": "libgit-sys@0.1.0",
+          "Name": "libgit-sys",
+          "Identifier": {
+            "PURL": "pkg:cargo/libgit-sys@0.1.0",
+            "UID": "e879742865026e00"
+          },
+          "Version": "0.1.0",
+          "Relationship": "root",
+          "DependsOn": [
+            "libz-sys@1.1.20"
+          ],
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 26,
+              "EndLine": 33
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "libz-sys@1.1.20",
+          "Name": "libz-sys",
+          "Identifier": {
+            "PURL": "pkg:cargo/libz-sys@1.1.20",
+            "UID": "fa715f6571ae3565"
+          },
+          "Version": "1.1.20",
+          "Relationship": "direct",
+          "DependsOn": [
+            "cc@1.1.15",
+            "libc@0.2.158",
+            "pkg-config@0.3.30",
+            "vcpkg@0.2.15"
+          ],
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 35,
+              "EndLine": 45
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "cc@1.1.15",
+          "Name": "cc",
+          "Identifier": {
+            "PURL": "pkg:cargo/cc@1.1.15",
+            "UID": "19308c0549713245"
+          },
+          "Version": "1.1.15",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "DependsOn": [
+            "shlex@1.3.0"
+          ],
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 11,
+              "EndLine": 18
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "libc@0.2.158",
+          "Name": "libc",
+          "Identifier": {
+            "PURL": "pkg:cargo/libc@0.2.158",
+            "UID": "2804f8abb08625dd"
+          },
+          "Version": "0.2.158",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 20,
+              "EndLine": 24
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "pkg-config@0.3.30",
+          "Name": "pkg-config",
+          "Identifier": {
+            "PURL": "pkg:cargo/pkg-config@0.3.30",
+            "UID": "ea603945a5aba03f"
+          },
+          "Version": "0.3.30",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 53,
+              "EndLine": 57
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "shlex@1.3.0",
+          "Name": "shlex",
+          "Identifier": {
+            "PURL": "pkg:cargo/shlex@1.3.0",
+            "UID": "ef3efe2e2ed52f10"
+          },
+          "Version": "1.3.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 59,
+              "EndLine": 63
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        },
+        {
+          "ID": "vcpkg@0.2.15",
+          "Name": "vcpkg",
+          "Identifier": {
+            "PURL": "pkg:cargo/vcpkg@0.2.15",
+            "UID": "d22c55aae81cc59b"
+          },
+          "Version": "0.2.15",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "Layer": {
+            "Digest": "sha256:1cc3ca0745b90897373ff08f083334a9bdcd589045a984e8e40225380bc77614",
+            "DiffID": "sha256:2aa989574438dd41fb08cef5a8ecf3d2d8aec015dc25bfa566b0cf1daf0ed41d"
+          },
+          "Locations": [
+            {
+              "StartLine": 65,
+              "EndLine": 69
+            }
+          ],
+          "AnalyzedBy": "cargo"
+        }
+      ]
+    }
+  ]
+}

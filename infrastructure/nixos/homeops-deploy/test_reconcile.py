@@ -92,6 +92,8 @@ class Deploy(unittest.TestCase):
             "STATE": self.root / "state",
             "STACKS": {"first": ("first", "x"), "second": ("second", "x")},
             "STATEFUL": {"terraform_data.flaky": "postgres"},
+            "is_upgrade": lambda change: "delete" in change["actions"],
+            "stopped": set,
             "HEALTH_INTERVAL": 0,
             "HEALTH_TIMEOUT": 0,
             "fetch": lambda: reconcile.git("rev-parse", "main"),
@@ -224,8 +226,8 @@ class Deploy(unittest.TestCase):
         self.assertEqual(self.statuses[-1], ("success", "Applied"))
 
     def test_rolls_back_when_an_app_becomes_unhealthy(self):
-        # Before, after both attempts, and healthy again after the rollback.
-        self.problems = [{"old"}, {"old", "app"}, {"old", "app"}]
+        # Before, after the apply, and healthy again after the rollback.
+        self.problems = [{"old"}, {"old", "app"}]
         self.commit(second="2")
         self.assertEqual(self.reconcile(), ["second failed and was rolled back"])
         self.assertIn("Not healthy: app", self.last[0][1])
@@ -361,6 +363,26 @@ class Parts(unittest.TestCase):
                 self.assertEqual(
                     len(list(reconcile.check_images([resource]))), expected
                 )
+
+    def test_replaces_stopped_instances_only_to_change_them(self):
+        def change(actions=("update",), status="Stopped", config=None):
+            before = {"status": status, "config": {}, "device": [], "profiles": []}
+            after = {**before, "status": None, "config": config or {}}
+            return {
+                "address": "incus_instance.app",
+                "type": "incus_instance",
+                "change": {"actions": list(actions), "before": before, "after": after},
+            }
+
+        new = {"oci.entrypoint": "/app"}
+        for item, expected in (
+            (change(config=new), ["incus_instance.app"]),
+            (change(), []),
+            (change(status="Running", config=new), []),
+            (change(actions=("delete", "create"), config=new), []),
+        ):
+            plan_json = json.dumps({"resource_changes": [item]})
+            self.assertEqual(reconcile.stuck_instances(plan_json), expected)
 
     def test_unlocks_only_after_itself(self):
         for who, unlocked in (("root@baka", True), ("toboshii@desktop", False)):

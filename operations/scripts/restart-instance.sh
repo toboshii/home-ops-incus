@@ -11,7 +11,8 @@ if [[ "$started_at" > "$planned_at" ]]; then
   exit 0
 fi
 
-incus restart "$instance"
+# Some applications ignore the shutdown signal, and incus then waits forever.
+incus restart --timeout 120 "$instance" || incus restart --force "$instance"
 
 if [ "$instance" = postgres ]; then
   timeout 300 bash -c 'until incus exec postgres -- pg_isready --quiet --host 127.0.0.1; do sleep 2; done'

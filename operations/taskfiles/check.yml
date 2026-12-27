@@ -27,6 +27,7 @@ tasks:
         sh: sed -n 's/^nixpkgs=//p' platform/files/netops-deploy/run
     cmds:
       - nix run github:NixOS/nixpkgs/{{.NIXPKGS}}#python3 -- -B -m unittest discover --buffer --start-directory platform/files/netops-deploy
+      - python3 -B -m unittest discover --buffer --start-directory .claude/hooks
       - python3 -B -m unittest discover --buffer --start-directory operations/scripts
       - python3 -B -m unittest discover --buffer --start-directory infrastructure/nixos/homeops-deploy
 
@@ -40,7 +41,7 @@ tasks:
 
   lint:python:
     internal: true
-    cmd: ruff check infrastructure/nixos operations/scripts platform/files
+    cmd: ruff check .claude/hooks infrastructure/nixos operations/scripts platform/files
 
   lint:shellcheck:
     internal: true

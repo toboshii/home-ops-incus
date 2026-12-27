@@ -43,7 +43,8 @@ tasks:
     cmds:
       - mkdir -p -- "$TF_DATA_DIR"
       - secretspec run -P production -S infrastructure -- tofu init -input=false -lockfile=readonly -reconfigure >/dev/null
-      - secretspec run -P production -S infrastructure -- tofu plan -input=false {{.ARGS}}
+      # The agent certificate hides values that a plan compares.
+      - INCUS_CONF="$HOME/.config/incus" secretspec run -P production -S infrastructure -- tofu plan -input=false {{.ARGS}}
 
   tofu:apply:
     internal: true

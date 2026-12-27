@@ -25,7 +25,10 @@ resource "incus_server" "acme" {
     "acme.provider"             = "cloudflare"
     "acme.provider.environment" = "CF_DNS_API_TOKEN=${var.incus_acme_token}"
     "acme.provider.resolvers"   = "1.1.1.1:53,1.0.0.1:53"
-    "storage.images_volume"     = "${incus_storage_volume.images.pool}/${incus_storage_volume.images.name}"
+    "authorization.scriptlet"   = file("authorization.star")
+    # The certificate project list then only applies through the scriptlet.
+    "authorization.client.tls-restricted" = "scriptlet"
+    "storage.images_volume"               = "${incus_storage_volume.images.pool}/${incus_storage_volume.images.name}"
     }, var.native_logging ? {
     "logging.homelab.target.type"    = "loki"
     "logging.homelab.target.address" = "http://10.100.0.26:3100"

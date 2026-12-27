@@ -12,7 +12,8 @@ tasks:
     dir: platform
     cmds:
       - secretspec run -P production -S platform -- tofu init -input=false -lockfile=readonly -reconfigure
-      - secretspec run -P production -S platform -- tofu {{.ACTION}} -input=false {{.ARGS | default ""}}
+      # The agent certificate hides values that a plan compares.
+      - '{{if eq .ACTION "plan"}}INCUS_CONF="$HOME/.config/incus" {{end}}secretspec run -P production -S platform -- tofu {{.ACTION}} -input=false {{.ARGS | default ""}}'
 
   plan:
     desc: Preview platform changes

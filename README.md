@@ -138,14 +138,14 @@ Find every placeholder with `grep -rnE 'REPLACE_ME|example\.com|u000000|00000000
 | age public key | `.sops.yaml` |
 | Host address (`10.20.0.10`) and LAN (`10.20.0.0/24`) | `infrastructure/nixos/configuration.nix`, `platform/network_acls.tf`, `platform/locals.tf` |
 
-The files in `secrets/` are blank, unencrypted templates. Create an age key:
+`secrets/production.sops.env` is encrypted and only its owner can decrypt it. To use your own secrets, create an age key:
 
 ```sh
 mkdir -p ~/.config/sops/age
 age-keygen -o ~/.config/sops/age/keys.txt
 ```
 
-Set its public key in `.sops.yaml`, fill in `secrets/production.sops.env`, then encrypt it before committing:
+Set its public key in `.sops.yaml`. In `secrets/production.sops.env`, replace the values with your own and delete the `sops_` lines, then encrypt it before committing:
 
 ```sh
 sops --encrypt --in-place secrets/production.sops.env

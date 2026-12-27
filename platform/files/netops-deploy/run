@@ -1,6 +1,9 @@
 #!/bin/sh
-# Runs the deploy every two minutes. One loop, so runs never overlap.
+# Runs the deploy after a webhook, and every 10 minutes. One loop, so runs never overlap.
 trap 'exit 0' TERM INT
+
+# netops-webhook on baka creates this file.
+webhook=/run/netops-webhook
 
 # renovate: branch=nixos-26.11
 nixpkgs=278fc0985ac9e8660f513971a9192699f0b63dd1
@@ -24,7 +27,7 @@ report_missing_python() {
     printf 'Authorization: Bearer %s' "$(cat /etc/netops-deploy-secrets/ntfy_token)" |
       curl --fail --silent --show-error --max-time 5 --output /dev/null --header @- \
         --header "Priority: high" --header "Title: Router deploys are not running" \
-        --data-raw "Python could not be set up in netops-deploy. Trying again every 2 minutes." \
+        --data-raw "Python could not be set up in netops-deploy. Trying again every 10 minutes." \
         http://ntfy.homelab.internal:8080/netops &&
       touch /var/lib/netops-deploy/failing-notified
   }
@@ -34,13 +37,24 @@ mkdir -p ~/.ssh
 cp /etc/netops-deploy/known_hosts ~/.ssh/known_hosts
 
 while true; do
+  # Removed before the run, so a webhook during the run starts another one.
+  option=
+  if [ -e "$webhook" ]; then
+    rm "$webhook"
+    option=--webhook
+  fi
   if set_up_python; then
-    "$root/bin/python3" -u /etc/netops-deploy/deploy.py || echo "Deploy run failed" >&2
+    "$root/bin/python3" -u /etc/netops-deploy/deploy.py $option || echo "Deploy run failed" >&2
   else
     report_missing_python
   fi
-  sleep 120 &
-  wait $!
+  # GitHub does not repeat a webhook that failed.
+  waited=0
+  until [ -e "$webhook" ] || [ "$waited" -ge 600 ]; do
+    sleep 2 &
+    wait $!
+    waited=$((waited + 2))
+  done
   # Pick up changes to this file, unless an apply is replacing it.
   [ ! -s "$0" ] || exec "$0"
 done

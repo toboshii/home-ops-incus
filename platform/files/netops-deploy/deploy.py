@@ -18,6 +18,8 @@ NTFY_URL = "http://ntfy.homelab.internal:8080/netops"
 SECRETS = Path("/etc/netops-deploy-secrets")
 STATE = Path("/var/lib/netops-deploy")
 HTTP_ERRORS = (OSError, HTTPException, ValueError)
+CI_TIMEOUT = 60
+CI_INTERVAL = 5
 
 
 def read(name):
@@ -138,6 +140,16 @@ def passed_ci(commit):
     return json.loads(http(url, "github_token"))["total_count"] > 0
 
 
+def wait_for_ci(commit, webhook):
+    """GitHub can send the webhook before its API lists the successful run."""
+    deadline = time.monotonic() + CI_TIMEOUT
+    while not passed_ci(commit):
+        if not webhook or time.monotonic() > deadline:
+            return False
+        time.sleep(CI_INTERVAL)
+    return True
+
+
 def task(name, prefix=(), **options):
     return subprocess.run(
         [*prefix, "nix", "develop", "--command"]
@@ -194,14 +206,14 @@ def check_drift():
         print("Could not check for drift")
 
 
-def deploy():
+def deploy(webhook):
     commit = fetch()
     handled = read("handled")
     if commit == handled:
         return check_drift()
     if handled and not is_ancestor(handled, commit):
         return finish(commit, "failure", "Not applied: main was rewritten", "high")
-    if not passed_ci(commit):
+    if not wait_for_ci(commit, webhook):
         return check_drift()
 
     git("checkout", "--quiet", "--force", "--detach", commit)
@@ -242,10 +254,10 @@ def deploy():
         report(commit, "pending", retry)
 
 
-def main():
+def main(webhook=False):
     """Also reports runs that keep failing before they reach a result, and their recovery."""
     try:
-        deploy()
+        deploy(webhook)
     except Exception:  # noqa: BLE001
         traceback.print_exc()
         failing = age("failing")
@@ -271,4 +283,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main("--webhook" in sys.argv))

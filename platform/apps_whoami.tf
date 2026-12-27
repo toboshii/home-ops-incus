@@ -10,6 +10,8 @@ resource "incus_instance" "whoami" {
   config = {
     "limits.cpu"    = "1"
     "limits.memory" = "96MiB"
+    # Does not exist, to test the automatic rollback.
+    "oci.entrypoint" = "/does-not-exist"
   }
 
   device {

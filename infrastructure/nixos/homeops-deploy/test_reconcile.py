@@ -55,6 +55,8 @@ class Deploy(unittest.TestCase):
         self.issues = []
         self.comments = []
         self.closed = []
+        self.deployments = []
+        self.github_down = False
         self.problems = []
         self.snapshots = []
         self.exports = []
@@ -65,6 +67,12 @@ class Deploy(unittest.TestCase):
         def github(path, data=None, method=None):
             if path.startswith("statuses/"):
                 self.statuses.append((data["state"], data["description"]))
+            elif path.startswith("deployments"):
+                if self.github_down:
+                    raise OSError("GitHub is down")
+                if path == "deployments":
+                    return {"id": 7}
+                self.deployments.append((data["state"], data["description"]))
             elif path == "issues":
                 self.issues.append(data["body"])
                 return {"number": len(self.issues), "html_url": "https://issue"}
@@ -179,8 +187,21 @@ class Deploy(unittest.TestCase):
         self.commit(second="2")
         self.assertEqual(self.reconcile(), ["Applied second"])
         self.assertEqual((self.value("first"), self.value("second")), (1, 2))
-        self.assertEqual(self.statuses, [("success", "Applied")])
+        summary = "second: 0 to add, 1 to change, 0 to destroy"
+        self.assertEqual(self.statuses, [("success", f"Applied {summary}")])
+        self.assertEqual(self.deployments, [("in_progress", ""), ("success", summary)])
         self.assertEqual(self.reconcile(later=True), [])
+        self.assertEqual((len(self.statuses), len(self.deployments)), (1, 2))
+
+    def test_records_the_deployment_later_while_github_is_down(self):
+        self.github_down = True
+        self.commit(second="2")
+        self.assertEqual(self.reconcile(), ["Applied second"])
+        self.assertEqual(self.deployments, [])
+        self.github_down = False
+        self.reconcile()
+        self.reconcile()
+        self.assertEqual([state for state, _ in self.deployments], ["success"])
 
     def test_waits_for_ci(self):
         self.ci = False
@@ -214,6 +235,9 @@ class Deploy(unittest.TestCase):
         self.assertEqual(self.statuses, [("failure", "Failed: first; Waiting: second")])
         self.assertEqual(self.reconcile(later=True), [])
         self.assertEqual(len(self.statuses), 1)
+        self.assertEqual(
+            self.deployments[-1], ("failure", "first failed and was rolled back")
+        )
         self.commit(first="4", second="4")
         self.assertEqual(self.reconcile(), ["Applied first", "Applied second"])
         self.assertEqual((self.value("first"), self.value("second")), (4, 4))
@@ -289,7 +313,9 @@ class Deploy(unittest.TestCase):
         ):
             self.reconcile()
         self.assertEqual(self.reconcile(), [])
-        self.assertEqual(self.statuses, [("success", "Applied")])
+        summary = "second: completed after an interruption"
+        self.assertEqual(self.statuses, [("success", f"Applied {summary}")])
+        self.assertEqual(self.deployments, [("in_progress", ""), ("success", summary)])
         self.assertEqual(reconcile.read("unfinished-second"), "")
 
     def test_keeps_notifications_while_ntfy_is_down(self):

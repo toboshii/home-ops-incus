@@ -39,6 +39,8 @@ in
   time.timeZone = "UTC";
 
   boot.loader.systemd-boot.enable = true;
+  # Every merge can add a system, and /boot is small.
+  boot.loader.systemd-boot.configurationLimit = 20;
   boot.loader.efi.canTouchEfiVariables = true;
 
   networking = {

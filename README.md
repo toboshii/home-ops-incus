@@ -151,7 +151,7 @@ Set its public key in `.sops.yaml`. In `secrets/production.sops.env`, replace th
 sops --encrypt --in-place secrets/production.sops.env
 ```
 
-Install the host from the NixOS installer with `task infra:host:install -- root@INSTALLER_IP`, then apply changes with `task infra:host:apply`.
+Install the host from the NixOS installer with `task infra:host:install -- root@INSTALLER_IP`. Merges are applied automatically; `task infra:host:apply` applies changes by hand.
 
 ## Attribution
 

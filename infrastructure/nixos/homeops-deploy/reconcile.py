@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Applies the newest home-ops-incus commit on main that passed CI, and reports drift.
 
-NixOS is only compared. OpenTofu stacks are applied when a merge changed them.
+NixOS and the OpenTofu stacks are applied when a merge changed them.
 """
 
 import difflib
@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import time
@@ -26,6 +27,18 @@ NTFY_URL = "http://10.100.0.20:8080/homeops"
 SECRETS_FILE = os.environ.get("SECRETS_FILE", "")
 STATE = Path("/var/lib/homeops-deploy")
 CURRENT_SYSTEM = Path("/run/current-system")
+BOOTED_SYSTEM = Path("/run/booted-system")
+SYSTEM_PROFILE = Path("/nix/var/nix/profiles/system")
+HOST = "10.20.0.10"
+HOST_PATHS = (
+    "flake.lock",
+    "flake.nix",
+    "infrastructure/nixos",
+    "operations/scripts/check-deletions.py",
+    "secrets",
+)
+# Longer than a switch, the health checks and the check of the new homeops-deploy together.
+ROLLBACK_AFTER = "30min"
 # The webhook touches this file.
 TRIGGER = Path("/run/webhook/homeops")
 # In the order they are applied. Pocket ID runs on the platform.
@@ -249,9 +262,8 @@ def checkout(commit):
     git("checkout", "--quiet", "--force", "--detach", commit)
 
 
-def changed(name, old, new):
-    """Tells whether the commits between the two changed the stack."""
-    paths = (STACKS[name][0], *SHARED)
+def changed(paths, old, new):
+    """Tells whether the commits between the two changed the paths."""
     command = ("git", "-C", STATE / "repo", "diff", "--quiet", old, new, "--", *paths)
     # Other exit codes mean that the old commit is gone.
     return subprocess.run(command, check=False).returncode != 0
@@ -270,20 +282,6 @@ def tofu(name, *args, ok=(0,), timeout=900):
         ok=ok,
         timeout=timeout,
     )
-
-
-def check_host():
-    flake = f"{STATE}/repo#nixosConfigurations.baka.config.system.build.toplevel"
-    new = run(
-        "nix", "build", "--no-link", "--print-out-paths", flake, timeout=1800
-    ).stdout.strip()
-    current = CURRENT_SYSTEM.resolve()
-    if str(current) == new:
-        return None
-    packages = run("nix", "store", "diff-closures", current, new).stdout
-    # Exit code 2 also means a broken link, which both systems can have.
-    files = run("diff", "-ru", f"{current}/etc", f"{new}/etc", ok=(0, 1, 2)).stdout
-    return "run task infra:host:apply", f"{packages}\n{files}"
 
 
 def check_images(resources):
@@ -490,8 +488,44 @@ class Unhealthy(RuntimeError):
     pass
 
 
+def is_tailscale_online():
+    status = json.loads(run("tailscale", "status", "--json").stdout)
+    return status["BackendState"] == "Running" and status["Self"]["Online"]
+
+
+def is_ssh_open():
+    socket.create_connection((HOST, 22), timeout=10).close()
+    return True
+
+
+CONNECTIONS = {
+    "GitHub": lambda: github("commits/main"),
+    "Tailscale": is_tailscale_online,
+    "SSH": is_ssh_open,
+}
+
+
+def host_problems():
+    """Also returns the failed units and the lost connections of the host."""
+    try:
+        problems = unhealthy()
+    except RuntimeError:
+        # The switch can restart Incus.
+        problems = {"Incus"}
+    units = run("systemctl", "list-units", "--failed", "--plain", "--no-legend").stdout
+    problems |= {line.split()[0] for line in units.splitlines() if line.strip()}
+    for name, works in CONNECTIONS.items():
+        try:
+            if not works():
+                problems.add(name)
+        except (OSError, HTTPException, ValueError, KeyError, RuntimeError):
+            problems.add(name)
+    return problems
+
+
 def settle(name, before):
     """Waits until everything that was healthy before the apply is healthy again."""
+    check = host_problems if name == "host" else unhealthy
     if name == "platform":
         initialize = "/docker-entrypoint-initdb.d/initialize.sh"
         run("incus", "exec", "postgres", "--project", "homelab", "--", initialize)
@@ -502,7 +536,7 @@ def settle(name, before):
     healthy = 0
     while healthy < 3:
         time.sleep(HEALTH_INTERVAL)
-        problems = unhealthy() - before
+        problems = check() - before
         healthy = 0 if problems else healthy + 1
         waited = time.monotonic() - started
         if problems and (
@@ -677,7 +711,9 @@ def check_stack(name, commit, blocker):
         close_issue(name, "not_planned")
     elif read(f"failed-{name}") == commit:
         return "failed", "failed earlier", ""
-    elif read(f"unfinished-{name}") or changed(name, good, commit):
+    elif read(f"unfinished-{name}") or changed(
+        (STACKS[name][0], *SHARED), good, commit
+    ):
         if blocker:
             return "waiting", f"waits for {blocker}", ""
         plan_json = planned(name)
@@ -696,6 +732,195 @@ def check_stack(name, commit, blocker):
     if not summary:
         return None
     return "drift", ", ".join(summary), "\n".join([text, *hidden])
+
+
+def build_host():
+    flake = f"{STATE}/repo#nixosConfigurations.baka.config.system.build.toplevel"
+    command = ("nix", "build", "--no-link", "--print-out-paths", flake)
+    return Path(run(*command, timeout=7200).stdout.strip())
+
+
+def compare_systems(old, new):
+    packages = run("nix", "store", "diff-closures", old, new).stdout
+    # Exit code 2 also means a broken link, which both systems can have.
+    files = run("diff", "-ru", f"{old}/etc", f"{new}/etc", ok=(0, 1, 2)).stdout
+    return f"{packages}\n{files}"
+
+
+def needs_reboot(old, new):
+    """NixOS lists the parts that must not change while the system runs, such as D-Bus."""
+    before, after = (
+        json.loads((system / "switch-inhibitors").read_text()) for system in (old, new)
+    )
+    return any(after.get(key, value) != value for key, value in before.items())
+
+
+def waits_for_reboot(old, new):
+    """Returns the changes that the running system does not use yet."""
+    parts = [
+        part
+        for part in ("kernel", "initrd", "kernel-modules")
+        if (BOOTED_SYSTEM / part).resolve() != (new / part).resolve()
+    ]
+    # systemd-networkd does not change devices that exist, such as the VLAN.
+    netdevs = [
+        {
+            file.name: file.read_text()
+            for file in (system / "etc/systemd/network").glob("*.netdev")
+        }
+        for system in (old, new)
+    ]
+    return parts + ["network devices"] * (netdevs[0] != netdevs[1])
+
+
+def switch(system, action):
+    """Runs outside this service, so the switch goes on when this service stops."""
+    return run(
+        *("systemd-run", "--unit=homeops-switch", "--wait", "--pipe", "--collect"),
+        *("--quiet", "--service-type=exec", "--property=RuntimeMaxSec=5min"),
+        *(system / "bin/switch-to-configuration", action),
+        ok=range(256),
+    )
+
+
+def set_boot_default(system):
+    run("nix-env", "--profile", SYSTEM_PROFILE, "--set", system)
+    result = switch(system, "boot")
+    if result.returncode:
+        raise RuntimeError(f"Could not set the boot default\n{result.stderr}")
+
+
+def cancel_rollback():
+    units = ("homeops-rollback.timer", "homeops-rollback.service")
+    run("systemctl", "stop", *units, ok=range(256))
+    run("systemctl", "reset-failed", *units, ok=range(256))
+
+
+def fail_host(commit, result, advice, log):
+    write("failed-host", commit)
+    print(redact("\n\n".join(log)))
+    record(commit, "failure", f"host {result}")
+    subject = git("log", "-1", "--format=%s", commit)
+    message = f"{subject}\n{advice} The next merge is applied again."
+    notify("high", f"host {result}", message, "\n\n".join(log), commit)
+    return "failed", result, ""
+
+
+def deploy_host(commit, old, new):
+    """Activates the system, and makes it the boot default only when everything still works."""
+    log = [compare_systems(old, new)]
+    before = host_problems()
+    write("unfinished-host", commit)
+    record(commit, "in_progress")
+    cancel_rollback()
+    # Also brings the old system back when this service or the network stops working.
+    run(
+        *("systemd-run", "--unit=homeops-rollback", f"--on-active={ROLLBACK_AFTER}"),
+        *(old / "bin/switch-to-configuration", "test"),
+    )
+    try:
+        result = switch(new, "test")
+        log.append(f"{result.stdout}\n{result.stderr}")
+        # 4 means that a unit failed. That counts only when it worked before.
+        if result.returncode not in (0, 4):
+            raise RuntimeError(f"The switch exited {result.returncode}")
+        settle("host", before)
+        # A broken homeops-deploy could not apply its own fix.
+        run("systemctl", "start", "homeops-deploy-check.service")
+        cancel_rollback()
+        set_boot_default(new)
+    except RuntimeError as error:
+        log.append(str(error))
+        result = switch(old, "test")
+        log.append(f"Rollback\n{result.stdout}\n{result.stderr}")
+        try:
+            if SYSTEM_PROFILE.resolve() != old:
+                set_boot_default(old)
+            if CURRENT_SYSTEM.resolve() != old:
+                raise RuntimeError("The old system is not active")
+            settle("host", before)
+        except RuntimeError as problem:
+            log.append(f"Rollback failed\n{problem}")
+            return fail_host(
+                commit, "failed, and so did the rollback", "Check baka.", log
+            )
+        cancel_rollback()
+        return fail_host(
+            commit, "failed and was rolled back", "The old system runs.", log
+        )
+
+    write("applied-host", commit)
+    remove("unfinished-host")
+    remove("failed-host")
+    record(commit, "success", "host: new system")
+    message = git("log", "-1", "--format=%s", commit)
+    if parts := waits_for_reboot(old, new):
+        message += f"\nReboot baka to use the new {', '.join(parts)}."
+    notify(
+        "default" if parts else "low",
+        "Applied host",
+        message,
+        "\n\n".join(log),
+        commit,
+    )
+    return None
+
+
+def check_host(commit):
+    """Applies NixOS when a merge changed it. Returns the same as check_stack()."""
+    if not read("applied-host"):
+        write("applied-host", read("commit") or commit)
+    if read("failed-host") == commit:
+        return "failed", "failed earlier", ""
+    if read("unfinished-host") == commit:
+        return fail_host(
+            commit,
+            "was interrupted",
+            f"The old system returns within {ROLLBACK_AFTER} or after a reboot.",
+            ["homeops-deploy stopped during the switch."],
+        )
+    merged = changed(HOST_PATHS, read("applied-host"), commit)
+    try:
+        new = build_host()
+    except RuntimeError as error:
+        if not merged:
+            raise
+        return fail_host(commit, "could not be built", "Nothing changed.", [str(error)])
+    old = CURRENT_SYSTEM.resolve()
+    if new == old:
+        # A revert must also undo a system that still waits for a reboot.
+        if merged and SYSTEM_PROFILE.resolve() != new:
+            set_boot_default(new)
+        write("applied-host", commit)
+        remove("failed-host")
+        remove("unfinished-host")
+        return None
+    if SYSTEM_PROFILE.resolve() == new:
+        return "waiting", "waits for a reboot", ""
+    if not merged and not read("unfinished-host"):
+        return "drift", "the system differs", compare_systems(new, old)
+    if needs_reboot(old, new):
+        set_boot_default(new)
+        write("applied-host", commit)
+        remove("unfinished-host")
+        record(commit, "success", "host: new system after a reboot")
+        message = f"{git('log', '-1', '--format=%s', commit)}\nIt cannot be activated while baka runs, so it was not tested."
+        notify(
+            "high",
+            "Reboot baka to apply host",
+            message,
+            compare_systems(old, new),
+            commit,
+        )
+        return "waiting", "waits for a reboot", ""
+    if failed := deploy_host(commit, old, new):
+        return failed
+    # The new system can have a newer version of this file, which has to apply the rest.
+    run(
+        *("systemd-run", "--collect", "--on-active=5s", "--timer-property"),
+        *("AccuracySec=1s", "systemctl", "start", "homeops-deploy.service"),
+    )
+    sys.exit()
 
 
 def reconcile():
@@ -722,13 +947,15 @@ def reconcile():
 
     results = {}
     blocker = ""
+    if host := check_host(commit):
+        results["host"] = host
+        if host[0] == "failed":
+            blocker = "host"
     for name in STACKS:
         if result := check_stack(name, commit, blocker):
             results[name] = result
             if result[0] == "failed":
                 blocker = name
-    if host := check_host():
-        results["host"] = ("drift", *host)
 
     def named(state):
         return [name for name, result in results.items() if result[0] == state]
@@ -789,6 +1016,11 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--check" in sys.argv:
+        # Proves that this version can apply the next merge.
+        SECRETS.update(load_secrets())
+        passed_ci(fetch())
+        sys.exit()
     while True:
         started = time.time()
         code = main()

@@ -50,6 +50,8 @@ EXPORTS = Path("/tank/backups/homeops-deploy")
 CHECK_INTERVAL = 3600
 FAILING_AFTER = 900
 HEALTH_TIMEOUT = 300
+# A stopped instance does not come back by itself.
+STOPPED_TIMEOUT = 60
 HEALTH_INTERVAL = 10
 ROUTER_TIMEOUT = 1800
 CI_TIMEOUT = 60
@@ -311,15 +313,16 @@ def plan_file(name):
     return STATE / "tofu" / name / "apply.tfplan"
 
 
-def plan(name):
+def plan(name, *options):
     """Returns the plan as text, which is empty without changes."""
-    tofu(
-        *(name, "init", "-input=false", "-lockfile=readonly", "-reconfigure"),
-        "-no-color",
-    )
+    if not options:
+        tofu(
+            *(name, "init", "-input=false", "-lockfile=readonly", "-reconfigure"),
+            "-no-color",
+        )
     command = (
         *(name, "plan", "-input=false", "-no-color", "-concise", "-lock-timeout=5m"),
-        *("-detailed-exitcode", f"-out={plan_file(name)}"),
+        *("-detailed-exitcode", f"-out={plan_file(name)}", *options),
     )
     try:
         result = tofu(*command, ok=(0, 2))
@@ -330,7 +333,26 @@ def plan(name):
             raise
         tofu(name, "force-unlock", "-force", lock[1])
         result = tofu(*command, ok=(0, 2))
-    return result.stdout if result.returncode == 2 else ""
+    if result.returncode == 0:
+        return ""
+    if not options and (stuck := stuck_instances(planned(name))):
+        return plan(name, *(f"-replace={address}" for address in stuck))
+    return result.stdout
+
+
+def stuck_instances(plan_json):
+    """The provider starts a stopped instance before it updates it, so a broken one never starts."""
+    return [
+        change["address"]
+        for change in json.loads(plan_json).get("resource_changes", [])
+        if change["type"] == "incus_instance"
+        and change["change"]["actions"] == ["update"]
+        and change["change"]["before"]["status"] == "Stopped"
+        and any(
+            change["change"]["before"][key] != change["change"]["after"].get(key)
+            for key in ("config", "device", "profiles")
+        )
+    ]
 
 
 def summarize(text):
@@ -426,6 +448,10 @@ def unhealthy():
     return problems
 
 
+class Unhealthy(RuntimeError):
+    pass
+
+
 def settle(name, before):
     """Waits until everything that was healthy before the apply is healthy again."""
     if name == "platform":
@@ -434,14 +460,22 @@ def settle(name, before):
         # An app can stop when its database password was not changed yet.
         for instance in stopped() - before:
             run("incus", "start", "--project", "homelab", instance, ok=range(256))
-    deadline = time.monotonic() + HEALTH_TIMEOUT
+    started = time.monotonic()
     healthy = 0
     while healthy < 3:
         time.sleep(HEALTH_INTERVAL)
         problems = unhealthy() - before
         healthy = 0 if problems else healthy + 1
-        if problems and time.monotonic() > deadline:
-            raise RuntimeError(f"Not healthy: {', '.join(sorted(problems))}")
+        waited = time.monotonic() - started
+        if problems and (
+            waited > HEALTH_TIMEOUT or (waited > STOPPED_TIMEOUT and stopped() - before)
+        ):
+            raise Unhealthy(f"Not healthy: {', '.join(sorted(problems))}")
+
+
+def is_upgrade(change):
+    before, after = change["before"] or {}, change["after"] or {}
+    return before.get("image") != after.get("image")
 
 
 def apply(name, approved, seen):
@@ -450,16 +484,17 @@ def apply(name, approved, seen):
     if blocked := deletions(plan_json, approved):
         raise RuntimeError(f"Not approved: {', '.join(blocked)}")
     changes = {
-        change["address"]: change["change"]["actions"]
+        change["address"]: change["change"]
         for change in json.loads(plan_json).get("resource_changes", [])
         if change["change"]["actions"] not in (["no-op"], ["read"])
     }
     wait_for_router(changes)
-    seen["created"] |= {key for key, value in changes.items() if value == ["create"]}
+    seen["created"] |= {
+        key for key, change in changes.items() if change["actions"] == ["create"]
+    }
     # A second attempt replaces what the first one could not finish creating.
-    replaced = {key for key, value in changes.items() if "delete" in value}
-    replaced -= seen["created"]
-    volumes = {STATEFUL[key] for key in replaced if key in STATEFUL}
+    upgraded = {key for key, change in changes.items() if is_upgrade(change)}
+    volumes = {STATEFUL[key] for key in upgraded - seen["created"] if key in STATEFUL}
     snapshot(volumes - seen["upgraded"], seen["commit"])
     seen["upgraded"] |= volumes
     # Without a timeout, because a killed apply can leave objects that are not in the state.
@@ -494,6 +529,9 @@ def deploy(name, commit, good, text, approved):
             if attempt == 0 or plan(name):
                 log.append(apply(name, approved, seen))
             settle(name, before)
+        except Unhealthy as error:
+            log.append(str(error))
+            break
         except RuntimeError as error:
             log.append(str(error))
         else:
@@ -517,6 +555,7 @@ def deploy(name, commit, good, text, approved):
             log.append(f"Rollback failed\n{error}")
             result, advice = "failed, and so did the rollback", "Check baka."
     write(f"failed-{name}", commit)
+    print(redact("\n\n".join(log)))
     message = f"{subject}\n{advice} The next merge is applied again."
     notify("high", f"{name} {result}", message, "\n\n".join(log), commit)
     return "failed", result, ""

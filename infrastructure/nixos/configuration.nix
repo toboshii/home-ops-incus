@@ -104,7 +104,10 @@ in
   };
 
   environment.systemPackages = [ pkgs.disko ];
-  programs.tmux.enable = true;
+  programs.tmux = {
+    enable = true;
+    clock24 = true;
+  };
 
   services.openssh = {
     enable = true;

@@ -91,7 +91,8 @@ groups:
           - *reduce
           - *threshold
         noDataState: OK
-        execErrState: Error
+        # No pending period, so a query error during a metrics restart would alert at once.
+        execErrState: OK
         for: 0s
         annotations:
           summary: '{{ $labels.node }} · rebooted'
@@ -144,7 +145,8 @@ groups:
           - *reduce
           - *threshold
         noDataState: OK
-        execErrState: Error
+        # No pending period, so a query error during a metrics restart would alert at once.
+        execErrState: OK
         for: 0s
         annotations:
           summary: '{{ $labels.node }} · backhaul dropping frames'

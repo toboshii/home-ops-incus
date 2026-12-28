@@ -10,7 +10,7 @@ resource "incus_instance" "paperless" {
   name     = "paperless"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:paperless-ngx/paperless-ngx:3.6.1@sha256:8e9c6b70613bedf4c5c9cfaf651a75707261c8d6e83f43efbe7e21bd207e6056"
+  image    = "ghcr:paperless-ngx/paperless-ngx:3.6.3@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517"
 
   config = {
     "limits.cpu"                           = "2"

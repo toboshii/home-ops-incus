@@ -12,3 +12,23 @@ deleteRules:
     uid: postgres-backup-success-missing
   - orgId: 1
     uid: postgres-dump-validation-failed
+  - orgId: 1
+    uid: gateway-down
+  - orgId: 1
+    uid: gateway-pon
+  - orgId: 1
+    uid: gateway-optical
+  - orgId: 1
+    uid: gateway-nat
+  - orgId: 1
+    uid: gateway-nat-full
+  - orgId: 1
+    uid: gateway-reboot
+  - orgId: 1
+    uid: gateway-firmware
+  - orgId: 1
+    uid: gateway-passthrough
+  - orgId: 1
+    uid: gateway-pages
+  - orgId: 1
+    uid: gateway-missing

@@ -1109,7 +1109,7 @@
     {
       "id": 27,
       "type": "row",
-      "title": "AT&T gateway",
+      "title": "ONU",
       "gridPos": {
         "x": 0,
         "y": 43,
@@ -1120,13 +1120,13 @@
       "panels": []
     },
     {
-      "id": 28,
+      "id": 36,
       "type": "stat",
-      "title": "Gateway uptime",
+      "title": "ONU uptime",
       "gridPos": {
         "x": 0,
         "y": 44,
-        "w": 6,
+        "w": 4,
         "h": 3
       },
       "transparent": false,
@@ -1137,7 +1137,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(gateway_uptime_seconds{job=\"openwrt\",node=\"$router\"})",
+          "expr": "max(onu_uptime_seconds{job=\"openwrt\",node=\"$router\"})",
           "instant": true,
           "range": false
         }
@@ -1194,13 +1194,13 @@
       }
     },
     {
-      "id": 29,
+      "id": 37,
       "type": "stat",
-      "title": "Broadband",
+      "title": "PON link",
       "gridPos": {
-        "x": 6,
+        "x": 4,
         "y": 44,
-        "w": 6,
+        "w": 4,
         "h": 3
       },
       "transparent": false,
@@ -1211,7 +1211,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(gateway_broadband_up{job=\"openwrt\",node=\"$router\"})",
+          "expr": "max(onu_ploam_state{job=\"openwrt\",node=\"$router\"})",
           "instant": false,
           "range": true
         }
@@ -1220,7 +1220,6 @@
         "defaults": {
           "noValue": "N/A",
           "unit": "none",
-          "decimals": 0,
           "color": {
             "mode": "thresholds"
           },
@@ -1233,19 +1232,83 @@
               },
               {
                 "color": "#73BF69",
-                "value": 1
+                "value": 50
+              },
+              {
+                "color": "#F2495C",
+                "value": 60
               }
             ]
           },
+          "decimals": 0,
           "mappings": [
             {
-              "type": "value",
+              "type": "range",
               "options": {
-                "0": {
-                  "text": "Down"
-                },
-                "1": {
-                  "text": "Up"
+                "from": 0,
+                "to": 19,
+                "result": {
+                  "text": "O1 Initial"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 20,
+                "to": 39,
+                "result": {
+                  "text": "O2-O3 Serial number"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 40,
+                "to": 49,
+                "result": {
+                  "text": "O4 Ranging"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 50,
+                "to": 59,
+                "result": {
+                  "text": "O5 Up"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 60,
+                "to": 69,
+                "result": {
+                  "text": "O6 Signal lost"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 70,
+                "to": 79,
+                "result": {
+                  "text": "O7 Emergency stop"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 80,
+                "to": 99,
+                "result": {
+                  "text": "O8-O9 Tuning"
                 }
               }
             }
@@ -1270,16 +1333,17 @@
         "text": {
           "valueSize": 32
         }
-      }
+      },
+      "description": "PLOAM state. O5 carries traffic."
     },
     {
-      "id": 30,
+      "id": 38,
       "type": "stat",
       "title": "Receive power",
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 44,
-        "w": 6,
+        "w": 4,
         "h": 3
       },
       "transparent": false,
@@ -1290,7 +1354,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(gateway_optical_receive_power_dbm{job=\"openwrt\",node=\"$router\"})",
+          "expr": "max(onu_receive_power_dbm{job=\"openwrt\",node=\"$router\"})",
           "instant": false,
           "range": true
         }
@@ -1299,7 +1363,6 @@
         "defaults": {
           "noValue": "N/A",
           "unit": "dBm",
-          "decimals": 1,
           "color": {
             "mode": "thresholds"
           },
@@ -1312,22 +1375,19 @@
               },
               {
                 "color": "#FADE2A",
-                "value": -29.2
+                "value": -27
               },
               {
                 "color": "#73BF69",
-                "value": -27.9
-              },
-              {
-                "color": "#FADE2A",
-                "value": -10
+                "value": -24
               },
               {
                 "color": "#F2495C",
-                "value": -9
+                "value": -8
               }
             ]
-          }
+          },
+          "decimals": 1
         },
         "overrides": []
       },
@@ -1349,16 +1409,16 @@
           "valueSize": 32
         }
       },
-      "description": "Colours follow the gateway's own warning and alarm limits."
+      "description": "Colours follow the alert limits."
     },
     {
-      "id": 31,
+      "id": 39,
       "type": "stat",
-      "title": "NAT table",
+      "title": "Transmit power",
       "gridPos": {
-        "x": 18,
+        "x": 12,
         "y": 44,
-        "w": 6,
+        "w": 4,
         "h": 3
       },
       "transparent": false,
@@ -1369,7 +1429,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * max(gateway_nat_sessions{job=\"openwrt\",node=\"$router\"} / gateway_nat_sessions_max{job=\"openwrt\",node=\"$router\"})",
+          "expr": "max(onu_transmit_power_dbm{job=\"openwrt\",node=\"$router\"})",
           "instant": false,
           "range": true
         }
@@ -1377,8 +1437,78 @@
       "fieldConfig": {
         "defaults": {
           "noValue": "N/A",
-          "unit": "percent",
-          "decimals": 1,
+          "unit": "dBm",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#F2495C",
+                "value": null
+              },
+              {
+                "color": "#73BF69",
+                "value": 4
+              },
+              {
+                "color": "#F2495C",
+                "value": 9
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "description": "Colours follow the module's operating range, 4 to 9 dBm."
+    },
+    {
+      "id": 40,
+      "type": "stat",
+      "title": "Active alarms",
+      "gridPos": {
+        "x": 16,
+        "y": 44,
+        "w": 4,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(onu_active_alarms{job=\"openwrt\",node=\"$router\"})",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "none",
           "color": {
             "mode": "thresholds"
           },
@@ -1390,17 +1520,12 @@
                 "value": null
               },
               {
-                "color": "#FADE2A",
-                "value": 70
-              },
-              {
                 "color": "#F2495C",
-                "value": 90
+                "value": 1
               }
             ]
           },
-          "min": 0,
-          "max": 100
+          "decimals": 0
         },
         "overrides": []
       },
@@ -1424,151 +1549,82 @@
       }
     },
     {
-      "id": 32,
-      "type": "timeseries",
-      "title": "NAT sessions",
+      "id": 41,
+      "type": "stat",
+      "title": "Memory",
       "gridPos": {
-        "x": 0,
-        "y": 47,
-        "w": 12,
-        "h": 8
+        "x": 20,
+        "y": 44,
+        "w": 4,
+        "h": 3
       },
+      "transparent": false,
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "$datasource"
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "max(gateway_nat_sessions{job=\"openwrt\",node=\"$router\"})",
-          "legendFormat": "In use"
-        },
-        {
-          "refId": "B",
-          "expr": "max(gateway_nat_sessions_max{job=\"openwrt\",node=\"$router\"})",
-          "legendFormat": "Limit"
+          "expr": "100 * (1 - max(onu_memory_available_bytes{job=\"openwrt\",node=\"$router\"} / onu_memory_total_bytes{job=\"openwrt\",node=\"$router\"}))",
+          "instant": false,
+          "range": true
         }
       ],
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "last",
-            "max"
-          ]
-        }
-      },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "noValue": "N/A",
+          "unit": "percent",
           "color": {
-            "mode": "palette-classic-by-name"
+            "mode": "thresholds"
           },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "spanNulls": false,
-            "stacking": {
-              "mode": "none"
-            },
-            "lineInterpolation": "linear",
-            "gradientMode": "none",
-            "showPoints": "never",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 80
+              },
+              {
+                "color": "#F2495C",
+                "value": 90
+              }
+            ]
           },
-          "min": 0
+          "decimals": 1
         },
         "overrides": []
       },
-      "transparent": false,
-      "description": "Sessions in the AT&T gateway, which fails new connections when its table is full."
-    },
-    {
-      "id": 33,
-      "type": "timeseries",
-      "title": "Speed tests",
-      "gridPos": {
-        "x": 12,
-        "y": 47,
-        "w": 12,
-        "h": 8
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "max by (direction) (gateway_speedtest_throughput_bits_per_second{job=\"openwrt\",node=\"$router\"})",
-          "legendFormat": "{{direction}}"
-        }
-      ],
       "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
+        "reduceOptions": {
           "calcs": [
-            "last",
-            "max"
-          ]
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bps",
-          "color": {
-            "mode": "palette-classic-by-name"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "spanNulls": false,
-            "stacking": {
-              "mode": "none"
-            },
-            "lineInterpolation": "linear",
-            "gradientMode": "none",
-            "showPoints": "never",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "min": 0
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "overrides": []
-      },
-      "transparent": false,
-      "description": "Newest successful test run by the gateway. The line is flat until another test runs."
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
     },
     {
-      "id": 34,
+      "id": 42,
       "type": "timeseries",
       "title": "Optical power",
       "gridPos": {
         "x": 0,
-        "y": 55,
+        "y": 47,
         "w": 12,
         "h": 8
       },
@@ -1579,12 +1635,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(gateway_optical_receive_power_dbm{job=\"openwrt\",node=\"$router\"})",
+          "expr": "max(onu_receive_power_dbm{job=\"openwrt\",node=\"$router\"})",
           "legendFormat": "Receive"
         },
         {
           "refId": "B",
-          "expr": "max(gateway_optical_transmit_power_dbm{job=\"openwrt\",node=\"$router\"})",
+          "expr": "max(onu_transmit_power_dbm{job=\"openwrt\",node=\"$router\"})",
           "legendFormat": "Transmit"
         }
       ],
@@ -1633,12 +1689,12 @@
       "transparent": false
     },
     {
-      "id": 35,
+      "id": 43,
       "type": "timeseries",
-      "title": "WAN errors and drops",
+      "title": "Temperatures",
       "gridPos": {
         "x": 12,
-        "y": 55,
+        "y": 47,
         "w": 12,
         "h": 8
       },
@@ -1649,23 +1705,18 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(gateway_wan_receive_errors_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))",
-          "legendFormat": "Receive errors"
+          "expr": "max(onu_temperature_celsius{job=\"openwrt\",node=\"$router\",sensor=\"optic\"})",
+          "legendFormat": "Optical module"
         },
         {
           "refId": "B",
-          "expr": "sum(rate(gateway_wan_receive_drops_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))",
-          "legendFormat": "Receive drops"
+          "expr": "max(onu_temperature_celsius{job=\"openwrt\",node=\"$router\",sensor=\"cpu1\"})",
+          "legendFormat": "CPU 1"
         },
         {
           "refId": "C",
-          "expr": "sum(rate(gateway_wan_transmit_errors_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))",
-          "legendFormat": "Transmit errors"
-        },
-        {
-          "refId": "D",
-          "expr": "sum(rate(gateway_wan_transmit_drops_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))",
-          "legendFormat": "Transmit drops"
+          "expr": "max(onu_temperature_celsius{job=\"openwrt\",node=\"$router\",sensor=\"cpu2\"})",
+          "legendFormat": "CPU 2"
         }
       ],
       "options": {
@@ -1685,7 +1736,103 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "pps",
+          "unit": "celsius",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "showPoints": "never",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "description": "Alerts start at 60 °C for the optical module and 75 °C for the CPUs."
+    },
+    {
+      "id": 44,
+      "type": "timeseries",
+      "title": "PON errors",
+      "gridPos": {
+        "x": 0,
+        "y": 55,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase_prometheus(onu_fec_uncorrected_codewords_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))",
+          "legendFormat": "FEC uncorrected"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(increase_prometheus(onu_fec_corrected_codewords_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))",
+          "legendFormat": "FEC corrected"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(increase_prometheus(onu_hec_uncorrected_errors_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))",
+          "legendFormat": "HEC uncorrected"
+        },
+        {
+          "refId": "D",
+          "expr": "sum(increase_prometheus(onu_hec_corrected_errors_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))",
+          "legendFormat": "HEC corrected"
+        },
+        {
+          "refId": "E",
+          "expr": "sum(increase_prometheus(onu_bip_errors_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))",
+          "legendFormat": "BIP"
+        },
+        {
+          "refId": "F",
+          "expr": "sum(increase_prometheus(onu_ploam_mic_errors_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))",
+          "legendFormat": "PLOAM MIC"
+        },
+        {
+          "refId": "G",
+          "expr": "sum(increase_prometheus(onu_gem_key_errors_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))",
+          "legendFormat": "GEM key"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "last",
+            "max"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
           "color": {
             "mode": "palette-classic-by-name"
           },
@@ -1711,7 +1858,170 @@
         },
         "overrides": []
       },
-      "transparent": false
+      "transparent": false,
+      "description": "New errors per interval. Corrected errors lose no data.",
+      "interval": "2m"
+    },
+    {
+      "id": 45,
+      "type": "timeseries",
+      "title": "PON traffic by GEM port",
+      "gridPos": {
+        "x": 12,
+        "y": 55,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "8 * sum by (gem) (rate(onu_gem_receive_bytes_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval])) > 0",
+          "legendFormat": "{{gem}} receive"
+        },
+        {
+          "refId": "B",
+          "expr": "8 * sum by (gem) (rate(onu_gem_transmit_bytes_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval])) > 0",
+          "legendFormat": "{{gem}} transmit"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "last",
+            "max"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "showPoints": "never",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "description": "Port 65534 carries broadcasts for the whole PON.",
+      "interval": "2m"
+    },
+    {
+      "id": 46,
+      "type": "timeseries",
+      "title": "Laser",
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(onu_transmit_bias_amperes{job=\"openwrt\",node=\"$router\"})",
+          "legendFormat": "Bias current"
+        },
+        {
+          "refId": "B",
+          "expr": "max(onu_supply_voltage_volts{job=\"openwrt\",node=\"$router\"})",
+          "legendFormat": "Supply voltage"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "last",
+            "max"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "amp",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "showPoints": "never",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Supply voltage"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "volt"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false,
+      "description": "A bias current that rises at the same transmit power means that the laser is wearing out."
     }
   ],
   "style": "dark"

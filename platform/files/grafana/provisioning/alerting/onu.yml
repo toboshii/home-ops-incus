@@ -1,0 +1,292 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: onu
+    folder: Alerts
+    interval: 1m
+    rules:
+      - uid: onu-link
+        title: "ONU: fiber link down"
+        condition: C
+        data:
+          - &query
+            refId: A
+            datasourceUid: metrics
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model: &model
+              datasource:
+                type: prometheus
+                uid: metrics
+              editorMode: code
+              expr: floor(max(onu_ploam_state{job="openwrt"}) / 10) != bool 5
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - &reduce
+            refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              settings:
+                mode: dropNN
+              type: reduce
+          - &threshold
+            refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $B > 0
+              refId: C
+              type: math
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: ONU · fiber link down
+          description: PLOAM state is not O5 for 2m · an AT&T line fault if the fiber is plugged in
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: onu-receive-low
+        title: "ONU: receive power low"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: max(onu_receive_power_dbm{job="openwrt"}) < bool -24
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: ONU · receive power low
+          description: Below -24 dBm for 10m · check the fiber for bends and dirty connectors
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: onu-receive-bad
+        title: "ONU: receive power out of range"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: (max(onu_receive_power_dbm{job="openwrt"}) < bool -27) + (max(onu_receive_power_dbm{job="openwrt"}) > bool -8)
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: ONU · receive power out of range
+          description: Outside -27 to -8 dBm for 2m · the link can fail
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: onu-transmit
+        title: "ONU: transmit power out of range"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: (max(onu_transmit_power_dbm{job="openwrt"}) < bool 4) + (max(onu_transmit_power_dbm{job="openwrt"}) > bool 9)
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: ONU · transmit power out of range
+          description: Outside the operating range of the module, 4 to 9 dBm, for 10m
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: onu-warm
+        title: "ONU: running warm"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: |
+                max by (sensor) (onu_temperature_celsius{job="openwrt",sensor="optic"}) > bool 60
+                or max by (sensor) (onu_temperature_celsius{job="openwrt",sensor=~"cpu."}) > bool 75
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: ONU · running warm
+          description: '{{ $labels.sensor }} above {{ if eq $labels.sensor "optic" }}60{{ else }}75{{ end }} °C for 10m · check the airflow'
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: onu-hot
+        title: "ONU: overheating"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: |
+                max by (sensor) (onu_temperature_celsius{job="openwrt",sensor="optic"}) > bool 70
+                or max by (sensor) (onu_temperature_celsius{job="openwrt",sensor=~"cpu."}) > bool 85
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: ONU · overheating
+          description: '{{ $labels.sensor }} above {{ if eq $labels.sensor "optic" }}70{{ else }}85{{ end }} °C for 2m'
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: onu-alarm
+        title: "ONU: alarm active"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: max by (alarm) (onu_alarm_active{job="openwrt"})
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: ONU · alarm active
+          description: '{{ $labels.alarm }}'
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: onu-uncorrected
+        title: "ONU: data errors"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: |
+                label_replace(sum(increase_prometheus(onu_fec_uncorrected_codewords_total{job="openwrt"}[15m])), "problem", "uncorrected FEC codewords", "", "")
+                or label_replace(sum(increase_prometheus(onu_hec_uncorrected_errors_total{job="openwrt"}[15m])), "problem", "uncorrected HEC errors", "", "")
+                or label_replace(sum(increase_prometheus(onu_ploam_mic_errors_total{job="openwrt"}[15m])), "problem", "PLOAM MIC errors", "", "")
+                or label_replace(sum(increase_prometheus(onu_gem_key_errors_total{job="openwrt"}[15m])), "problem", "GEM key errors", "", "")
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: ONU · data errors
+          description: '{{ printf "%.0f" $values.B.Value }} {{ $labels.problem }} in 15m'
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: onu-corrected
+        title: "ONU: signal degrading"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: |
+                label_replace(sum(increase_prometheus(onu_fec_corrected_codewords_total{job="openwrt"}[5m])), "problem", "corrected FEC codewords", "", "") > bool 100
+                or label_replace(sum(increase_prometheus(onu_hec_corrected_errors_total{job="openwrt"}[5m])), "problem", "corrected HEC errors", "", "") > bool 10
+                or label_replace(sum(increase_prometheus(onu_bip_errors_total{job="openwrt"}[5m])), "problem", "BIP errors", "", "") > bool 10
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: ONU · signal degrading
+          description: 'Many {{ $labels.problem }} for 10m · no data lost yet'
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: onu-reboot
+        title: "ONU: rebooted"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: max(onu_uptime_seconds{job="openwrt"}) < bool 900
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: ONU · rebooted
+          description: Started in the last 15m
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: onu-source
+        title: "ONU: metrics source failing"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: 1 - max by (source) (onu_source_success{job="openwrt"})
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 15m
+        annotations:
+          summary: ONU · metrics source failing
+          description: '{{ $labels.source }} failing for 15m · see onu-poller in the router log'
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: onu-missing
+        title: "ONU: metrics missing"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: (max(up{job="openwrt"}) == bool 1) * (1 - max(node_scrape_collector_success{job="openwrt",collector="onu"}))
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: ONU · metrics missing
+          description: The poller on the router has no recent values for 10m
+        labels:
+          severity: warning
+        isPaused: false

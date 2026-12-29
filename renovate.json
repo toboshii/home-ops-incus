@@ -10,6 +10,12 @@
     {
       "matchDepNames": ["netops-deploy-python"],
       "extends": ["schedule:monthly"]
+    },
+    {
+      "description": "A major version cannot read the data of the older one",
+      "matchDepNames": ["immich-app/postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ],
 

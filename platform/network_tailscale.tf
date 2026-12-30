@@ -72,10 +72,10 @@ resource "incus_storage_volume" "tailscale_config" {
       # Only used for the first login.
       authKey   = var.tailscale_vpn_auth_key
       hostname  = "homelab-vpn"
-      acceptDNS = "false"
+      acceptDNS = false
       # us-chi-wg-305. List the others with `tailscale exit-node list`.
       exitNode                   = "100.74.161.89"
-      allowLANWhileUsingExitNode = "true"
+      allowLANWhileUsingExitNode = true
     })
     mode = "0400"
   }

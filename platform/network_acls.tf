@@ -105,6 +105,10 @@ locals {
     { from = "postgres-exporter", to = "postgres", port = "5432" },
     { from = "valkey-exporter", to = "valkey", port = "6379" },
 
+    # Tailscale: control and DERP, STUN, and Mullvad's WireGuard port.
+    { from = "tailscale", to = "internet", port = "443" },
+    { from = "tailscale", to = "internet", port = "3478,51820", protocol = "udp" },
+
     # Tinyauth
     { from = "tinyauth", to = "traefik", port = "443" },
 
@@ -134,6 +138,8 @@ locals {
     # Host
     { from = "host", to = "traefik", port = "443" },
     { from = "traefik", to = "whoami", port = "80" },
+    # Forwarded to qBittorrent.
+    { from = "traefik", to = "tailscale", port = "8080" },
     { from = "lan", to = "traefik", port = "443" },
     { from = "clients", to = "traefik", port = "443" },
     { from = "tailnet", to = "traefik", port = "443" },

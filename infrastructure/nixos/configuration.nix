@@ -191,6 +191,19 @@ in
         uid = 5600;
         group = "fifty6k";
       };
+      # Lets Incus map fifty6k into containers.
+      root.subUidRanges = [
+        {
+          startUid = 5600;
+          count = 1;
+        }
+      ];
+      root.subGidRanges = [
+        {
+          startGid = 5600;
+          count = 1;
+        }
+      ];
       root.openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDA501ed5o6VYVjeqq34UcCyBEa0MA/PHolhANFyzn0k"
       ];

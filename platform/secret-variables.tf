@@ -104,6 +104,11 @@ variable "pocket_id_encryption_key" {
   sensitive = true
 }
 
+variable "tailscale_vpn_auth_key" {
+  type      = string
+  sensitive = true
+}
+
 variable "tinyauth_client_id" {
   type      = string
   sensitive = true

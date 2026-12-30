@@ -26,6 +26,7 @@ locals {
     # omniroute                 = 31
     whoami          = 32
     "netops-deploy" = 33
+    tailscale       = 34
   }
 
   addresses = {

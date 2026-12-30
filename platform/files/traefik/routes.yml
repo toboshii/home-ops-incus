@@ -22,6 +22,11 @@ http:
       rule: "Host(`ntfy.example.com`)"
       entryPoints: [websecure]
       service: ntfy
+    qbittorrent:
+      rule: "Host(`qbittorrent.example.com`)"
+      entryPoints: [websecure]
+      middlewares: [tinyauth]
+      service: qbittorrent
   middlewares:
     tinyauth:
       forwardAuth:
@@ -49,3 +54,7 @@ http:
       loadBalancer:
         servers:
           - url: http://ntfy.homelab.internal:8080
+    qbittorrent:
+      loadBalancer:
+        servers:
+          - url: http://tailscale.homelab.internal:8080

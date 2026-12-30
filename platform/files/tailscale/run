@@ -1,0 +1,15 @@
+#!/bin/sh
+# Forwards the vpn network only into the tunnel, and the web UI only from the homelab network.
+set -eu
+
+iptables-nft -P FORWARD DROP
+iptables-nft -A FORWARD -i eth1 -o tailscale0 -j ACCEPT
+iptables-nft -A FORWARD -i tailscale0 -o eth1 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables-nft -A FORWARD -i eth0 -o eth1 -p tcp --dport 8080 -j ACCEPT
+# REPLY keeps connections that qBittorrent opened from leaving here when the tunnel goes down.
+iptables-nft -A FORWARD -i eth1 -o eth0 -m conntrack --ctstate ESTABLISHED --ctdir REPLY -j ACCEPT
+iptables-nft -t nat -A PREROUTING -i eth0 -p tcp --dport 8080 -j DNAT --to-destination "$QBITTORRENT_ADDRESS"
+iptables-nft -t nat -A POSTROUTING -o tailscale0 -j MASQUERADE
+echo 1 >/proc/sys/net/ipv4/ip_forward
+
+exec tailscaled --statedir=/var/lib/tailscale --config=/etc/tailscale/tailscaled.json

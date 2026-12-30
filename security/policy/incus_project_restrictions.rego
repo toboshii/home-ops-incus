@@ -21,7 +21,8 @@ restricted_project(projects) if {
 	config.restricted in {true, "true"}
 	config["restricted.devices.nic"] == "managed"
 	restricted_disks(config)
-	managed_resource(config["restricted.networks.access"], "incus_network", "homelab")
+	restricted_networks(config["restricted.networks.access"])
+	restricted_idmap(config)
 	restricted_pools(config["restricted.storage-pools.access"])
 	every key, value in {
 		"restricted.containers.lowlevel": "block",
@@ -34,7 +35,21 @@ restricted_project(projects) if {
 }
 
 # NAS datasets owned by the NixOS host. Nothing else on the host can be mounted.
-host_paths := {"/tank/share", "/tank/documents"}
+host_paths := {"/tank/share", "/tank/share/media/inbox/torrents", "/tank/documents"}
+
+# fifty6k, the owner of the NAS datasets.
+restricted_idmap(config) if {
+	object.get(config, "restricted.idmap.uid", "5600") == "5600"
+	object.get(config, "restricted.idmap.gid", "5600") == "5600"
+}
+
+restricted_networks(value) if {
+	is_string(value)
+	every reference in split(value, ",") {
+		some network in {"homelab", "vpn"}
+		managed_resource(reference, "incus_network", network)
+	}
+}
 
 restricted_disks(config) if {
 	config["restricted.devices.disk"] == "managed"
@@ -106,9 +121,13 @@ safe_config(expression) if {
 	config := resolved_config(expression)
 	object.get(config, "security.privileged", "false") in {false, "false"}
 	every key in object.keys(config) {
-		not startswith(key, "raw.")
+		safe_key(key, config[key])
 	}
 }
+
+safe_key(key, _value) if not startswith(key, "raw.")
+
+safe_key("raw.idmap", "both 5600 5600")
 
 resolved_config(config) := map if {
 	map := config_map(config)

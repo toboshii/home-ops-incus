@@ -10,6 +10,8 @@ locals {
     incus_instance.pocket_id,
     incus_instance.postgres,
     incus_instance.postgres_exporter,
+    incus_instance.qbittorrent,
+    incus_instance.tailscale,
     incus_instance.tinyauth,
     incus_instance.traefik,
     incus_instance.valkey,
@@ -19,11 +21,12 @@ locals {
   ]
 
   restart_files = {
-    alloy    = setunion(incus_storage_volume.alloy_config.file, incus_storage_volume.alloy_secrets.file)
-    grafana  = incus_storage_volume.grafana_config.file
-    loki     = incus_storage_volume.loki_config.file
-    postgres = incus_storage_volume.postgres_config.file
-    traefik  = incus_storage_volume.traefik_config.file
+    alloy     = setunion(incus_storage_volume.alloy_config.file, incus_storage_volume.alloy_secrets.file)
+    grafana   = incus_storage_volume.grafana_config.file
+    loki      = incus_storage_volume.loki_config.file
+    postgres  = incus_storage_volume.postgres_config.file
+    tailscale = incus_storage_volume.tailscale_config.file
+    traefik   = incus_storage_volume.traefik_config.file
   }
 
   # Path prefixes of files that take effect without a restart.

@@ -71,3 +71,17 @@ test_project_pools_limited_to_known_pools if {
 	not restricted_pools("${incus_storage_pool.bulk.name}") with input as fixture
 	not restricted_pools("${incus_storage_pool.data.name},${incus_storage_pool.other.name}") with input as fixture
 }
+
+test_idmap_limited_to_nas_owner if {
+	safe_config({"raw.idmap": "both 5600 5600"})
+	not safe_config({"raw.idmap": "both 0 0"})
+	not safe_config({"raw.lxc": "both 5600 5600"})
+	restricted_idmap({"restricted.idmap.uid": "5600", "restricted.idmap.gid": "5600"})
+	not restricted_idmap({"restricted.idmap.uid": "0-65535"})
+}
+
+test_project_networks_limited_to_known_networks if {
+	restricted_networks("homelab,vpn")
+	not restricted_networks("homelab,other")
+	not restricted_networks("")
+}

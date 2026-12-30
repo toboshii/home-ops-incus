@@ -43,3 +43,20 @@ test_cidr_peers_limited_to_lan_and_tailnet if {
 	not external_peer("lan", "0.0.0.0/0")
 	not external_peer("anything", "10.0.0.0/8")
 }
+
+test_vpn_nics_are_fixed if {
+	fixture := [{"contents": {"resource": {"incus_profile": {"shared": [{"name": "homelab"}]}}}}]
+	vpn := {"type": "nic", "name": "eth0", "properties": "${local.vpn_nics.qbittorrent}"}
+	homelab := {"type": "nic", "name": "eth1", "properties": "${local.nics.qbittorrent}"}
+	client := {"name": "qbittorrent", "profiles": ["homelab"], "device": [vpn]}
+	vpn_nics(client) with input as fixture
+	not vpn_nics(object.union(client, {"device": [vpn, homelab]})) with input as fixture
+	not vpn_nics(object.union(client, {"name": "app"})) with input as fixture
+	not vpn_nics(object.union(client, {"device": []})) with input as fixture
+}
+
+test_vpn_network_has_no_host_address if {
+	isolated_network({"config": {"ipv4.address": "none", "ipv6.address": "none"}})
+	not isolated_network({"config": {"ipv4.address": "10.101.0.1/24", "ipv6.address": "none"}})
+	not isolated_network({"config": {"ipv4.address": "none"}})
+}

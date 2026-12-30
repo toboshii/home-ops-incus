@@ -8,15 +8,12 @@ deny contains msg if {
 	some name, instances in object.get(file.contents, ["resource", "incus_instance"], {})
 	some instance in instances
 	not standard_nic(instance)
-	msg := sprintf("%s: incus_instance.%s requires one filtered NIC using its own local.nics entry and only declared profiles", [file.path, name])
+	not vpn_nics(instance)
+	msg := sprintf("%s: incus_instance.%s requires one filtered NIC using its own local.nics entry, or its fixed vpn NICs, and only declared profiles", [file.path, name])
 }
 
 standard_nic(instance) if {
-	is_array(instance.profiles)
-	count(instance.profiles) > 0
-	every reference in instance.profiles {
-		incus_config.profile(reference)
-	}
+	declared_profiles(instance)
 	nics := [device | some device in incus_config.devices(instance); device.type == "nic"]
 	count(nics) == 1
 	nics[0].name == "eth0"
@@ -24,6 +21,61 @@ standard_nic(instance) if {
 		sprintf("${local.nics.%s}", [instance.name]),
 		sprintf("${local.nics[%q]}", [instance.name]),
 	}
+}
+
+declared_profiles(instance) if {
+	is_array(instance.profiles)
+	count(instance.profiles) > 0
+	every reference in instance.profiles {
+		incus_config.profile(reference)
+	}
+}
+
+# Only the gateway joins both networks. Any other NIC on qBittorrent would bypass the tunnel.
+vpn_instances := {
+	"tailscale": {"eth0": "${local.nics.tailscale}", "eth1": "${local.vpn_nics.tailscale}"},
+	"qbittorrent": {"eth0": "${local.vpn_nics.qbittorrent}"},
+}
+
+vpn_nics(instance) if {
+	declared_profiles(instance)
+	nics := [device | some device in incus_config.devices(instance); device.type == "nic"]
+	expected := vpn_instances[instance.name]
+	count(nics) == count(expected)
+	{nic.name: nic.properties | some nic in nics} == expected
+}
+
+deny contains "qBittorrent must use a filtered, default-deny NIC on the vpn network" if {
+	nics := incus_config.local_value("vpn_nics")
+	not vpn_client(nics.qbittorrent)
+}
+
+vpn_client(nic) if {
+	every key, value in {
+		"network": "vpn",
+		"ipv6.address": "none",
+		"security.ipv4_filtering": "true",
+		"security.ipv6_filtering": "true",
+		"security.acls": "${incus_network_acl.qbittorrent.name}",
+		"security.acls.default.ingress.action": "drop",
+		"security.acls.default.egress.action": "drop",
+	} {
+		nic[key] == value
+	}
+}
+
+deny contains "the vpn network must not have a host address" if {
+	some file in incus_config.files
+	some _, blocks in object.get(file.contents, ["resource", "incus_network"], {})
+	some network in blocks
+	network.name == "vpn"
+	not isolated_network(network)
+}
+
+isolated_network(network) if {
+	network.config["ipv4.address"] == "none"
+	network.config["ipv6.address"] == "none"
+	not network.config["bridge.external_interfaces"]
 }
 
 deny contains "workload NICs must use IP filtering and default-deny ACLs with scoped allow rules" if {

@@ -1,0 +1,50 @@
+# The vpn network has no host address, so its only way out is the tailscale instance.
+locals {
+  vpn_nics = {
+    # Forwards packets from internet addresses, so IPv4 filtering and ACLs cannot apply.
+    tailscale = {
+      network                   = "vpn"
+      name                      = "eth1"
+      "ipv4.address"            = "10.101.0.2/24"
+      "ipv6.address"            = "none"
+      "security.mac_filtering"  = "true"
+      "security.ipv6_filtering" = "true"
+    }
+    qbittorrent = {
+      network                                = "vpn"
+      name                                   = "eth0"
+      "ipv4.address"                         = "10.101.0.3/24"
+      "ipv4.gateway"                         = "10.101.0.2"
+      "ipv6.address"                         = "none"
+      "security.ipv4_filtering"              = "true"
+      "security.ipv6_filtering"              = "true"
+      "security.acls"                        = incus_network_acl.qbittorrent.name
+      "security.acls.default.ingress.action" = "drop"
+      "security.acls.default.egress.action"  = "drop"
+    }
+  }
+}
+
+resource "incus_network_acl" "qbittorrent" {
+  project = "default"
+  name    = "vpn-qbittorrent"
+
+  ingress = [
+    {
+      action           = "allow"
+      state            = "enabled"
+      source           = local.addresses.traefik
+      protocol         = "tcp"
+      destination_port = "8080"
+    },
+  ]
+
+  egress = [
+    for protocol in ["tcp", "udp", "icmp4"] : {
+      action      = "allow"
+      state       = "enabled"
+      destination = local.internet
+      protocol    = protocol
+    }
+  ]
+}

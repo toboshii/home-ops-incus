@@ -26,6 +26,8 @@ resource "incus_instance" "tinyauth" {
     "environment.TINYAUTH_OAUTH_PROVIDERS_POCKETID_SCOPES"       = "openid,email,profile,groups"
     "environment.TINYAUTH_APPS_WHOAMI_CONFIG_DOMAIN"             = "whoami.${var.domain}"
     "environment.TINYAUTH_APPS_WHOAMI_OAUTH_GROUPS"              = "admins"
+    "environment.TINYAUTH_APPS_QBITTORRENT_CONFIG_DOMAIN"        = "qbittorrent.${var.domain}"
+    "environment.TINYAUTH_APPS_QBITTORRENT_OAUTH_GROUPS"         = "admins"
   }
 
   device {

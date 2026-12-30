@@ -1,0 +1,182 @@
+vulnerabilities:
+  - id: CVE-2026-116591
+    owner: toboshii
+    statement: zstd decompression denial of service. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships klauspost/compress 1.20.2.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/github.com/klauspost/compress@v1.18.1
+  - id: CVE-2026-124747
+    owner: toboshii
+    statement: BusyBox wget FTP resume overflow in the Alpine base image. The gateway does not use BusyBox wget. Remove once a gluetun image ships busybox 1.37.0-r24.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r20
+      - pkg:apk/alpine/busybox@1.37.0-r20
+      - pkg:apk/alpine/ssl_client@1.37.0-r20
+  - id: CVE-2026-140044
+    owner: toboshii
+    statement: BusyBox httpd document root exposure. The gateway does not run BusyBox httpd. Remove once a gluetun image ships busybox 1.37.0-r21.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r20
+      - pkg:apk/alpine/busybox@1.37.0-r20
+      - pkg:apk/alpine/ssl_client@1.37.0-r20
+  - id: CVE-2026-25681
+    owner: toboshii
+    statement: HTML parser cross-site scripting. Exposure is not confirmed. Remove once a gluetun image ships x/net 0.55.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/net@v0.47.0
+  - id: CVE-2026-27136
+    owner: toboshii
+    statement: HTML parser cross-site scripting. Exposure is not confirmed. Remove once a gluetun image ships x/net 0.55.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/net@v0.47.0
+  - id: CVE-2026-33814
+    owner: toboshii
+    statement: HTTP/2 SETTINGS denial of service. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships x/net 0.53.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/net@v0.47.0
+  - id: CVE-2026-38754
+    owner: toboshii
+    statement: BusyBox ash denial of service in the Alpine base image. The shell only runs the fixed gateway script. Remove once a gluetun image ships busybox 1.37.0-r22.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r20
+      - pkg:apk/alpine/busybox@1.37.0-r20
+      - pkg:apk/alpine/ssl_client@1.37.0-r20
+  - id: CVE-2026-39821
+    owner: toboshii
+    statement: Incorrect Punycode label handling. Exposure is not confirmed. Remove once a gluetun image ships x/net 0.57.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/net@v0.47.0
+  - id: CVE-2026-39828
+    owner: toboshii
+    statement: Go SSH library. The SSH package was not found in the gluetun binary. Remove once a gluetun image ships x/crypto 0.52.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/crypto@v0.45.0
+  - id: CVE-2026-39829
+    owner: toboshii
+    statement: Go SSH library. The SSH package was not found in the gluetun binary. Remove once a gluetun image ships x/crypto 0.52.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/crypto@v0.45.0
+  - id: CVE-2026-39830
+    owner: toboshii
+    statement: Go SSH library. The SSH package was not found in the gluetun binary. Remove once a gluetun image ships x/crypto 0.52.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/crypto@v0.45.0
+  - id: CVE-2026-39831
+    owner: toboshii
+    statement: Go SSH library. The SSH package was not found in the gluetun binary. Remove once a gluetun image ships x/crypto 0.52.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/crypto@v0.45.0
+  - id: CVE-2026-39832
+    owner: toboshii
+    statement: Go SSH library. The SSH package was not found in the gluetun binary. Remove once a gluetun image ships x/crypto 0.52.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/crypto@v0.45.0
+  - id: CVE-2026-39835
+    owner: toboshii
+    statement: Go SSH library. The SSH package was not found in the gluetun binary. Remove once a gluetun image ships x/crypto 0.52.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/crypto@v0.45.0
+  - id: CVE-2026-42508
+    owner: toboshii
+    statement: Go SSH library. The SSH package was not found in the gluetun binary. Remove once a gluetun image ships x/crypto 0.52.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/crypto@v0.45.0
+  - id: CVE-2026-46595
+    owner: toboshii
+    statement: Go SSH library. The SSH package was not found in the gluetun binary. Remove once a gluetun image ships x/crypto 0.52.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/crypto@v0.45.0
+  - id: CVE-2026-46597
+    owner: toboshii
+    statement: Go SSH library. The SSH package was not found in the gluetun binary. Remove once a gluetun image ships x/crypto 0.52.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/crypto@v0.45.0
+  - id: CVE-2026-46600
+    owner: toboshii
+    statement: DNS record parsing denial of service. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships x/net 0.56.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/net@v0.47.0
+  - id: CVE-2026-56851
+    owner: toboshii
+    statement: Text nickname profile denial of service. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships x/text 0.41.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/text@v0.31.0
+  - id: CVE-2026-56852
+    owner: toboshii
+    statement: Invalid UTF-8 denial of service. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships x/text 0.39.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/text@v0.31.0
+  - id: CVE-2026-56854
+    owner: toboshii
+    statement: Go SSH library. The SSH package was not found in the gluetun binary. Remove once a gluetun image ships x/crypto 0.55.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/crypto@v0.45.0
+  - id: CVE-2026-63209
+    owner: toboshii
+    statement: zstd dictionary denial of service. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships klauspost/compress 1.18.7.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/github.com/klauspost/compress@v1.18.1
+  - id: CVE-2026-78661
+    owner: toboshii
+    statement: HTML parser denial of service. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships x/net 0.62.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/net@v0.47.0
+  - id: CVE-2026-78669
+    owner: toboshii
+    statement: HTTP/2 SETTINGS denial of service. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships x/net 0.60.0.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/net@v0.47.0
+  - id: CVE-2026-97044
+    owner: toboshii
+    statement: Hostname conversion denial of service. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships x/net 0.64.0 and go 1.27.5.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/golang.org/x/net@v0.47.0
+      - pkg:golang/stdlib@v1.27.4
+  - id: CVE-2026-97048
+    owner: toboshii
+    statement: MIME header parsing denial of service. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships go 1.27.5.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+  - id: CVE-2026-97049
+    owner: toboshii
+    statement: Multipart header memory use. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships go 1.27.5.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+  - id: CVE-2026-97050
+    owner: toboshii
+    statement: JSON decoding denial of service. Exposure is not confirmed. A crash stops torrent traffic. Remove once a gluetun image ships go 1.27.5.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+  - id: CVE-2026-97053
+    owner: toboshii
+    statement: Go HTTPS proxy can observe request content. The gateway does not configure a proxy. Remove once a gluetun image ships go 1.27.5.
+    expired_at: 2027-01-25
+    purls:
+      - pkg:golang/stdlib@v1.27.4

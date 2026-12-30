@@ -1,11 +1,11 @@
-# The vpn network has no host address, so its only way out is the tailscale instance.
+# The vpn network has no host address, so its only way out is the gluetun instance.
 locals {
   vpn_nics = {
     # Forwards packets from internet addresses, so IPv4 filtering and ACLs cannot apply.
-    tailscale = {
+    gluetun = {
       network                   = "vpn"
       name                      = "eth1"
-      "ipv4.address"            = "10.101.0.2/24"
+      "ipv4.address"            = "10.101.0.4/24"
       "ipv6.address"            = "none"
       "security.mac_filtering"  = "true"
       "security.ipv6_filtering" = "true"
@@ -14,7 +14,7 @@ locals {
       network                                = "vpn"
       name                                   = "eth0"
       "ipv4.address"                         = "10.101.0.3/24"
-      "ipv4.gateway"                         = "10.101.0.2"
+      "ipv4.gateway"                         = "10.101.0.4"
       "ipv6.address"                         = "none"
       "security.ipv4_filtering"              = "true"
       "security.ipv6_filtering"              = "true"
@@ -29,15 +29,27 @@ resource "incus_network_acl" "qbittorrent" {
   project = "default"
   name    = "vpn-qbittorrent"
 
-  ingress = [
-    {
-      action           = "allow"
-      state            = "enabled"
-      source           = local.addresses.traefik
-      protocol         = "tcp"
-      destination_port = "8080"
-    },
-  ]
+  ingress = concat(
+    [
+      {
+        action           = "allow"
+        state            = "enabled"
+        source           = local.addresses.traefik
+        protocol         = "tcp"
+        destination_port = "8080"
+      },
+    ],
+    # Peers, through the port forwarded by AirVPN.
+    [
+      for protocol in ["tcp", "udp"] : {
+        action           = "allow"
+        state            = "enabled"
+        source           = local.internet
+        protocol         = protocol
+        destination_port = var.airvpn_forwarded_port
+      }
+    ],
+  )
 
   egress = [
     for protocol in ["tcp", "udp", "icmp4"] : {

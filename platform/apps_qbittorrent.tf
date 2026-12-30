@@ -9,13 +9,14 @@ resource "incus_instance" "qbittorrent" {
 
   # 5600 is fifty6k on baka, the owner of the NAS datasets.
   config = {
-    "boot.autorestart"    = "true"
-    "limits.cpu"          = "4"
-    "limits.memory"       = "2GiB"
-    "oci.uid"             = "5600"
-    "oci.gid"             = "5600"
-    "oci.dns.nameservers" = "9.9.9.9,1.1.1.1"
-    "raw.idmap"           = "both 5600 5600"
+    "boot.autorestart"                = "true"
+    "limits.cpu"                      = "4"
+    "limits.memory"                   = "2GiB"
+    "oci.uid"                         = "5600"
+    "oci.gid"                         = "5600"
+    "oci.dns.nameservers"             = "9.9.9.9,1.1.1.1"
+    "raw.idmap"                       = "both 5600 5600"
+    "environment.QBT_TORRENTING_PORT" = var.airvpn_forwarded_port
   }
 
   device {

@@ -1,4 +1,24 @@
 # Variables for the other apps are in platform/disabled/secret-variables.tf.
+variable "airvpn_address" {
+  type      = string
+  sensitive = true
+}
+
+variable "airvpn_forwarded_port" {
+  type      = string
+  sensitive = true
+}
+
+variable "airvpn_preshared_key" {
+  type      = string
+  sensitive = true
+}
+
+variable "airvpn_private_key" {
+  type      = string
+  sensitive = true
+}
+
 variable "cloudflared_tunnel_token" {
   type      = string
   sensitive = true
@@ -100,11 +120,6 @@ variable "pocket_id_api_key" {
 }
 
 variable "pocket_id_encryption_key" {
-  type      = string
-  sensitive = true
-}
-
-variable "tailscale_vpn_auth_key" {
   type      = string
   sensitive = true
 }

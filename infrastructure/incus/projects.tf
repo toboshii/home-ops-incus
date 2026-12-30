@@ -14,6 +14,7 @@ resource "incus_project" "homelab" {
     "restricted.idmap.gid"            = "5600" # fifty6k
     "restricted.devices.nic"          = "managed"
     "restricted.networks.access"      = "${incus_network.homelab.name},${incus_network.vpn.name}"
+    "restricted.backups"              = "allow" # homeops-deploy exports volumes before it deletes them.
     "restricted.snapshots"            = "allow"
     "restricted.storage-pools.access" = "${incus_storage_pool.data.name},${incus_storage_pool.bulk.name},${incus_storage_pool.local.name}"
   }

@@ -209,6 +209,41 @@ class Deploy(unittest.TestCase):
         self.assertEqual(self.reconcile(later=True), [])
         self.assertEqual(self.value("second"), 1)
 
+    def test_reports_a_crash_until_a_run_finishes(self):
+        data = 'resource "terraform_data" "data" {}'
+        self.commit(second="1", extra=data)
+        self.reconcile()
+        self.commit(second="1")
+        self.reconcile()
+        self.assertEqual(self.statuses[-1], ("pending", "Waiting: second"))
+        self.comments = [{"user": {"login": "toboshii"}, "body": "approve"}]
+        crash = mock.Mock(side_effect=RuntimeError("private"))
+        before = len(self.statuses)
+        with (
+            mock.patch.object(reconcile, "export", crash),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual([reconcile.main(), reconcile.main()], [1, 1])
+        self.assertEqual(
+            self.statuses[before:],
+            [("failure", "Failed: homeops-deploy stopped with an error")],
+        )
+        self.assertEqual(self.reconcile(), ["Applied second"])
+        self.assertEqual(self.statuses[-1][0], "success")
+
+    def test_a_crash_keeps_its_error_while_github_is_down(self):
+        self.commit(second="2")
+        output = io.StringIO()
+        with (
+            mock.patch.object(reconcile, "plan", side_effect=RuntimeError("cause")),
+            mock.patch.object(reconcile, "report", side_effect=OSError("down")),
+            contextlib.redirect_stdout(output),
+        ):
+            self.assertEqual(reconcile.main(), 1)
+        self.assertEqual(
+            output.getvalue().strip().splitlines()[-1], "RuntimeError: cause"
+        )
+
     def test_reports_drift_without_changing_it(self):
         (self.root / "outside").write_text("drifted")
         self.assertEqual(self.reconcile(), [])

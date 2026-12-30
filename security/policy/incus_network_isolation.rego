@@ -33,7 +33,7 @@ declared_profiles(instance) if {
 
 # Only the gateway joins both networks. Any other NIC on qBittorrent would bypass the tunnel.
 vpn_instances := {
-	"tailscale": {"eth0": "${local.nics.tailscale}", "eth1": "${local.vpn_nics.tailscale}"},
+	"gluetun": {"eth0": "${local.nics.gluetun}", "eth1": "${local.vpn_nics.gluetun}"},
 	"qbittorrent": {"eth0": "${local.vpn_nics.qbittorrent}"},
 }
 

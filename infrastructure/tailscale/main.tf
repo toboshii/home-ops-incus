@@ -7,12 +7,6 @@ resource "tailscale_acl" "tailnet" {
         dst = ["autogroup:member", "tag:server", "tag:komodo", "tag:incus", "10.20.0.10/32", "autogroup:internet"]
         ip  = ["*"]
       },
-      # Mullvad gateway for qBittorrent: internet only.
-      {
-        src = ["tag:vpn"]
-        dst = ["autogroup:internet"]
-        ip  = ["*"]
-      },
       # Router administration: SSH, HTTPS and AdGuard Home.
       {
         src = ["autogroup:owner", "autogroup:admin"]
@@ -36,7 +30,6 @@ resource "tailscale_acl" "tailnet" {
       "tag:komodo" = []
       "tag:incus"  = ["autogroup:owner", "autogroup:admin"]
       "tag:router" = ["autogroup:owner", "autogroup:admin"]
-      "tag:vpn"    = ["autogroup:owner", "autogroup:admin"]
     }
 
     tests = [
@@ -44,10 +37,6 @@ resource "tailscale_acl" "tailnet" {
         src    = "tag:incus"
         accept = ["tag:server:22", "10.20.0.10:443"]
         deny   = ["tag:router:22", "tag:router:443", "tag:router:3000"]
-      },
-      {
-        src  = "tag:vpn"
-        deny = ["tag:server:22", "tag:incus:22", "tag:router:443", "10.20.0.10:443"]
       },
     ]
 
@@ -73,7 +62,7 @@ resource "tailscale_acl" "tailnet" {
         attr   = ["funnel"]
       },
       {
-        target = ["100.98.167.28", "100.118.147.86", "100.125.141.21", "100.100.119.119", "tag:vpn"]
+        target = ["100.98.167.28", "100.118.147.86", "100.125.141.21", "100.100.119.119"]
         attr   = ["mullvad"]
       },
     ]

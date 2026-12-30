@@ -45,7 +45,7 @@ tasks:
 
   lint:shellcheck:
     internal: true
-    cmd: shellcheck operations/scripts/*.sh platform/files/netops-deploy/run platform/files/tailscale/run
+    cmd: shellcheck operations/scripts/*.sh platform/files/netops-deploy/run platform/files/gluetun/run
 
   lint:ansible:
     internal: true

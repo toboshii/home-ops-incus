@@ -178,6 +178,9 @@ in
     '';
   };
 
+  # Gluetun cannot load modules from its container, and userspace WireGuard is slower.
+  boot.kernelModules = [ "wireguard" ];
+
   # Owner of the NAS datasets; containers mounting them run as 5600:5600.
   users.groups.fifty6k.gid = 5600;
   users.users =

@@ -57,4 +57,4 @@ http:
     qbittorrent:
       loadBalancer:
         servers:
-          - url: http://tailscale.homelab.internal:8080
+          - url: http://gluetun.homelab.internal:8080

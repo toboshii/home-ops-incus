@@ -977,6 +977,23 @@ def reconcile():
         and not any(is_approved(name) for name in STACKS)
     ):
         return
+    try:
+        apply_commit(commit)
+    except Exception:
+        report_crash(commit)
+        raise
+
+
+def report_crash(commit):
+    """Without this, the commit keeps the status of the last run that finished."""
+    try:
+        # The error is only in the journal and in ntfy, because it can contain private data.
+        report(commit, "failure", "Failed: homeops-deploy stopped with an error")
+    except (OSError, HTTPException, ValueError, KeyError) as error:
+        print(f"Could not report the error: {error}")
+
+
+def apply_commit(commit):
     checkout(commit)
     # The checkout can have newer secrets than this service.
     newer = load_secrets(STATE / "repo/secrets/production.sops.env")

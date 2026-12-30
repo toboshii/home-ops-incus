@@ -1,0 +1,40 @@
+// Container output; Incus only sends its own events to Loki.
+local.file_match "console" {
+	path_targets = [{__path__ = "/var/log/incus/homelab_*/console.log", job = "incus-console"}]
+}
+
+discovery.relabel "console" {
+	targets = local.file_match.console.targets
+
+	rule {
+		source_labels = ["__path__"]
+		regex         = "/var/log/incus/homelab_(.+)/console\\.log"
+		target_label  = "service_name"
+	}
+}
+
+loki.source.file "console" {
+	targets    = discovery.relabel.console.output
+	forward_to = [loki.process.console.receiver]
+}
+
+loki.process "console" {
+	stage.decolorize { }
+
+	stage.replace {
+		expression = "(\\r)"
+		replace    = ""
+	}
+
+	stage.label_drop {
+		values = ["filename"]
+	}
+
+	forward_to = [loki.write.loki.receiver]
+}
+
+loki.write "loki" {
+	endpoint {
+		url = "http://10.100.0.26:3100/loki/api/v1/push"
+	}
+}

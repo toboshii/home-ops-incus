@@ -20,6 +20,11 @@ let
       set.recordsize = "1M";
       shared = true;
     };
+    # Downloads and libraries share a dataset because hardlinks cannot cross datasets.
+    "tank/share/media" = {
+      set.recordsize = "1M";
+      shared = true;
+    };
     "tank/documents" = {
       set = {
         compression = "zstd";
@@ -91,6 +96,13 @@ in
         autosnap = true;
         autoprune = true;
       };
+      media = {
+        hourly = 0;
+        daily = 7;
+        monthly = 0;
+        autosnap = true;
+        autoprune = true;
+      };
       host = {
         hourly = 24;
         daily = 7;
@@ -115,6 +127,7 @@ in
         useTemplate = [ "host" ];
       })
       // {
+        "tank/share/media".useTemplate = [ "media" ];
         "tank/backups/baka" = {
           useTemplate = [ "replica" ];
           recursive = true;

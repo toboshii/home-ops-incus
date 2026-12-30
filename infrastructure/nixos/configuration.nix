@@ -24,6 +24,7 @@ let
 in
 {
   imports = [
+    ./alloy.nix
     ./disko.nix
     ./hardware.nix
     ./homeops-deploy.nix

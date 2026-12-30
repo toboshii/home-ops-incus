@@ -73,6 +73,7 @@ tasks:
     internal: true
     cmds:
       - alloy validate platform/files/alloy/config.alloy
+      - alloy validate infrastructure/nixos/config.alloy
 
   lint:treefmt:
     internal: true

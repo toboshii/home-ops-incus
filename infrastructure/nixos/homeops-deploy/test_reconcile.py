@@ -7,6 +7,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -104,6 +105,7 @@ class Deploy(unittest.TestCase):
             "stopped": set,
             "HEALTH_INTERVAL": 0,
             "HEALTH_TIMEOUT": 0,
+            "LOOP_UPTIME": 0,
             "fetch": lambda: reconcile.git("rev-parse", "main"),
             "github": github,
             "http": http,
@@ -115,7 +117,7 @@ class Deploy(unittest.TestCase):
             "check_host": lambda _: self.host,
             "snapshot": lambda volumes, _: self.snapshots.extend(volumes),
             "export": lambda _, addresses, __: self.exports.extend(addresses),
-            "unhealthy": lambda: self.problems.pop(0) if self.problems else set(),
+            "unhealthy": lambda *_: self.problems.pop(0) if self.problems else set(),
         }
         for name, value in patches.items():
             patch = mock.patch.object(reconcile, name, value)
@@ -420,10 +422,11 @@ class Host(unittest.TestCase):
             "SYSTEM_PROFILE": self.root / "profile",
             "HEALTH_INTERVAL": 0,
             "HEALTH_TIMEOUT": 0,
+            "LOOP_UPTIME": 0,
             "build_host": self.build,
             "run": self.run_command,
             "stopped": set,
-            "host_problems": lambda: self.failing.get(self.active("current"), set()),
+            "host_problems": lambda *_: self.failing.get(self.active("current"), set()),
             "notify": lambda priority, title, *_: self.sent.append((priority, title)),
             "record": lambda _, state, line="": self.records.append((state, line)),
         }
@@ -598,6 +601,83 @@ class Host(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.check(self.commit())
         self.assertEqual(self.sent, [("default", "Applied host")])
+
+
+class Restarts(unittest.TestCase):
+    """Runs the health checks with a fake clock and a fake Incus."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        routes = Path(directory.name) / "repo/platform/files/traefik/routes.yml"
+        routes.parent.mkdir(parents=True)
+        routes.touch()
+        self.clock = 0
+        # The seconds since the last start of each instance.
+        self.uptimes = {"postgres": lambda: 9999 + self.clock}
+        patches = {
+            "STATE": Path(directory.name),
+            "run": self.incus,
+            "time": mock.Mock(sleep=self.sleep, monotonic=lambda: self.clock),
+        }
+        for name, value in patches.items():
+            patch = mock.patch.object(reconcile, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def sleep(self, seconds):
+        self.clock += seconds
+
+    def incus(self, *_, **__):
+        instances = [
+            {
+                "name": name,
+                "status": "Running",
+                # Incus has nanoseconds.
+                "last_used_at": (
+                    datetime.now(UTC) - timedelta(seconds=uptime())
+                ).strftime("%Y-%m-%dT%H:%M:%S.%f000Z"),
+            }
+            for name, uptime in self.uptimes.items()
+        ]
+        return result(json.dumps(instances))
+
+    def loop(self, name, period):
+        self.uptimes[name] = lambda: self.clock % period
+
+    def before(self):
+        return reconcile.problems_before(reconcile.unhealthy)
+
+    def test_fails_when_an_instance_restarts_in_a_loop(self):
+        for period in (7, 70):
+            with self.subTest(period=period):
+                before = self.before()
+                self.loop("gluetun", period)
+                with self.assertRaisesRegex(reconcile.Unhealthy, ": gluetun$"):
+                    reconcile.settle("incus", before)
+                del self.uptimes["gluetun"]
+
+    def test_accepts_an_instance_that_the_apply_restarted(self):
+        before = self.before()
+        self.uptimes["postgres"] = lambda: self.clock
+        reconcile.settle("incus", before)
+        self.assertLess(self.clock, 120)
+
+    def test_ignores_an_instance_that_restarted_in_a_loop_before(self):
+        for period in (7, 70):
+            with self.subTest(period=period):
+                self.loop("gluetun", period)
+                before = self.before()
+                self.assertEqual(before, {"gluetun"})
+                reconcile.settle("incus", before)
+
+    def test_does_not_ignore_an_instance_that_has_just_started(self):
+        self.uptimes["gluetun"] = lambda: self.clock
+        before = self.before()
+        self.assertEqual(before, set())
+        self.loop("gluetun", 7)
+        with self.assertRaises(reconcile.Unhealthy):
+            reconcile.settle("incus", before)
 
 
 class Parts(unittest.TestCase):

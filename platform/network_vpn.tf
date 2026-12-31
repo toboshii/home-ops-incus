@@ -31,13 +31,18 @@ resource "incus_network_acl" "qbittorrent" {
 
   ingress = concat(
     [
-      {
+      for source in [
+        local.addresses.traefik,
+        local.addresses.radarr,
+        local.addresses.sonarr,
+        local.addresses["sonarr-anime"],
+        ] : {
         action           = "allow"
         state            = "enabled"
-        source           = local.addresses.traefik
+        source           = source
         protocol         = "tcp"
         destination_port = "8080"
-      },
+      }
     ],
     # Peers, through the port forwarded by AirVPN.
     [

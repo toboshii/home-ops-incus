@@ -7,7 +7,6 @@ resource "incus_instance" "qbittorrent" {
   profiles = [incus_profile.homelab.name]
   image    = "ghcr:home-operations/qbittorrent:5.3.2@sha256:521b3d7d413eef94113ae9fde15c7589fc83480754a279d2da87d45b4d8b53f3"
 
-  # 5600 is fifty6k on baka, the owner of the NAS datasets.
   config = {
     "boot.autorestart"                = "true"
     "limits.cpu"                      = "4"

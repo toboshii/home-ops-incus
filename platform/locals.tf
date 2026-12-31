@@ -27,6 +27,13 @@ locals {
     whoami          = 32
     "netops-deploy" = 33
     gluetun         = 35
+    radarr          = 36
+    sonarr          = 37
+    "sonarr-anime"  = 38
+    prowlarr        = 39
+    bazarr          = 40
+    sabnzbd         = 41
+    recyclarr       = 42
   }
 
   addresses = {

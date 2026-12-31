@@ -9,7 +9,9 @@ iptables -A FORWARD -i tun0 -o eth1 -p udp --dport ${forwarded_port} -j ACCEPT
 iptables -t nat -A PREROUTING -i tun0 -p tcp --dport ${forwarded_port} -j DNAT --to-destination ${qbittorrent}
 iptables -t nat -A PREROUTING -i tun0 -p udp --dport ${forwarded_port} -j DNAT --to-destination ${qbittorrent}
 
-# Web UI. Only replies to Traefik may leave outside the tunnel, because replies to peers would leak when it drops.
-iptables -A FORWARD -i eth0 -o eth1 -s ${traefik} -p tcp --dport 8080 -j ACCEPT
-iptables -A FORWARD -i eth1 -o eth0 -d ${traefik} -p tcp --sport 8080 -m conntrack --ctstate ESTABLISHED --ctdir REPLY -j ACCEPT
+# Web UI and *arr API clients. Only replies to them may leave outside the tunnel, because replies to peers would leak when it drops.
+%{ for client in webui_clients ~}
+iptables -A FORWARD -i eth0 -o eth1 -s ${client} -p tcp --dport 8080 -j ACCEPT
+iptables -A FORWARD -i eth1 -o eth0 -d ${client} -p tcp --sport 8080 -m conntrack --ctstate ESTABLISHED --ctdir REPLY -j ACCEPT
+%{ endfor ~}
 iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 8080 -j DNAT --to-destination ${qbittorrent}

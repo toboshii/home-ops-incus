@@ -27,6 +27,52 @@ http:
       entryPoints: [websecure]
       middlewares: [tinyauth]
       service: qbittorrent
+    radarr:
+      rule: "Host(`radarr.example.com`)"
+      entryPoints: [websecure]
+      middlewares: [tinyauth]
+      service: radarr
+    radarr-api:
+      rule: "Host(`radarr.example.com`) && (PathPrefix(`/api`) || PathPrefix(`/MediaCover`))"
+      entryPoints: [websecure]
+      service: radarr
+    sonarr:
+      rule: "Host(`sonarr.example.com`)"
+      entryPoints: [websecure]
+      middlewares: [tinyauth]
+      service: sonarr
+    sonarr-api:
+      rule: "Host(`sonarr.example.com`) && (PathPrefix(`/api`) || PathPrefix(`/MediaCover`))"
+      entryPoints: [websecure]
+      service: sonarr
+    sonarr-anime:
+      rule: "Host(`sonarr-anime.example.com`)"
+      entryPoints: [websecure]
+      middlewares: [tinyauth]
+      service: sonarr-anime
+    sonarr-anime-api:
+      rule: "Host(`sonarr-anime.example.com`) && (PathPrefix(`/api`) || PathPrefix(`/MediaCover`))"
+      entryPoints: [websecure]
+      service: sonarr-anime
+    prowlarr:
+      rule: "Host(`prowlarr.example.com`)"
+      entryPoints: [websecure]
+      middlewares: [tinyauth]
+      service: prowlarr
+    bazarr:
+      rule: "Host(`bazarr.example.com`)"
+      entryPoints: [websecure]
+      middlewares: [tinyauth]
+      service: bazarr
+    sabnzbd:
+      rule: "Host(`sabnzbd.example.com`)"
+      entryPoints: [websecure]
+      middlewares: [tinyauth]
+      service: sabnzbd
+    sabnzbd-api:
+      rule: "Host(`sabnzbd.example.com`) && (Path(`/api`) || Path(`/sabnzbd/api`))"
+      entryPoints: [websecure]
+      service: sabnzbd
   middlewares:
     tinyauth:
       forwardAuth:
@@ -58,3 +104,27 @@ http:
       loadBalancer:
         servers:
           - url: http://gluetun.homelab.internal:8080
+    radarr:
+      loadBalancer:
+        servers:
+          - url: http://radarr.homelab.internal:7878
+    sonarr:
+      loadBalancer:
+        servers:
+          - url: http://sonarr.homelab.internal:8989
+    sonarr-anime:
+      loadBalancer:
+        servers:
+          - url: http://sonarr-anime.homelab.internal:8989
+    prowlarr:
+      loadBalancer:
+        servers:
+          - url: http://prowlarr.homelab.internal:9696
+    bazarr:
+      loadBalancer:
+        servers:
+          - url: http://bazarr.homelab.internal:6767
+    sabnzbd:
+      loadBalancer:
+        servers:
+          - url: http://sabnzbd.homelab.internal:8080

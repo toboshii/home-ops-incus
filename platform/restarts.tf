@@ -3,6 +3,7 @@ locals {
   # netops-deploy is not listed: a restart kills a running deploy. Restart it manually between deploys.
   restart_instances = [
     incus_instance.alloy,
+    incus_instance.bazarr,
     incus_instance.cloudflared,
     incus_instance.gluetun,
     incus_instance.grafana,
@@ -11,7 +12,13 @@ locals {
     incus_instance.pocket_id,
     incus_instance.postgres,
     incus_instance.postgres_exporter,
+    incus_instance.prowlarr,
     incus_instance.qbittorrent,
+    incus_instance.radarr,
+    incus_instance.recyclarr,
+    incus_instance.sabnzbd,
+    incus_instance.sonarr,
+    incus_instance.sonarr_anime,
     incus_instance.tinyauth,
     incus_instance.traefik,
     incus_instance.valkey,
@@ -21,12 +28,13 @@ locals {
   ]
 
   restart_files = {
-    alloy    = setunion(incus_storage_volume.alloy_config.file, incus_storage_volume.alloy_secrets.file)
-    gluetun  = incus_storage_volume.gluetun_config.file
-    grafana  = incus_storage_volume.grafana_config.file
-    loki     = incus_storage_volume.loki_config.file
-    postgres = incus_storage_volume.postgres_config.file
-    traefik  = incus_storage_volume.traefik_config.file
+    alloy     = setunion(incus_storage_volume.alloy_config.file, incus_storage_volume.alloy_secrets.file)
+    gluetun   = incus_storage_volume.gluetun_config.file
+    grafana   = incus_storage_volume.grafana_config.file
+    loki      = incus_storage_volume.loki_config.file
+    postgres  = incus_storage_volume.postgres_config.file
+    recyclarr = incus_storage_volume.recyclarr_config.file
+    traefik   = incus_storage_volume.traefik_config.file
   }
 
   # Path prefixes of files that take effect without a restart.

@@ -63,7 +63,12 @@ resource "incus_storage_volume" "gluetun_config" {
     content = templatefile("${path.module}/files/gluetun/post-rules.txt", {
       forwarded_port = var.airvpn_forwarded_port
       qbittorrent    = split("/", local.vpn_nics.qbittorrent["ipv4.address"])[0]
-      traefik        = local.addresses.traefik
+      webui_clients = [
+        local.addresses.traefik,
+        local.addresses.radarr,
+        local.addresses.sonarr,
+        local.addresses["sonarr-anime"],
+      ]
     })
     mode = "0400"
   }

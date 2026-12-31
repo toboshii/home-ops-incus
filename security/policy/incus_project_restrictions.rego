@@ -35,7 +35,14 @@ restricted_project(projects) if {
 }
 
 # NAS datasets owned by the NixOS host. Nothing else on the host can be mounted.
-host_paths := {"/tank/share", "/tank/share/media/inbox/torrents", "/tank/documents"}
+host_paths := {
+	"/tank/share",
+	"/tank/share/media",
+	"/tank/share/media/inbox/torrents",
+	"/tank/share/media/inbox/usenet",
+	"/tank/share/media/video",
+	"/tank/documents",
+}
 
 # fifty6k, the owner of the NAS datasets.
 restricted_idmap(config) if {

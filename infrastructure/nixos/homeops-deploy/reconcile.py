@@ -999,20 +999,23 @@ def reconcile():
         and not any(is_approved(name) for name in STACKS)
     ):
         return
+    # A commit that crashed keeps its failure until a run finishes.
+    if not read("status").startswith(commit):
+        try_report(commit, "pending", "Applying")
     try:
         apply_commit(commit)
     except Exception:
-        report_crash(commit)
+        # The error is only in the journal and in ntfy, because it can contain private data.
+        try_report(commit, "failure", "Failed: homeops-deploy stopped with an error")
         raise
 
 
-def report_crash(commit):
-    """Without this, the commit keeps the status of the last run that finished."""
+def try_report(commit, state, description):
+    """An apply must not depend on GitHub, and a crash must keep its own error."""
     try:
-        # The error is only in the journal and in ntfy, because it can contain private data.
-        report(commit, "failure", "Failed: homeops-deploy stopped with an error")
+        report(commit, state, description)
     except (OSError, HTTPException, ValueError, KeyError) as error:
-        print(f"Could not report the error: {error}")
+        print(f"Could not report the status: {error}")
 
 
 def apply_commit(commit):

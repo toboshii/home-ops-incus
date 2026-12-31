@@ -13,7 +13,8 @@ resource "incus_instance" "recyclarr" {
     "oci.uid"                          = "1000"
     "oci.gid"                          = "1000"
     "environment.RECYCLARR_CONFIG_DIR" = "/config"
-    "environment.RECYCLARR_STATE_DIR"  = "/data"
+    "environment.RECYCLARR_DATA_DIR"   = "/data"
+    "environment.RECYCLARR_STATE_DIR"  = "/data/state"
     "environment.RECYCLARR_API_KEY"    = var.recyclarr_api_key
     "environment.RADARR_API_KEY"       = var.radarr_api_key
     "environment.SONARR_API_KEY"       = var.sonarr_api_key

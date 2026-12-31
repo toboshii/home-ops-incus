@@ -11,6 +11,10 @@ resource "incus_instance" "gluetun" {
     "boot.autorestart" = "true"
     "limits.cpu"       = "2"
     "limits.memory"    = "512MiB"
+    # Gluetun cannot write the resolv.conf that Incus mounts. These resolvers are reached through the tunnel.
+    "oci.dns.nameservers"             = "9.9.9.9,1.1.1.1"
+    "environment.DNS_KEEP_NAMESERVER" = "on"
+    "environment.DNS_SERVER"          = "off"
     # Until Gluetun sets its firewall, the IP filtering on eth0 stops packets from the vpn network.
     "linux.sysctl.net.ipv4.ip_forward"    = "1"
     "environment.VPN_SERVICE_PROVIDER"    = "airvpn"

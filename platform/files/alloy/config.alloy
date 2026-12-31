@@ -54,6 +54,7 @@ prometheus.scrape "services" {
 		{__address__ = "postgres-exporter.homelab.internal:9187", job = "postgres-exporter"},
 		{__address__ = "valkey-exporter.homelab.internal:9121", job = "valkey-exporter"},
 		{__address__ = "cloudflared.homelab.internal:2000", job = "cloudflared"},
+		{__address__ = "recyclarr.homelab.internal:7983", job = "recyclarr"},
 		{__address__ = "127.0.0.1:12345", job = "alloy"},
 	]
 	forward_to = [prometheus.remote_write.native.receiver]

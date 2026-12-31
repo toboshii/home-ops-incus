@@ -40,6 +40,9 @@ test_block_unmanaged_devices if {
 	not safe_device("incus_profile", {"type": "nic", "properties": {}})
 	safe_device("incus_instance", {"type": "disk", "properties": {"pool": "data", "source": "app-data"}})
 	safe_device("incus_instance", {"type": "disk", "properties": {"source": "/tank/share", "path": "/share"}})
+	safe_device("incus_instance", {"type": "disk", "properties": {"source": "/tank/share/media", "path": "/media"}})
+	safe_device("incus_instance", {"type": "disk", "properties": {"source": "/tank/share/media/inbox/usenet", "path": "/media/inbox/usenet"}})
+	safe_device("incus_instance", {"type": "disk", "properties": {"source": "/tank/share/media/video", "path": "/media/video"}})
 	not safe_device("incus_instance", {"type": "disk", "properties": {"source": "/etc", "path": "/etc"}})
 	not safe_device("incus_instance", {"type": "disk", "properties": {"source": "/tank/share/../../etc", "path": "/x"}})
 }

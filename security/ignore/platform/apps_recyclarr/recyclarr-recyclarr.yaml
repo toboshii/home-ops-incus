@@ -1,0 +1,25 @@
+vulnerabilities:
+  - id: CVE-2026-124747
+    owner: toboshii
+    statement: BusyBox wget FTP resume overflow in the Alpine base image (PR #78, digest sha256:a6fc5ce8b9597e05d525520812dfc9fad6e589929fc63de714ed3336894601eb). Recyclarr does not use BusyBox wget over FTP; residual risk is low unless FTP wget is invoked. Remove once recyclarr ships busybox 1.37.0-r35.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31
+      - pkg:apk/alpine/ssl_client@1.37.0-r31
+  - id: CVE-2026-140044
+    owner: toboshii
+    statement: BusyBox httpd document root exposure in the Alpine base image (PR #78, digest sha256:a6fc5ce8b9597e05d525520812dfc9fad6e589929fc63de714ed3336894601eb). Recyclarr does not run BusyBox httpd. Remove once recyclarr ships busybox 1.37.0-r32.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31
+      - pkg:apk/alpine/ssl_client@1.37.0-r31
+  - id: CVE-2026-38754
+    owner: toboshii
+    statement: BusyBox ash denial of service in the Alpine base image (PR #78, digest sha256:a6fc5ce8b9597e05d525520812dfc9fad6e589929fc63de714ed3336894601eb). The container runs tini and recyclarr-server directly without untrusted shell input. Remove once recyclarr ships busybox 1.37.0-r33.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31
+      - pkg:apk/alpine/ssl_client@1.37.0-r31

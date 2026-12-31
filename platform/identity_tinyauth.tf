@@ -28,6 +28,18 @@ resource "incus_instance" "tinyauth" {
     "environment.TINYAUTH_APPS_WHOAMI_OAUTH_GROUPS"              = "admins"
     "environment.TINYAUTH_APPS_QBITTORRENT_CONFIG_DOMAIN"        = "qbittorrent.${var.domain}"
     "environment.TINYAUTH_APPS_QBITTORRENT_OAUTH_GROUPS"         = "admins"
+    "environment.TINYAUTH_APPS_RADARR_CONFIG_DOMAIN"             = "radarr.${var.domain}"
+    "environment.TINYAUTH_APPS_RADARR_OAUTH_GROUPS"              = "admins"
+    "environment.TINYAUTH_APPS_SONARR_CONFIG_DOMAIN"             = "sonarr.${var.domain}"
+    "environment.TINYAUTH_APPS_SONARR_OAUTH_GROUPS"              = "admins"
+    "environment.TINYAUTH_APPS_SONARRANIME_CONFIG_DOMAIN"        = "sonarr-anime.${var.domain}"
+    "environment.TINYAUTH_APPS_SONARRANIME_OAUTH_GROUPS"         = "admins"
+    "environment.TINYAUTH_APPS_PROWLARR_CONFIG_DOMAIN"           = "prowlarr.${var.domain}"
+    "environment.TINYAUTH_APPS_PROWLARR_OAUTH_GROUPS"            = "admins"
+    "environment.TINYAUTH_APPS_BAZARR_CONFIG_DOMAIN"             = "bazarr.${var.domain}"
+    "environment.TINYAUTH_APPS_BAZARR_OAUTH_GROUPS"              = "admins"
+    "environment.TINYAUTH_APPS_SABNZBD_CONFIG_DOMAIN"            = "sabnzbd.${var.domain}"
+    "environment.TINYAUTH_APPS_SABNZBD_OAUTH_GROUPS"             = "admins"
   }
 
   device {

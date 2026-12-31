@@ -28,6 +28,7 @@ locals {
     { from = "alloy", to = "postgres-exporter", port = "9187" },
     { from = "alloy", to = "valkey-exporter", port = "9121" },
     { from = "alloy", to = "cloudflared", port = "2000" },
+    { from = "alloy", to = "recyclarr", port = "7983" },
     { from = "alloy", to = "traefik", port = "443" },
     { from = "alloy", to = "router", port = "9101" },
     { from = "alloy", to = "deco_main", port = "9101" },
@@ -108,6 +109,48 @@ locals {
     # Gluetun: AirVPN's WireGuard port. Everything else goes through the tunnel.
     { from = "gluetun", to = "internet", port = "1637", protocol = "udp" },
 
+    # Radarr
+    { from = "radarr", to = "gluetun", port = "8080" },
+    { from = "radarr", to = "sabnzbd", port = "8080" },
+    { from = "radarr", to = "prowlarr", port = "9696" },
+    { from = "radarr", to = "ntfy", port = "8080" },
+    { from = "radarr", to = "internet", port = "80,443" },
+
+    # Sonarr
+    { from = "sonarr", to = "gluetun", port = "8080" },
+    { from = "sonarr", to = "sabnzbd", port = "8080" },
+    { from = "sonarr", to = "prowlarr", port = "9696" },
+    { from = "sonarr", to = "ntfy", port = "8080" },
+    { from = "sonarr", to = "internet", port = "80,443" },
+
+    # Sonarr Anime
+    { from = "sonarr-anime", to = "gluetun", port = "8080" },
+    { from = "sonarr-anime", to = "sabnzbd", port = "8080" },
+    { from = "sonarr-anime", to = "prowlarr", port = "9696" },
+    { from = "sonarr-anime", to = "ntfy", port = "8080" },
+    { from = "sonarr-anime", to = "internet", port = "80,443" },
+
+    # Prowlarr
+    { from = "prowlarr", to = "radarr", port = "7878" },
+    { from = "prowlarr", to = "sonarr", port = "8989" },
+    { from = "prowlarr", to = "sonarr-anime", port = "8989" },
+    { from = "prowlarr", to = "internet", port = "80,443" },
+
+    # Bazarr
+    { from = "bazarr", to = "radarr", port = "7878" },
+    { from = "bazarr", to = "sonarr", port = "8989" },
+    { from = "bazarr", to = "sonarr-anime", port = "8989" },
+    { from = "bazarr", to = "internet", port = "80,443" },
+
+    # SABnzbd
+    { from = "sabnzbd", to = "internet", port = "443,563" },
+
+    # Recyclarr
+    { from = "recyclarr", to = "radarr", port = "7878" },
+    { from = "recyclarr", to = "sonarr", port = "8989" },
+    { from = "recyclarr", to = "sonarr-anime", port = "8989" },
+    { from = "recyclarr", to = "internet", port = "443" },
+
     # Tinyauth
     { from = "tinyauth", to = "traefik", port = "443" },
 
@@ -139,6 +182,12 @@ locals {
     { from = "traefik", to = "whoami", port = "80" },
     # Forwarded to qBittorrent.
     { from = "traefik", to = "gluetun", port = "8080" },
+    { from = "traefik", to = "radarr", port = "7878" },
+    { from = "traefik", to = "sonarr", port = "8989" },
+    { from = "traefik", to = "sonarr-anime", port = "8989" },
+    { from = "traefik", to = "prowlarr", port = "9696" },
+    { from = "traefik", to = "bazarr", port = "6767" },
+    { from = "traefik", to = "sabnzbd", port = "8080" },
     { from = "lan", to = "traefik", port = "443" },
     { from = "clients", to = "traefik", port = "443" },
     { from = "tailnet", to = "traefik", port = "443" },

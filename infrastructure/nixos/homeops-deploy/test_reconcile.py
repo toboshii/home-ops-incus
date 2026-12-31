@@ -13,6 +13,7 @@ from unittest import mock
 
 import reconcile
 
+APPLYING = ("pending", "Applying")
 DIGEST = f"sha256:{'a' * 64}"
 # Runs what follows "nix develop DIRECTORY --command" and "secretspec run ... --".
 FAKE_NIX = '#!/bin/sh\nshift 3\nexec "$@"\n'
@@ -190,10 +191,10 @@ class Deploy(unittest.TestCase):
         self.assertEqual(self.reconcile(), ["Applied second"])
         self.assertEqual((self.value("first"), self.value("second")), (1, 2))
         summary = "second: 0 to add, 1 to change, 0 to destroy"
-        self.assertEqual(self.statuses, [("success", f"Applied {summary}")])
+        self.assertEqual(self.statuses, [APPLYING, ("success", f"Applied {summary}")])
         self.assertEqual(self.deployments, [("in_progress", ""), ("success", summary)])
         self.assertEqual(self.reconcile(later=True), [])
-        self.assertEqual((len(self.statuses), len(self.deployments)), (1, 2))
+        self.assertEqual((len(self.statuses), len(self.deployments)), (2, 2))
 
     def test_records_the_deployment_later_while_github_is_down(self):
         self.github_down = True
@@ -210,6 +211,24 @@ class Deploy(unittest.TestCase):
         self.commit(second="2")
         self.assertEqual(self.reconcile(later=True), [])
         self.assertEqual(self.value("second"), 1)
+        self.assertEqual(self.statuses, [])
+
+    def test_a_new_commit_that_keeps_crashing_stays_failed(self):
+        self.commit(second="2")
+        with (
+            mock.patch.object(reconcile, "plan", side_effect=RuntimeError("cause")),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual([reconcile.main(), reconcile.main()], [1, 1])
+        self.assertEqual([state for state, _ in self.statuses], ["pending", "failure"])
+
+    def test_applies_when_the_first_status_fails(self):
+        self.commit(second="2")
+        with mock.patch.object(
+            reconcile, "report", side_effect=[OSError("down"), None]
+        ):
+            self.assertEqual(self.reconcile(), ["Applied second"])
+        self.assertEqual(self.value("second"), 2)
 
     def test_reports_a_crash_until_a_run_finishes(self):
         data = 'resource "terraform_data" "data" {}'
@@ -269,9 +288,11 @@ class Deploy(unittest.TestCase):
         self.assertEqual(self.reconcile(), ["first failed and was rolled back"])
         self.assertEqual((self.value("first"), self.value("second")), (1, 1))
         self.assertNotIn("flaky", self.addresses("first"))
-        self.assertEqual(self.statuses, [("failure", "Failed: first; Waiting: second")])
+        self.assertEqual(
+            self.statuses, [APPLYING, ("failure", "Failed: first; Waiting: second")]
+        )
         self.assertEqual(self.reconcile(later=True), [])
-        self.assertEqual(len(self.statuses), 1)
+        self.assertEqual(len(self.statuses), 2)
         self.assertEqual(
             self.deployments[-1], ("failure", "first failed and was rolled back")
         )
@@ -351,7 +372,7 @@ class Deploy(unittest.TestCase):
             self.reconcile()
         self.assertEqual(self.reconcile(), [])
         summary = "second: completed after an interruption"
-        self.assertEqual(self.statuses, [("success", f"Applied {summary}")])
+        self.assertEqual(self.statuses, [APPLYING, ("success", f"Applied {summary}")])
         self.assertEqual(self.deployments, [("in_progress", ""), ("success", summary)])
         self.assertEqual(reconcile.read("unfinished-second"), "")
 
@@ -360,7 +381,9 @@ class Deploy(unittest.TestCase):
         self.commit(second="2")
         self.assertEqual(self.reconcile(), [])
         self.assertEqual(self.value("second"), 1)
-        self.assertEqual(self.statuses, [("failure", "Failed: host; Waiting: second")])
+        self.assertEqual(
+            self.statuses, [APPLYING, ("failure", "Failed: host; Waiting: second")]
+        )
         self.host = None
         self.assertEqual(self.reconcile(later=True), ["Applied second"])
 

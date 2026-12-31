@@ -1,0 +1,49 @@
+vulnerabilities:
+  - id: CVE-2026-106110
+    owner: toboshii
+    statement: SixLabors.ImageSharp TIFF CCITT T4 encoder buffer overwrite (PR #78, digest sha256:9a52797ff6fab7948b1b36bb11873d118b48484100d7f8e512f71db742965fcf). Sonarr only fetches and resizes JPEG/PNG artwork and does not encode CCITT T4 fax TIFFs. Remove once sonarr ships SixLabors.ImageSharp 3.2.0 or 4.1.2.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:nuget/SixLabors.ImageSharp@3.1.12
+  - id: CVE-2026-106113
+    owner: toboshii
+    statement: SixLabors.ImageSharp HistogramEqualization out-of-bounds index (PR #78, digest sha256:9a52797ff6fab7948b1b36bb11873d118b48484100d7f8e512f71db742965fcf). Sonarr does not invoke ImageSharp HistogramEqualization. Remove once sonarr ships SixLabors.ImageSharp 3.2.0 or 4.1.2.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:nuget/SixLabors.ImageSharp@3.1.12
+  - id: CVE-2026-106115
+    owner: toboshii
+    statement: SixLabors.ImageSharp TIFF CCITT T6 encoder buffer overwrite (PR #78, digest sha256:9a52797ff6fab7948b1b36bb11873d118b48484100d7f8e512f71db742965fcf). Sonarr does not encode CCITT T6 fax TIFFs. Remove once sonarr ships SixLabors.ImageSharp 3.2.0 or 4.1.2.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:nuget/SixLabors.ImageSharp@3.1.12
+  - id: CVE-2026-106118
+    owner: toboshii
+    statement: SixLabors.ImageSharp tiled fax TIFF decoder buffer overwrite (PR #78, digest sha256:9a52797ff6fab7948b1b36bb11873d118b48484100d7f8e512f71db742965fcf). Sonarr fetches JPEG/PNG cover art from metadata providers rather than untrusted tiled fax TIFFs; residual risk is limited to compromised metadata feeds. Remove once sonarr ships SixLabors.ImageSharp 3.2.0 or 4.1.1.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:nuget/SixLabors.ImageSharp@3.1.12
+  - id: CVE-2026-124747
+    owner: toboshii
+    statement: BusyBox wget FTP resume overflow in the Alpine base image (PR #78, digest sha256:9a52797ff6fab7948b1b36bb11873d118b48484100d7f8e512f71db742965fcf). Sonarr does not use BusyBox wget. Remove once sonarr ships busybox 1.37.0-r35.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31
+      - pkg:apk/alpine/ssl_client@1.37.0-r31
+  - id: CVE-2026-140044
+    owner: toboshii
+    statement: BusyBox httpd document root exposure in the Alpine base image (PR #78, digest sha256:9a52797ff6fab7948b1b36bb11873d118b48484100d7f8e512f71db742965fcf). Sonarr does not run BusyBox httpd. Remove once sonarr ships busybox 1.37.0-r32.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31
+      - pkg:apk/alpine/ssl_client@1.37.0-r31
+  - id: CVE-2026-38754
+    owner: toboshii
+    statement: BusyBox ash denial of service in the Alpine base image (PR #78, digest sha256:9a52797ff6fab7948b1b36bb11873d118b48484100d7f8e512f71db742965fcf). The entrypoint uses bash. Remove once sonarr ships busybox 1.37.0-r33.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31
+      - pkg:apk/alpine/ssl_client@1.37.0-r31

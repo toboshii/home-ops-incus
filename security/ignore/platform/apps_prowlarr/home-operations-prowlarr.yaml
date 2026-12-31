@@ -1,0 +1,31 @@
+vulnerabilities:
+  - id: CVE-2026-124747
+    owner: toboshii
+    statement: BusyBox wget FTP resume overflow in the Alpine base image (PR #78, digest sha256:7c632a95c5a5d131c7df5a448eb022b7d4c0634836bea2196efae24fbdce16dc). Prowlarr does not use BusyBox wget. Remove once prowlarr ships busybox 1.37.0-r35.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31
+      - pkg:apk/alpine/ssl_client@1.37.0-r31
+  - id: CVE-2026-140044
+    owner: toboshii
+    statement: BusyBox httpd document root exposure in the Alpine base image (PR #78, digest sha256:7c632a95c5a5d131c7df5a448eb022b7d4c0634836bea2196efae24fbdce16dc). Prowlarr does not run BusyBox httpd. Remove once prowlarr ships busybox 1.37.0-r32.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31
+      - pkg:apk/alpine/ssl_client@1.37.0-r31
+  - id: CVE-2026-142212
+    owner: toboshii
+    statement: YamlDotNet recursive node hashing stack exhaustion DoS (PR #78, digest sha256:7c632a95c5a5d131c7df5a448eb022b7d4c0634836bea2196efae24fbdce16dc). Prowlarr only parses shipped or admin-configured Cardigann YAML definitions behind Tinyauth; residual risk is local crash/DoS only. Remove once prowlarr ships YamlDotNet 18.1.2.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:nuget/YamlDotNet@18.1.1
+  - id: CVE-2026-38754
+    owner: toboshii
+    statement: BusyBox ash denial of service in the Alpine base image (PR #78, digest sha256:7c632a95c5a5d131c7df5a448eb022b7d4c0634836bea2196efae24fbdce16dc). The entrypoint uses bash. Remove once prowlarr ships busybox 1.37.0-r33.
+    expired_at: 2027-01-29
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31
+      - pkg:apk/alpine/ssl_client@1.37.0-r31

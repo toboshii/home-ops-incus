@@ -16,6 +16,7 @@ import time
 import traceback
 import urllib.error
 import urllib.request
+from datetime import UTC, datetime
 from http.client import HTTPException
 from pathlib import Path
 
@@ -68,6 +69,10 @@ HEALTH_TIMEOUT = 300
 # A stopped instance does not come back by itself.
 STOPPED_TIMEOUT = 60
 HEALTH_INTERVAL = 10
+# An instance that restarts in a loop is running at most checks, but never for long.
+MIN_UPTIME = 60
+# settle() checks three times, so it also rejects loops that are a bit slower.
+LOOP_UPTIME = MIN_UPTIME + 3 * HEALTH_INTERVAL
 ROUTER_TIMEOUT = 1800
 CI_TIMEOUT = 60
 CI_INTERVAL = 5
@@ -496,15 +501,24 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def stopped():
+def stopped(min_uptime=0):
+    """Also returns the instances that started less than min_uptime seconds ago."""
     url = "/1.0/instances?project=homelab&recursion=1"
     instances = json.loads(run("incus", "query", url).stdout)
-    return {item["name"] for item in instances if item["status"] != "Running"}
+    now = datetime.now(UTC)
+    return {
+        item["name"]
+        for item in instances
+        if item["status"] != "Running"
+        # Incus sets this at every start, also when boot.autorestart is the cause.
+        or (now - datetime.fromisoformat(item["last_used_at"])).total_seconds()
+        < min_uptime
+    }
 
 
-def unhealthy():
-    """Returns the stopped instances and the apps that Traefik cannot reach."""
-    problems = stopped()
+def unhealthy(min_uptime=MIN_UPTIME):
+    """Returns the stopped and restarting instances and the apps that Traefik cannot reach."""
+    problems = stopped(min_uptime)
     routes = (STATE / "repo/platform/files/traefik/routes.yml").read_text()
     opener = urllib.request.build_opener(NoRedirect)
     for host in set(re.findall(r"^[^#\n]*Host\(`([^`]+)`\)", routes, re.MULTILINE)):
@@ -541,10 +555,10 @@ CONNECTIONS = {
 }
 
 
-def host_problems():
+def host_problems(min_uptime=MIN_UPTIME):
     """Also returns the failed units and the lost connections of the host."""
     try:
-        problems = unhealthy()
+        problems = unhealthy(min_uptime)
     except RuntimeError:
         # The switch can restart Incus.
         problems = {"Incus"}
@@ -556,6 +570,14 @@ def host_problems():
                 problems.add(name)
         except (OSError, HTTPException, ValueError, KeyError, RuntimeError):
             problems.add(name)
+    return problems
+
+
+def problems_before(check):
+    """Waits for instances that have just started, so only a restart loop is ignored later."""
+    deadline = time.monotonic() + LOOP_UPTIME
+    while (problems := check(LOOP_UPTIME)) and time.monotonic() < deadline:
+        time.sleep(HEALTH_INTERVAL)
     return problems
 
 
@@ -628,7 +650,7 @@ def deploy(name, commit, good, text, approved):
     summary = summarize(text)
     subject = git("log", "-1", "--format=%s", commit)
     log = [text]
-    before = unhealthy()
+    before = problems_before(unhealthy)
     seen = {"commit": commit, "created": set(), "upgraded": set()}
     # Until the apply has succeeded, the next commit has to be applied in any case.
     write(f"unfinished-{name}", commit)
@@ -846,7 +868,7 @@ def fail_host(commit, result, advice, log):
 def deploy_host(commit, old, new):
     """Activates the system, and makes it the boot default only when everything still works."""
     log = [compare_systems(old, new)]
-    before = host_problems()
+    before = problems_before(host_problems)
     write("unfinished-host", commit)
     record(commit, "in_progress")
     cancel_rollback()

@@ -16,6 +16,7 @@ resource "incus_instance" "postgres" {
     "environment.POSTGRES_IMMICH_PASSWORD"        = var.postgres_immich_password
     "environment.POSTGRES_MINIFLUX_PASSWORD"      = var.postgres_miniflux_password
     "environment.POSTGRES_NTFY_PASSWORD"          = var.postgres_ntfy_password
+    "environment.POSTGRES_SILO_PASSWORD"          = var.postgres_silo_password
     "environment.POSTGRES_MAIL_ARCHIVER_PASSWORD" = var.postgres_mail_archiver_password
     "environment.POSTGRES_PAPERLESS_PASSWORD"     = var.paperless_db_password
     "environment.POSTGRES_VAULTWARDEN_PASSWORD"   = var.postgres_vaultwarden_password

@@ -45,6 +45,9 @@ test_block_unmanaged_devices if {
 	safe_device("incus_instance", {"type": "disk", "properties": {"source": "/tank/share/media/video", "path": "/media/video"}})
 	not safe_device("incus_instance", {"type": "disk", "properties": {"source": "/etc", "path": "/etc"}})
 	not safe_device("incus_instance", {"type": "disk", "properties": {"source": "/tank/share/../../etc", "path": "/x"}})
+	safe_device("incus_instance", {"type": "gpu", "properties": {"gputype": "physical", "gid": "5600", "mode": "0660"}})
+	not safe_device("incus_instance", {"type": "gpu", "properties": {"gputype": "sriov"}})
+	not safe_device("incus_profile", {"type": "gpu", "properties": {"gputype": "physical"}})
 }
 
 test_project_host_disks_limited_to_nas_paths if {

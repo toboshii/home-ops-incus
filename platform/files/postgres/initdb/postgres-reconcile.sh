@@ -19,6 +19,7 @@ psql -X \
   --set=immich_password="${POSTGRES_IMMICH_PASSWORD:?}" \
   --set=miniflux_password="${POSTGRES_MINIFLUX_PASSWORD:?}" \
   --set=ntfy_password="${POSTGRES_NTFY_PASSWORD:?}" \
+  --set=silo_password="${POSTGRES_SILO_PASSWORD:?}" \
   --set=mail_archiver_password="${POSTGRES_MAIL_ARCHIVER_PASSWORD:?}" \
   --set=paperless_password="${POSTGRES_PAPERLESS_PASSWORD:?}" \
   --set=vaultwarden_password="${POSTGRES_VAULTWARDEN_PASSWORD:?}" \
@@ -131,4 +132,24 @@ WHERE NOT EXISTS (
 \connect immich
 CREATE EXTENSION IF NOT EXISTS vchord CASCADE;
 CREATE EXTENSION IF NOT EXISTS earthdistance CASCADE;
+
+\connect postgres
+
+SELECT 'CREATE ROLE silo LOGIN'
+WHERE NOT EXISTS (
+  SELECT FROM pg_roles WHERE rolname = 'silo'
+)\gexec
+
+ALTER ROLE silo PASSWORD :'silo_password';
+
+SELECT 'CREATE DATABASE silo OWNER silo'
+WHERE NOT EXISTS (
+  SELECT FROM pg_database WHERE datname = 'silo'
+)\gexec
+
+\connect silo
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS citext;
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 SQL

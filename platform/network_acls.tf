@@ -151,6 +151,14 @@ locals {
     { from = "recyclarr", to = "sonarr-anime", port = "8989" },
     { from = "recyclarr", to = "internet", port = "443" },
 
+    # Jellyfin
+    { from = "jellyfin", to = "internet", port = "80,443" },
+
+    # Silo
+    { from = "silo", to = "postgres", port = "5432" },
+    { from = "silo", to = "valkey", port = "6379" },
+    { from = "silo", to = "internet", port = "80,443" },
+
     # Tinyauth
     { from = "tinyauth", to = "traefik", port = "443" },
 
@@ -188,6 +196,8 @@ locals {
     { from = "traefik", to = "prowlarr", port = "9696" },
     { from = "traefik", to = "bazarr", port = "6767" },
     { from = "traefik", to = "sabnzbd", port = "8080" },
+    { from = "traefik", to = "jellyfin", port = "8096" },
+    { from = "traefik", to = "silo", port = "8080" },
     { from = "lan", to = "traefik", port = "443" },
     { from = "clients", to = "traefik", port = "443" },
     { from = "tailnet", to = "traefik", port = "443" },

@@ -10,6 +10,7 @@ resource "incus_project" "homelab" {
     "restricted"                      = "true"
     "restricted.devices.disk"         = "allow"
     "restricted.devices.disk.paths"   = "/tank/share,/tank/documents"
+    "restricted.devices.gpu"          = "allow"
     "restricted.idmap.uid"            = "5600"
     "restricted.idmap.gid"            = "5600" # fifty6k
     "restricted.devices.nic"          = "managed"

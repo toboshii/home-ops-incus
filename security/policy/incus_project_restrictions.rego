@@ -178,6 +178,11 @@ safe_device("incus_instance", device) if {
 	device.type == "nic"
 }
 
+safe_device("incus_instance", device) if {
+	device.type == "gpu"
+	device.properties.gputype == "physical"
+}
+
 safe_device(_kind, device) if {
 	device.type == "disk"
 	not device.properties.pool

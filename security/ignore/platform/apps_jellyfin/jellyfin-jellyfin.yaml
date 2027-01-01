@@ -1,0 +1,244 @@
+vulnerabilities:
+  - id: CVE-2026-107364
+    owner: toboshii
+    statement: MIT krb5 KDC ASN.1 decoder read overrun (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run a Kerberos KDC. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-107494
+    owner: toboshii
+    statement: OpenSSL QUIC frame queueing DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin sits behind Traefik on the private homelab network and does not terminate QUIC directly. Remove once jellyfin ships openssl 3.5.10-1~deb13u1.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3
+      - pkg:deb/debian/openssl@3.5.7-1~deb13u3
+      - pkg:deb/debian/openssl-provider-legacy@3.5.7-1~deb13u3
+  - id: CVE-2026-109518
+    owner: toboshii
+    statement: apt hard link reuse during package download retries (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin runs as uid 5600 and never invokes apt at runtime. Remove once jellyfin ships apt 3.0.4.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/apt@3.0.3
+      - pkg:deb/debian/libapt-pkg7.0@3.0.3
+  - id: CVE-2026-112315
+    owner: toboshii
+    statement: MIT krb5 kadmind RPCSEC_GSS memory leak DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run kadmind. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-112316
+    owner: toboshii
+    statement: MIT krb5 kadmind xdr_krb5_tl_data memory leak DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run kadmind. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-112317
+    owner: toboshii
+    statement: MIT krb5 KDC keytab decryption memory leak DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run a Kerberos KDC. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-112318
+    owner: toboshii
+    statement: MIT krb5 kadmind null policy pointer DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run kadmind. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-112319
+    owner: toboshii
+    statement: MIT krb5 kadmind RPC XDR memory exhaustion DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run kadmind. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-112320
+    owner: toboshii
+    statement: MIT krb5 kadmind GSS-RPC auth flavor memory leak DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run kadmind. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-112321
+    owner: toboshii
+    statement: MIT krb5 kadmind AUTH_GSSAPI_INIT memory leak DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run kadmind. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-112322
+    owner: toboshii
+    statement: MIT krb5 kadmind AUTH_GSSAPI CPU DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run kadmind. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-112323
+    owner: toboshii
+    statement: MIT krb5 kadmind failed AUTH_GSSAPI_INIT memory exhaustion (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run kadmind. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-114146
+    owner: toboshii
+    statement: ASP.NET Core elevation of privilege in bundled .NET 10.0.14 runtime (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships .NET 10.0.15+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:nuget/Microsoft.AspNetCore.App.Runtime.linux-x64@10.0.14
+  - id: CVE-2026-114147
+    owner: toboshii
+    statement: ASP.NET Core DoS in bundled .NET 10.0.14 runtime (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships .NET 10.0.15+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:nuget/Microsoft.AspNetCore.App.Runtime.linux-x64@10.0.14
+  - id: CVE-2026-114149
+    owner: toboshii
+    statement: ASP.NET Core DoS in bundled .NET 10.0.14 runtime (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships .NET 10.0.15+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:nuget/Microsoft.AspNetCore.App.Runtime.linux-x64@10.0.14
+  - id: CVE-2026-118380
+    owner: toboshii
+    statement: MIT krb5 kadmind request alteration and disclosure (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run kadmind. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-119079
+    owner: toboshii
+    statement: MIT krb5 KDC quadratic ASN.1 SEQUENCE OF CPU DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run a Kerberos KDC. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-124709
+    owner: toboshii
+    statement: OpenSSL QUIC stream memory leak DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin sits behind Traefik on the private homelab network and does not terminate QUIC directly. Remove once jellyfin ships openssl 3.5.10-1~deb13u1.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3
+      - pkg:deb/debian/openssl@3.5.7-1~deb13u3
+      - pkg:deb/debian/openssl-provider-legacy@3.5.7-1~deb13u3
+  - id: CVE-2026-124851
+    owner: toboshii
+    statement: Zstandard uninitialized buffer information disclosure in Debian base image (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is private-only on LAN/Tailnet and does not expose raw zstd decompression to untrusted clients. Remove once jellyfin ships libzstd1 1.5.7+dfsg-1+deb13u1.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libzstd1@1.5.7%2Bdfsg-1
+  - id: CVE-2026-128145
+    owner: toboshii
+    statement: .NET 10.0.14 DoS in bundled runtime (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships .NET 10.0.16+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:nuget/Microsoft.NETCore.App.Runtime.linux-x64@10.0.14
+  - id: CVE-2026-133284
+    owner: toboshii
+    statement: .NET 10.0.14 security feature bypass in bundled runtime (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships .NET 10.0.16+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:nuget/Microsoft.NETCore.App.Runtime.linux-x64@10.0.14
+  - id: CVE-2026-133285
+    owner: toboshii
+    statement: .NET 10.0.14 DoS in bundled runtime (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships .NET 10.0.16+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:nuget/Microsoft.NETCore.App.Runtime.linux-x64@10.0.14
+  - id: CVE-2026-133289
+    owner: toboshii
+    statement: ASP.NET Core DoS in bundled .NET 10.0.14 runtime (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships .NET 10.0.16+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:nuget/Microsoft.AspNetCore.App.Runtime.linux-x64@10.0.14
+  - id: CVE-2026-133290
+    owner: toboshii
+    statement: .NET 10.0.14 elevation of privilege in bundled runtime (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships .NET 10.0.16+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:nuget/Microsoft.NETCore.App.Runtime.linux-x64@10.0.14
+  - id: CVE-2026-133298
+    owner: toboshii
+    statement: ASP.NET Core DoS in bundled .NET 10.0.14 runtime (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships .NET 10.0.16+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:nuget/Microsoft.AspNetCore.App.Runtime.linux-x64@10.0.14
+  - id: CVE-2026-136270
+    owner: toboshii
+    statement: glibc OUTPUT_CHARSET privilege escalation in AT_SECURE programs (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin runs in an unprivileged container as uid 5600 with no interactive shell users. Remove once jellyfin ships glibc 2.41-12+deb13u6.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u4
+      - pkg:deb/debian/libc-l10n@2.41-12%2Bdeb13u4
+      - pkg:deb/debian/libc6@2.41-12%2Bdeb13u4
+      - pkg:deb/debian/locales@2.41-12%2Bdeb13u4
+  - id: CVE-2026-136568
+    owner: toboshii
+    statement: ASP.NET Core DoS in bundled .NET 10.0.14 runtime (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships .NET 10.0.16+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:nuget/Microsoft.AspNetCore.App.Runtime.linux-x64@10.0.14
+  - id: CVE-2026-136570
+    owner: toboshii
+    statement: .NET 10.0.14 DoS in bundled runtime (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships .NET 10.0.16+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:nuget/Microsoft.NETCore.App.Runtime.linux-x64@10.0.14
+  - id: CVE-2026-150246
+    owner: toboshii
+    statement: shadow-utils prefix symlink race LPE via AccountsService (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). AccountsService is not installed and Jellyfin runs in an unprivileged container as uid 5600. Remove once jellyfin ships shadow 1:4.17.5-0+deb13u1.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/login.defs@4.17.4-2
+      - pkg:deb/debian/passwd@4.17.4-2
+  - id: CVE-2026-71199
+    owner: toboshii
+    statement: MIT krb5 CAMMAC authentication indicator alteration (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not use Kerberos authentication. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-71200
+    owner: toboshii
+    statement: MIT krb5 KDC PKINIT NULL pointer dereference DoS (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin does not run a Kerberos KDC. Remove once jellyfin ships krb5 1.21.3-5+deb13u2.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1
+      - pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1
+  - id: CVE-2026-85091
+    owner: toboshii
+    statement: zlib gz_vacate heap buffer overflow in Debian base image (digest sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771). Jellyfin is reachable only on the private LAN/Tailnet behind Traefik. Remove once jellyfin ships zlib1g 1:1.3.dfsg+really1.3.1-1+deb13u1.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:deb/debian/zlib1g@1.3.dfsg%2Breally1.3.1-1%2Bb1

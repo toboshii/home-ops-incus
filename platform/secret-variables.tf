@@ -94,6 +94,11 @@ variable "postgres_ntfy_password" {
   sensitive = true
 }
 
+variable "postgres_silo_password" {
+  type      = string
+  sensitive = true
+}
+
 variable "postgres_superuser_password" {
   type      = string
   sensitive = true
@@ -200,6 +205,16 @@ variable "sabnzbd_api_key" {
 }
 
 variable "sabnzbd_nzb_key" {
+  type      = string
+  sensitive = true
+}
+
+variable "silo_database_url" {
+  type      = string
+  sensitive = true
+}
+
+variable "silo_secret_key" {
   type      = string
   sensitive = true
 }

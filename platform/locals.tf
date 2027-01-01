@@ -34,6 +34,8 @@ locals {
     bazarr          = 40
     sabnzbd         = 41
     recyclarr       = 42
+    jellyfin        = 43
+    silo            = 44
   }
 
   addresses = {

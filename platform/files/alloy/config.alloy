@@ -159,6 +159,20 @@ prometheus.exporter.blackbox "native" {
 		labels  = {service = "ntfy", path = "lab", __param_hostname = "ntfy.example.com"}
 	}
 
+	target {
+		name    = "jellyfin"
+		address = "https://traefik.homelab.internal/health"
+		module  = "https"
+		labels  = {service = "jellyfin", path = "lab", __param_hostname = "jellyfin.example.com"}
+	}
+
+	target {
+		name    = "silo"
+		address = "https://traefik.homelab.internal/api/v1/health"
+		module  = "https"
+		labels  = {service = "silo", path = "lab", __param_hostname = "silo.example.com"}
+	}
+
 	// target {
 	// 	name    = "omniroute"
 	// 	address = "https://traefik.homelab.internal/healthz"

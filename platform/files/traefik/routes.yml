@@ -73,6 +73,14 @@ http:
       rule: "Host(`sabnzbd.example.com`) && (Path(`/api`) || Path(`/sabnzbd/api`))"
       entryPoints: [websecure]
       service: sabnzbd
+    jellyfin:
+      rule: "Host(`jellyfin.example.com`)"
+      entryPoints: [websecure]
+      service: jellyfin
+    silo:
+      rule: "Host(`silo.example.com`)"
+      entryPoints: [websecure]
+      service: silo
   middlewares:
     tinyauth:
       forwardAuth:
@@ -128,3 +136,11 @@ http:
       loadBalancer:
         servers:
           - url: http://sabnzbd.homelab.internal:8080
+    jellyfin:
+      loadBalancer:
+        servers:
+          - url: http://jellyfin.homelab.internal:8096
+    silo:
+      loadBalancer:
+        servers:
+          - url: http://silo.homelab.internal:8080

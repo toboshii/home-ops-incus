@@ -5,12 +5,14 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import quote
 
 DIR = Path(".artifacts/security")
+SARIF_BATCH_SIZE = 20
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")
 POLICY = "Block introduced, unexcepted, fixable HIGH/CRITICAL findings; inherited findings remain backlog."
 
@@ -243,11 +245,13 @@ def table(columns):
     return "\n".join(lines) + "\n\n"
 
 
-def sarif(target, source):
-    # GitHub accepts at most 20 images per upload, so only active ones are sent.
-    if target.startswith("platform/disabled/"):
-        return
-    path = DIR / "sarif/images" / f"{digest(target)}.sarif"
+def sarif_batch(index):
+    return f"batch-{index // SARIF_BATCH_SIZE + 1:02d}"
+
+
+def sarif(target, source, batch):
+    path = DIR / "sarif/images" / batch / f"{digest(target)}.sarif"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.unlink(missing_ok=True)
     subprocess.run(
         [
@@ -315,6 +319,7 @@ def write_snapshot(manifest, deployments, counts):
 
 def report():
     (DIR / "snapshot.json").unlink(missing_ok=True)
+    shutil.rmtree(DIR / "sarif/images", ignore_errors=True)
     manifest = json.loads((DIR / "manifest.json").read_text())
     require(
         (DIR / "scan.complete").read_text().strip() == manifest["run_id"],
@@ -342,7 +347,7 @@ def report():
     for path in manifest["exceptions"]:
         validate_exception(Path(path))
     summary, comment, failed, glance = [], [], False, {}
-    deployments = []
+    deployments, sarif_count = [], 0
     inventory_counts = dict.fromkeys(
         [level.lower() for level in SEVERITIES] + ["findings", "excepted", "fixable"], 0
     )
@@ -454,12 +459,14 @@ def report():
                         + "\n```\n\n</details>\n\n"
                     )
         summary.append(text)
-        sarif(target, source)
+        sarif(target, source, sarif_batch(sarif_count))
+        sarif_count += 1
     for deployment in manifest["removed"]:
         text = f"## Removed deployment: `{deployment['target']}`\n\nImage removed: `{deployment['image']}`. Findings are retired, not classified as patched.\n\n"
         summary.append(text)
         comment.append(text)
-        sarif(deployment["target"], DIR / "empty.json")
+        sarif(deployment["target"], DIR / "empty.json", sarif_batch(sarif_count))
+        sarif_count += 1
     if not summary:
         summary.append("No changed images or image exceptions.\n")
         comment.extend(summary)

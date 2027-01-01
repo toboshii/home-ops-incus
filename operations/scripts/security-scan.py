@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import uuid
@@ -102,11 +103,10 @@ def scan():
         "snapshot.json",
     ):
         (DIR / name).unlink(missing_ok=True)
-    for directory, pattern in (("json/images", "*.json"), ("sarif/images", "*.sarif")):
+    for directory in ("json/images", "sarif/images"):
         path = DIR / directory
+        shutil.rmtree(path, ignore_errors=True)
         path.mkdir(parents=True, exist_ok=True)
-        for old in path.glob(pattern):
-            old.unlink()
 
     mode = os.environ.get("SECURITY_MODE", "full")
     require(mode in ("pr", "full"), f"Unknown security mode: {mode}")

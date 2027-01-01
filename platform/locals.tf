@@ -29,7 +29,6 @@ locals {
     gluetun         = 35
     radarr          = 36
     sonarr          = 37
-    "sonarr-anime"  = 38
     prowlarr        = 39
     bazarr          = 40
     sabnzbd         = 41

@@ -45,15 +45,6 @@ http:
       rule: "Host(`sonarr.example.com`) && (PathPrefix(`/api`) || PathPrefix(`/MediaCover`))"
       entryPoints: [websecure]
       service: sonarr
-    sonarr-anime:
-      rule: "Host(`sonarr-anime.example.com`)"
-      entryPoints: [websecure]
-      middlewares: [tinyauth]
-      service: sonarr-anime
-    sonarr-anime-api:
-      rule: "Host(`sonarr-anime.example.com`) && (PathPrefix(`/api`) || PathPrefix(`/MediaCover`))"
-      entryPoints: [websecure]
-      service: sonarr-anime
     prowlarr:
       rule: "Host(`prowlarr.example.com`)"
       entryPoints: [websecure]
@@ -124,10 +115,6 @@ http:
       loadBalancer:
         servers:
           - url: http://sonarr.homelab.internal:8989
-    sonarr-anime:
-      loadBalancer:
-        servers:
-          - url: http://sonarr-anime.homelab.internal:8989
     prowlarr:
       loadBalancer:
         servers:

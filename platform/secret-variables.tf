@@ -219,11 +219,6 @@ variable "silo_secret_key" {
   sensitive = true
 }
 
-variable "sonarr_anime_api_key" {
-  type      = string
-  sensitive = true
-}
-
 variable "sonarr_api_key" {
   type      = string
   sensitive = true

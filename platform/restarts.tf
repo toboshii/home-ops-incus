@@ -21,7 +21,6 @@ locals {
     incus_instance.seerr,
     incus_instance.silo,
     incus_instance.sonarr,
-    incus_instance.sonarr_anime,
     incus_instance.tinyauth,
     incus_instance.traefik,
     incus_instance.valkey,

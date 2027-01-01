@@ -18,7 +18,6 @@ resource "incus_instance" "recyclarr" {
     "environment.RECYCLARR_API_KEY"    = var.recyclarr_api_key
     "environment.RADARR_API_KEY"       = var.radarr_api_key
     "environment.SONARR_API_KEY"       = var.sonarr_api_key
-    "environment.SONARR_ANIME_API_KEY" = var.sonarr_anime_api_key
   }
 
   device {

@@ -67,7 +67,6 @@ resource "incus_storage_volume" "gluetun_config" {
         local.addresses.traefik,
         local.addresses.radarr,
         local.addresses.sonarr,
-        local.addresses["sonarr-anime"],
       ]
     })
     mode = "0400"

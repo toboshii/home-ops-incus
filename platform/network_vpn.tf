@@ -35,7 +35,6 @@ resource "incus_network_acl" "qbittorrent" {
         local.addresses.traefik,
         local.addresses.radarr,
         local.addresses.sonarr,
-        local.addresses["sonarr-anime"],
         ] : {
         action           = "allow"
         state            = "enabled"

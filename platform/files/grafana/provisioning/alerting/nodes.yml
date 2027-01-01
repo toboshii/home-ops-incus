@@ -67,7 +67,7 @@ groups:
 
       # HIGH MEMORY
       # Warning when a node remains above 90% memory usage for 10 minutes.
-      # Uses MemAvailable rather than MemFree so Linux cache is handled properly.
+      # Counts Linux cache and the ZFS ARC as available because both are reclaimable.
       - uid: high-memory
         title: "Host: memory usage high"
         condition: C
@@ -85,8 +85,12 @@ groups:
               expr: |
                 100 * (
                   1 -
-                  node_memory_MemAvailable_bytes{job="node"}
-                  /
+                  (
+                    node_memory_MemAvailable_bytes{job="node"}
+                    + on(instance)
+                    node_zfs_arc_size{job="node"}
+                  )
+                  / on(instance)
                   node_memory_MemTotal_bytes{job="node"}
                 )
               instant: true
@@ -124,6 +128,64 @@ groups:
         annotations:
           summary: '{{ $labels.instance }} · memory usage high'
           description: '{{ printf "%.1f" $values.B.Value }}% memory used · above 90% for 10m'
+        labels:
+          severity: warning
+        isPaused: false
+
+      # MEMORY PRESSURE
+      # Warning when tasks stall waiting for memory more than 5% of the time for 5 minutes.
+      # Catches stalls that usage misses, such as the ZFS ARC shrinking too slowly.
+      - uid: high-memory-pressure
+        title: "Host: memory pressure high"
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange:
+              from: 900
+              to: 0
+            model:
+              datasource:
+                type: prometheus
+                uid: metrics
+              editorMode: code
+              expr: |
+                100 * rate(node_pressure_memory_waiting_seconds_total{job="node"}[5m])
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              settings:
+                mode: dropNN
+              type: reduce
+
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $B > 5
+              refId: C
+              type: math
+
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: '{{ $labels.instance }} · memory pressure high'
+          description: '{{ printf "%.1f" $values.B.Value }}% of time stalled on memory · above 5% for 5m'
         labels:
           severity: warning
         isPaused: false

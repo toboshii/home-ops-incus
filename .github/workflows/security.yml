@@ -15,6 +15,8 @@ permissions:
 jobs:
   security:
     runs-on: ubuntu-latest
+    outputs:
+      sarif_batches: ${{ steps.sarif-batches.outputs.batches }}
     permissions:
       actions: read
       contents: read
@@ -101,16 +103,8 @@ jobs:
           category: trivy-iac
           wait-for-processing: false
 
-      - name: Upload image findings
-        if: >-
-          ${{ !cancelled() && env.PUBLISH_SECURITY == 'true' &&
-              hashFiles('.artifacts/security/sarif/images/*.sarif') != '' }}
-        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
-        with:
-          sarif_file: .artifacts/security/sarif/images
-          wait-for-processing: false
-
       - name: Upload image reports
+        id: upload-image-reports
         if: ${{ !cancelled() && steps.report.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -125,6 +119,15 @@ jobs:
             .artifacts/security/snapshot.json
           include-hidden-files: true
           retention-days: 14
+
+      - name: List image SARIF batches
+        id: sarif-batches
+        if: >-
+          ${{ !cancelled() && env.PUBLISH_SECURITY == 'true' &&
+              steps.upload-image-reports.outcome == 'success' &&
+              hashFiles('.artifacts/security/sarif/images/*/*.sarif') != '' }}
+        run: >-
+          python3 -c 'import json, pathlib; print("batches=" + json.dumps(sorted(p.name for p in pathlib.Path(".artifacts/security/sarif/images").iterdir() if p.is_dir())))' >> "$GITHUB_OUTPUT"
 
       - name: Upload complete inventory snapshot
         if: >-
@@ -150,6 +153,38 @@ jobs:
         with:
           path: ${{ env.TRIVY_CACHE_DIR }}
           key: ${{ steps.trivy-cache.outputs.cache-primary-key }}
+
+  upload-image-sarif:
+    needs: security
+    if: >-
+      ${{ !cancelled() && needs.security.outputs.sarif_batches != '' &&
+          needs.security.outputs.sarif_batches != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: ${{ fromJSON(needs.security.outputs.sarif_batches) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download image reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: image-security
+          path: .artifacts/security
+
+      - name: Upload image findings
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          sarif_file: .artifacts/security/sarif/images/${{ matrix.batch }}
+          wait-for-processing: false
 
   publish:
     needs: security

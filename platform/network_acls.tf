@@ -159,6 +159,14 @@ locals {
     { from = "silo", to = "valkey", port = "6379" },
     { from = "silo", to = "internet", port = "80,443" },
 
+    # Seerr
+    { from = "seerr", to = "jellyfin", port = "8096" },
+    { from = "seerr", to = "radarr", port = "7878" },
+    { from = "seerr", to = "sonarr", port = "8989" },
+    { from = "seerr", to = "sonarr-anime", port = "8989" },
+    { from = "seerr", to = "ntfy", port = "8080" },
+    { from = "seerr", to = "internet", port = "80,443" },
+
     # Tinyauth
     { from = "tinyauth", to = "traefik", port = "443" },
 
@@ -198,6 +206,7 @@ locals {
     { from = "traefik", to = "sabnzbd", port = "8080" },
     { from = "traefik", to = "jellyfin", port = "8096" },
     { from = "traefik", to = "silo", port = "8080" },
+    { from = "traefik", to = "seerr", port = "5055" },
     { from = "lan", to = "traefik", port = "443" },
     { from = "clients", to = "traefik", port = "443" },
     { from = "tailnet", to = "traefik", port = "443" },

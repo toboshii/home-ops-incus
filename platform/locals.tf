@@ -36,6 +36,7 @@ locals {
     recyclarr       = 42
     jellyfin        = 43
     silo            = 44
+    seerr           = 45
   }
 
   addresses = {

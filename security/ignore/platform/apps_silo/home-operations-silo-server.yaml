@@ -1,0 +1,133 @@
+vulnerabilities:
+  - id: CVE-2026-140118
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo is a Go server; npm is bundled only for optional Jellyfin Web compat installs and does not process untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140119
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo is a Go server; npm is bundled only for optional Jellyfin Web compat installs and does not process untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140229
+    owner: toboshii
+    statement: node-tar unbounded memory allocation during archive decompression in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140230
+    owner: toboshii
+    statement: node-tar deeply nested symlink DoS in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140231
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140234
+    owner: toboshii
+    statement: node-tar NUL byte handling DoS in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140235
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140236
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140238
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140239
+    owner: toboshii
+    statement: node-tar PAX header linkpath validation flaw in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140240
+    owner: toboshii
+    statement: node-tar crafted archive path DoS in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.2+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140241
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140242
+    owner: toboshii
+    statement: node-tar non-finite PAX header size DoS in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 7.5.24+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140244
+    owner: toboshii
+    statement: node-tar symlink path resolution disclosure in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140245
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140246
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140247
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140248
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140249
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140250
+    owner: toboshii
+    statement: node-tar chained symlink validation flaw in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140251
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22
+  - id: CVE-2026-140252
+    owner: toboshii
+    statement: node-tar vulnerability in bundled npm tooling (digest sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47). Silo does not expose npm/node-tar to untrusted archives. Remove once silo-server ships node-tar 8.0.0+.
+    expired_at: 2027-01-30
+    purls:
+      - pkg:npm/tar@7.5.22

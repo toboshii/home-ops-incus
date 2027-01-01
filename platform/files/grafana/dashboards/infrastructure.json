@@ -232,7 +232,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - node_memory_MemAvailable_bytes{job=\"node\"} / node_memory_MemTotal_bytes{job=\"node\"}) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120))",
+          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{job=\"node\"} + on(instance) node_zfs_arc_size{job=\"node\"}) / on(instance) node_memory_MemTotal_bytes{job=\"node\"}) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120))",
           "instant": true,
           "range": false
         }
@@ -595,7 +595,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - node_memory_MemAvailable_bytes{job=\"node\"} / node_memory_MemTotal_bytes{job=\"node\"}) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120))",
+          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{job=\"node\"} + on(instance) node_zfs_arc_size{job=\"node\"}) / on(instance) node_memory_MemTotal_bytes{job=\"node\"}) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120))",
           "instant": false,
           "range": true,
           "legendFormat": "Memory"

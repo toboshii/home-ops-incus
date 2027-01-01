@@ -173,6 +173,13 @@ prometheus.exporter.blackbox "native" {
 		labels  = {service = "silo", path = "lab", __param_hostname = "silo.example.com"}
 	}
 
+	target {
+		name    = "seerr"
+		address = "https://traefik.homelab.internal/api/v1/status"
+		module  = "https"
+		labels  = {service = "seerr", path = "lab", __param_hostname = "seerr.example.com"}
+	}
+
 	// target {
 	// 	name    = "omniroute"
 	// 	address = "https://traefik.homelab.internal/healthz"

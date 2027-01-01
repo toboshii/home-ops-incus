@@ -18,6 +18,7 @@ locals {
     incus_instance.radarr,
     incus_instance.recyclarr,
     incus_instance.sabnzbd,
+    incus_instance.seerr,
     incus_instance.silo,
     incus_instance.sonarr,
     incus_instance.sonarr_anime,

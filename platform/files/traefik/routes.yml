@@ -81,6 +81,10 @@ http:
       rule: "Host(`silo.example.com`)"
       entryPoints: [websecure]
       service: silo
+    seerr:
+      rule: "Host(`seerr.example.com`)"
+      entryPoints: [websecure]
+      service: seerr
   middlewares:
     tinyauth:
       forwardAuth:
@@ -144,3 +148,7 @@ http:
       loadBalancer:
         servers:
           - url: http://silo.homelab.internal:8080
+    seerr:
+      loadBalancer:
+        servers:
+          - url: http://seerr.homelab.internal:5055

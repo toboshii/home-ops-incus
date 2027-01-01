@@ -4,7 +4,7 @@ resource "incus_instance" "recyclarr" {
   name     = "recyclarr"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:recyclarr/recyclarr:9.3.0@sha256:a6fc5ce8b9597e05d525520812dfc9fad6e589929fc63de714ed3336894601eb"
+  image    = "ghcr:recyclarr/recyclarr:9.4.0@sha256:0e9c10b044b092ec5e00bd0fc6b0a31e7b9db6c3d107865cb11cd4564d9a8b6d"
 
   config = {
     "boot.autorestart"                 = "true"

@@ -46,10 +46,43 @@
     useNetworkd = true;
     nftables.enable = true;
   };
-  systemd.network.networks."10-uplink" = {
-    matchConfig.PermanentMACAddress = "78:55:36:00:03:fb";
-    networkConfig.DHCP = "ipv4";
+
+  # The Deco port carries VLAN 20 tagged. Untagged DHCP is the fallback if the Deco loses that setup.
+  systemd.network = {
+    # Only one of the two networks works at a time.
+    wait-online.anyInterface = true;
+    netdevs."20-vlan20" = {
+      netdevConfig = {
+        Name = "vlan20";
+        Kind = "vlan";
+      };
+      vlanConfig.Id = 20;
+    };
+    networks."10-uplink" = {
+      # The VLAN has the same MAC address.
+      matchConfig = {
+        PermanentMACAddress = "78:55:36:00:03:fb";
+        Type = "ether";
+      };
+      vlan = [ "vlan20" ];
+      networkConfig.DHCP = "ipv4";
+    };
+    networks."20-vlan20" = {
+      matchConfig.Name = "vlan20";
+      address = [ "10.20.0.11/24" ];
+      dns = [ "10.20.0.1" ];
+      # DHCP routes have metric 1024 and win while the port is untagged.
+      routes = [
+        {
+          Gateway = "10.20.0.1";
+          Metric = 2048;
+        }
+      ];
+    };
   };
+
+  # Log in once with `tailscale up --advertise-tags=tag:incus --accept-dns=false`.
+  services.tailscale.enable = true;
 
   services.openssh = {
     enable = true;

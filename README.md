@@ -131,15 +131,15 @@ Run these on baka as root. `borg-job-crate` is Borg with the Crate's address and
    ```sh
    mkdir -p /tank/backups/restore && cd /tank/backups/restore
    borg-job-crate list
-   borg-job-crate extract --numeric-ids ::ARCHIVE incus/sonarr
+   borg-job-crate extract --numeric-ids ::ARCHIVE incus/homelab_sonarr
    ```
 
    Or from the copies on `tank`, which go back seven days:
 
    ```sh
-   zfs list -t snapshot tank/backups/incus/sonarr
-   mkdir -p /tank/backups/restore/incus/sonarr && cd /tank/backups/restore
-   mount -t zfs tank/backups/incus/sonarr@SNAPSHOT incus/sonarr
+   zfs list -t snapshot tank/backups/incus/homelab_sonarr
+   mkdir -p /tank/backups/restore/incus/homelab_sonarr && cd /tank/backups/restore
+   mount -t zfs tank/backups/incus/homelab_sonarr@SNAPSHOT incus/homelab_sonarr
    ```
 
 2. Save the current data, then replace it:
@@ -149,7 +149,7 @@ Run these on baka as root. `borg-job-crate` is Borg with the Crate's address and
    incus stop sonarr --project homelab
    mount -t zfs ssdtank/incus/custom/homelab_sonarr /mnt &&
      find /mnt -mindepth 1 -delete &&
-     cp -a incus/sonarr/. /mnt/
+     cp -a incus/homelab_sonarr/. /mnt/
    umount /mnt
    incus start sonarr --project homelab
    ```

@@ -6,22 +6,22 @@
   ...
 }:
 let
-  # Volumes that cannot be rebuilt from this repository.
+  # Volumes that cannot be rebuilt from this repository, as PROJECT_VOLUME.
   volumes = [
-    "bazarr"
-    "grafana"
-    "jellyfin"
-    "pocket-id"
-    "postgres"
-    "prowlarr"
-    "qbittorrent"
-    "radarr"
-    "sabnzbd"
-    "seerr"
-    "silo"
-    "sonarr"
+    "homelab_bazarr"
+    "homelab_grafana"
+    "homelab_jellyfin"
+    "homelab_pocket-id"
+    "homelab_postgres"
+    "homelab_prowlarr"
+    "homelab_qbittorrent"
+    "homelab_radarr"
+    "homelab_sabnzbd"
+    "homelab_seerr"
+    "homelab_silo"
+    "homelab_sonarr"
   ];
-  dataset = volume: "ssdtank/incus/custom/homelab_${volume}";
+  dataset = volume: "ssdtank/incus/custom/${volume}";
 
   # A sub-user with the append-only option, so baka cannot delete its backups.
   crate = {
@@ -103,7 +103,7 @@ in
       mount_newest_snapshot tank/documents documents
       ${lib.concatMapStrings (volume: ''
         mount_newest_snapshot ${dataset volume} incus/${volume}
-      '') (lib.remove "postgres" volumes)}
+      '') (lib.remove "homelab_postgres" volumes)}
     '';
     # The space is only freed when the Crate's master login runs `borg compact`.
     prune.keep = {

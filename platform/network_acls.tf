@@ -21,7 +21,7 @@ locals {
     # Alloy
     { from = "alloy", to = "incus", port = "8443" },
     { from = "alloy", to = "host", port = "9100,9134,9633,9700" },
-    { from = "alloy", to = "aho", port = "9100,9134,9700" },
+    { from = "alloy", to = "aho", port = "9100,9134,9633,9700" },
     { from = "alloy", to = "victoriametrics", port = "8428" },
     { from = "alloy", to = "loki", port = "3100" },
     # { from = "alloy", to = "miniflux", port = "8080" },

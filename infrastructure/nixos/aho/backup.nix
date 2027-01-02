@@ -135,6 +135,7 @@ in
         "--collector.textfile.directory=${status}"
       ];
     };
+    smartctl.enable = true;
     zfs.enable = true;
     zfs-siebenmann = {
       enable = true;
@@ -142,6 +143,6 @@ in
     };
   };
   networking.firewall.extraInputRules = ''
-    ip saddr ${baka} tcp dport { 9100, 9134, 9700 } accept
+    ip saddr ${baka} tcp dport { 9100, 9134, 9633, 9700 } accept
   '';
 }

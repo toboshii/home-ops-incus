@@ -63,7 +63,7 @@ groups:
                 uid: metrics
               editorMode: code
               expr: |
-                time() - (node_systemd_timer_last_trigger_seconds{job="node", name=~"(borgbackup-job|syncoid)-.+"} > 0)
+                time() - max(node_textfile_mtime_seconds{job="node", file=~".+/crate.prom"})
               instant: true
               range: false
               refId: A
@@ -78,12 +78,12 @@ groups:
               refId: C
               type: math
 
-        noDataState: OK
+        noDataState: Alerting
         execErrState: Error
-        for: 5m
+        for: 1h
         annotations:
-          summary: '{{ $labels.name }} · backup overdue'
-          description: Not started in the last 30h
+          summary: Off-site backup · overdue
+          description: No successful backup in the last 30h
         labels:
           severity: critical
         isPaused: false

@@ -400,7 +400,7 @@
         "w": 5,
         "h": 3
       },
-      "description": "Critical when a copy to tank or the off-site backup failed, or the off-site backup has not started in the last 30 hours.",
+      "description": "Critical when a copy to tank or the off-site backup failed, or the off-site backup has not succeeded in the last 30 hours.",
       "transparent": false,
       "datasource": {
         "type": "prometheus",
@@ -409,7 +409,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "2 * max(node_systemd_unit_state{job=\"node\", name=~\"(borgbackup-job|syncoid)-.+\", state=\"failed\"} or (time() - (node_systemd_timer_last_trigger_seconds{job=\"node\", name=~\"borgbackup-job-.+\"} > 0) > bool 108000))",
+          "expr": "2 * max(node_systemd_unit_state{job=\"node\", name=~\"(borgbackup-job|syncoid)-.+\", state=\"failed\"} or (time() - (max(node_textfile_mtime_seconds{job=\"node\", file=~\".+/crate.prom\"}) or vector(0)) > bool 108000))",
           "instant": true,
           "range": false,
           "datasource": {

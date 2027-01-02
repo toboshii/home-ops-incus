@@ -32,6 +32,7 @@ let
   # Created on baka. Add its public half to the sub-user.
   sshKey = "/var/lib/borgbackup/id_ed25519";
   dumps = "/tank/backups/postgres";
+  status = "/var/lib/borgbackup-status";
 in
 {
   # Mirrors the hourly Incus snapshots, including their expiry.
@@ -82,10 +83,16 @@ in
         incus exec -T postgres --project homelab -- sh -c 'PGPASSWORD=$POSTGRES_PASSWORD exec "$@"' sh "$@" </dev/null
       }
       databases=$(postgres psql -XAt -U postgres -c 'SELECT datname FROM pg_database WHERE NOT datistemplate')
-      postgres pg_dumpall -U postgres --globals-only >${dumps}/globals.sql
+      # A failed dump leaves the previous ones in place.
+      rm -rf ${dumps}/new
+      mkdir ${dumps}/new
+      postgres pg_dumpall -U postgres --globals-only >${dumps}/new/globals.sql
       for database in $databases; do
-        postgres pg_dump -U postgres -Fc -Z0 "$database" >"${dumps}/$database.dump"
+        postgres pg_dump -U postgres -Fc -Z0 "$database" >"${dumps}/new/$database.dump"
       done
+      rm -f ${dumps}/*.dump
+      mv ${dumps}/new/* ${dumps}/
+      rmdir ${dumps}/new
 
       # Snapshots hold still while Borg reads them. The mounts disappear with the service.
       mount_newest_snapshot() {
@@ -104,6 +111,10 @@ in
       weekly = 4;
       monthly = 12;
     };
+    # The node exporter reports the file's age, which a reboot does not reset.
+    postPrune = ''
+      install -m 644 /dev/null ${status}/crate.prom
+    '';
   };
 
   systemd.services.borgbackup-key = {
@@ -133,11 +144,15 @@ in
     serviceConfig = {
       RuntimeDirectory = "borgbackup";
       RuntimeDirectoryMode = "0700";
+      StateDirectory = "borgbackup-status";
     };
   };
 
   services.prometheus.exporters.node = {
     enabledCollectors = [ "systemd" ];
-    extraFlags = [ "--collector.systemd.unit-include=(borgbackup-job|syncoid)-.+[.](service|timer)" ];
+    extraFlags = [
+      "--collector.systemd.unit-include=(borgbackup-job|syncoid)-.+[.]service"
+      "--collector.textfile.directory=${status}"
+    ];
   };
 }

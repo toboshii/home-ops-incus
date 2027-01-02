@@ -37,7 +37,11 @@
   systemd.enableEmergencyMode = false;
 
   boot.supportedFilesystems = [ "zfs" ];
-  boot.zfs.extraPools = [ "nvme" ];
+  boot.zfs.extraPools = [
+    "backup"
+    "nvme"
+  ];
+  services.zfs.autoScrub.enable = true;
   networking.hostId = "a7c0e5d2";
 
   networking = {

@@ -87,3 +87,53 @@ groups:
         labels:
           severity: critical
         isPaused: false
+
+  - orgId: 1
+    name: crate
+    folder: Alerts
+    interval: 15m
+
+    rules:
+      - uid: backup-destination-capacity
+        title: "Backup: Crate capacity low"
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: namecrane
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              datasource:
+                type: yesoreyeram-infinity-datasource
+                uid: namecrane
+              type: json
+              source: url
+              parser: backend
+              format: table
+              url: https://namecrane.com/api/v1/crates/cg8va6t7
+              root_selector: used_gb / size_gb * 100
+              columns: []
+              url_options:
+                method: GET
+              refId: A
+
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $A >= 80
+              refId: C
+              type: math
+
+        noDataState: NoData
+        execErrState: Error
+        for: 30m
+        annotations:
+          summary: Crate · capacity alert
+          description: '{{ with $values.A }}{{ printf "%.0f" .Value }}% used · threshold 80%{{ else }}Capacity data unavailable{{ end }}'
+        labels:
+          severity: warning
+        isPaused: false

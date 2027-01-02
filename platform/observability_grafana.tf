@@ -22,6 +22,7 @@ resource "incus_instance" "grafana" {
     "environment.GF_SECURITY_ADMIN_PASSWORD"                       = var.grafana_admin_password
     "environment.GF_SMTP_ENABLED"                                  = "false"
     "environment.NTFY_GRAFANA_TOKEN"                               = var.ntfy_grafana_token
+    "environment.NAMECRANE_API_TOKEN"                              = var.namecrane_api_token
     "environment.GF_AUTH_GENERIC_OAUTH_ENABLED"                    = "true"
     "environment.GF_AUTH_GENERIC_OAUTH_NAME"                       = "Pocket ID"
     "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_ID"                  = var.grafana_client_id

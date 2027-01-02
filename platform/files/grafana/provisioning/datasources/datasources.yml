@@ -21,3 +21,14 @@ datasources:
     jsonData:
       allowedHosts:
         - https://raw.githubusercontent.com
+
+  - name: NameCrane
+    uid: namecrane
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    jsonData:
+      auth_method: bearerToken
+      allowedHosts:
+        - https://namecrane.com
+    secureJsonData:
+      bearerToken: $NAMECRANE_API_TOKEN

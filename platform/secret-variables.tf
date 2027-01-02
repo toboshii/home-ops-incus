@@ -44,6 +44,11 @@ variable "incus_metrics_key" {
   sensitive = true
 }
 
+variable "namecrane_api_token" {
+  type      = string
+  sensitive = true
+}
+
 variable "netops_deploy_github_token" {
   type      = string
   sensitive = true

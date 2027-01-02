@@ -970,7 +970,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "label_replace(label_replace(label_replace(label_replace(max by (device,pool,model,serial) (node_disk_info{job=\"node\",model=~\"CT500P3SSD8|TEAM TM8FPK002T|WDC_WD180EDGZ.*\"}), \"pool\", \"rpool\", \"model\", \"CT500.*\"), \"pool\", \"ssdtank\", \"model\", \"TEAM.*\"), \"pool\", \"tank\", \"model\", \"WDC.*\"), \"device\", \"$1\", \"device\", \"(nvme[0-9]+)n[0-9]+\")",
+          "expr": "label_replace(label_replace(label_replace(label_replace(max by (device,pool,model,serial) (node_disk_info{instance=\"baka\",job=\"node\",model=~\"CT500P3SSD8|TEAM TM8FPK002T|WDC_WD180EDGZ.*\"}), \"pool\", \"rpool\", \"model\", \"CT500.*\"), \"pool\", \"ssdtank\", \"model\", \"TEAM.*\"), \"pool\", \"tank\", \"model\", \"WDC.*\"), \"device\", \"$1\", \"device\", \"(nvme[0-9]+)n[0-9]+\")",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1712,7 +1712,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (zpool) (rate(node_zfs_zpool_dataset_nread{job=\"node\"}[$__rate_interval]))",
+          "expr": "sum by (zpool) (rate(node_zfs_zpool_dataset_nread{instance=\"baka\",job=\"node\"}[$__rate_interval]))",
           "legendFormat": "{{zpool}}",
           "range": true,
           "instant": false
@@ -1810,7 +1810,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (zpool) (rate(node_zfs_zpool_dataset_nwritten{job=\"node\"}[$__rate_interval]))",
+          "expr": "sum by (zpool) (rate(node_zfs_zpool_dataset_nwritten{instance=\"baka\",job=\"node\"}[$__rate_interval]))",
           "legendFormat": "{{zpool}}",
           "range": true,
           "instant": false
@@ -2119,21 +2119,21 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "node_zfs_arc_size{job=\"node\"}",
+          "expr": "node_zfs_arc_size{instance=\"baka\",job=\"node\"}",
           "legendFormat": "Size",
           "range": true,
           "instant": false
         },
         {
           "refId": "B",
-          "expr": "node_zfs_arc_c{job=\"node\"}",
+          "expr": "node_zfs_arc_c{instance=\"baka\",job=\"node\"}",
           "legendFormat": "Target",
           "range": true,
           "instant": false
         },
         {
           "refId": "C",
-          "expr": "node_zfs_arc_c_max{job=\"node\"}",
+          "expr": "node_zfs_arc_c_max{instance=\"baka\",job=\"node\"}",
           "legendFormat": "Limit",
           "range": true,
           "instant": false
@@ -2231,7 +2231,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * rate(node_zfs_arc_hits{job=\"node\"}[$__rate_interval]) / (rate(node_zfs_arc_hits{job=\"node\"}[$__rate_interval]) + rate(node_zfs_arc_misses{job=\"node\"}[$__rate_interval]))",
+          "expr": "100 * rate(node_zfs_arc_hits{instance=\"baka\",job=\"node\"}[$__rate_interval]) / (rate(node_zfs_arc_hits{instance=\"baka\",job=\"node\"}[$__rate_interval]) + rate(node_zfs_arc_misses{instance=\"baka\",job=\"node\"}[$__rate_interval]))",
           "legendFormat": "Hit rate",
           "range": true,
           "instant": false

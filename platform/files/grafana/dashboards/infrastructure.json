@@ -74,7 +74,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "label_replace(max((time() - node_boot_time_seconds{job=\"node\"}) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120))), \"status\", \"Up\", \"\", \"\") or label_replace((-1 + 0 * max(up{job=\"node\"} == 0 and (time() - timestamp(up{job=\"node\"}) < 120))), \"status\", \"Down\", \"\", \"\")",
+          "expr": "label_replace(max((time() - node_boot_time_seconds{instance=\"baka\",job=\"node\"}) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))), \"status\", \"Up\", \"\", \"\") or label_replace((-1 + 0 * max(up{instance=\"baka\",job=\"node\"} == 0 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))), \"status\", \"Down\", \"\", \"\")",
           "instant": true,
           "range": false
         }
@@ -148,7 +148,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[$__rate_interval]))) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120))",
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{instance=\"baka\",job=\"node\",mode=\"idle\"}[$__rate_interval]))) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))",
           "instant": true,
           "range": false
         }
@@ -232,7 +232,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{job=\"node\"} + on(instance) node_zfs_arc_size{job=\"node\"}) / on(instance) node_memory_MemTotal_bytes{job=\"node\"}) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120))",
+          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{instance=\"baka\",job=\"node\"} + on(instance) node_zfs_arc_size{instance=\"baka\",job=\"node\"}) / on(instance) node_memory_MemTotal_bytes{instance=\"baka\",job=\"node\"}) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))",
           "instant": true,
           "range": false
         }
@@ -507,7 +507,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[$__rate_interval]))) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120))",
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{instance=\"baka\",job=\"node\",mode=\"idle\"}[$__rate_interval]))) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))",
           "instant": false,
           "range": true,
           "legendFormat": "CPU"
@@ -594,7 +594,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{job=\"node\"} + on(instance) node_zfs_arc_size{job=\"node\"}) / on(instance) node_memory_MemTotal_bytes{job=\"node\"}) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120))",
+          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{instance=\"baka\",job=\"node\"} + on(instance) node_zfs_arc_size{instance=\"baka\",job=\"node\"}) / on(instance) node_memory_MemTotal_bytes{instance=\"baka\",job=\"node\"}) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))",
           "instant": false,
           "range": true,
           "legendFormat": "Memory"
@@ -683,14 +683,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(node_disk_read_bytes_total{job=\"node\",device=~\"nvme[0-9]+n[0-9]+|sd[a-z]+|hd[a-z]+\"}[$__rate_interval]) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120)))",
+          "expr": "sum(rate(node_disk_read_bytes_total{instance=\"baka\",job=\"node\",device=~\"nvme[0-9]+n[0-9]+|sd[a-z]+|hd[a-z]+\"}[$__rate_interval]) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120)))",
           "instant": false,
           "range": true,
           "legendFormat": "Read"
         },
         {
           "refId": "B",
-          "expr": "sum(rate(node_disk_written_bytes_total{job=\"node\",device=~\"nvme[0-9]+n[0-9]+|sd[a-z]+|hd[a-z]+\"}[$__rate_interval]) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120)))",
+          "expr": "sum(rate(node_disk_written_bytes_total{instance=\"baka\",job=\"node\",device=~\"nvme[0-9]+n[0-9]+|sd[a-z]+|hd[a-z]+\"}[$__rate_interval]) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120)))",
           "instant": false,
           "range": true,
           "legendFormat": "Write"
@@ -788,14 +788,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "8 * sum(rate(node_network_receive_bytes_total{job=\"node\",device=\"eno1\"}[$__rate_interval]) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120)))",
+          "expr": "8 * sum(rate(node_network_receive_bytes_total{instance=\"baka\",job=\"node\",device=\"eno1\"}[$__rate_interval]) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120)))",
           "instant": false,
           "range": true,
           "legendFormat": "RX"
         },
         {
           "refId": "B",
-          "expr": "8 * sum(rate(node_network_transmit_bytes_total{job=\"node\",device=\"eno1\"}[$__rate_interval]) and on(instance) (up{job=\"node\"} == 1 and (time() - timestamp(up{job=\"node\"}) < 120)))",
+          "expr": "8 * sum(rate(node_network_transmit_bytes_total{instance=\"baka\",job=\"node\",device=\"eno1\"}[$__rate_interval]) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120)))",
           "instant": false,
           "range": true,
           "legendFormat": "TX"

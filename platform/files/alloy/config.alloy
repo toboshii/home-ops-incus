@@ -17,18 +17,23 @@ prometheus.scrape "incus" {
 	}
 }
 
-// Host exporters on the instance bridge gateway.
+// Host exporters: baka on the instance bridge gateway, aho on the LAN.
 prometheus.scrape "host" {
 	targets = [
 		{__address__ = "10.100.0.1:9100", instance = "baka", job = "node"},
 		{__address__ = "10.100.0.1:9134", instance = "baka", job = "zfs"},
 		{__address__ = "10.100.0.1:9633", instance = "baka", job = "smartctl"},
+		{__address__ = "10.20.0.11:9100", instance = "aho", job = "node"},
+		{__address__ = "10.20.0.11:9134", instance = "aho", job = "zfs"},
 	]
 	forward_to = [prometheus.remote_write.native.receiver]
 }
 
 prometheus.scrape "zfs_vdev" {
-	targets    = [{__address__ = "10.100.0.1:9700", instance = "baka", job = "zfs-vdev"}]
+	targets = [
+		{__address__ = "10.100.0.1:9700", instance = "baka", job = "zfs-vdev"},
+		{__address__ = "10.20.0.11:9700", instance = "aho", job = "zfs-vdev"},
+	]
 	forward_to = [prometheus.relabel.zfs_vdev.receiver]
 }
 

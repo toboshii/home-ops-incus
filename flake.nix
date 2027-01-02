@@ -31,6 +31,13 @@
         ];
       };
 
+      nixosConfigurations.aho = nixos.lib.nixosSystem {
+        modules = [
+          disko.nixosModules.disko
+          ./infrastructure/nixos/aho/configuration.nix
+        ];
+      };
+
       devShells = nixpkgs.lib.genAttrs systems (
         system:
         let

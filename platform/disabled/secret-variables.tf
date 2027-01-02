@@ -3,12 +3,6 @@ variable "authentik_secret_key" {
   sensitive = true
 }
 
-# Disabled until the Hetzner Storage Box is set up.
-# variable "borg_passphrase" {
-#   type      = string
-#   sensitive = true
-# }
-
 variable "cloudflared_tunnel_token" {
   type      = string
   sensitive = true
@@ -28,18 +22,6 @@ variable "grafana_client_secret" {
   type      = string
   sensitive = true
 }
-
-# Disabled until the Hetzner Storage Box is set up.
-# variable "hetzner_storage_metrics_token" {
-#   type      = string
-#   sensitive = true
-# }
-
-# Disabled until the Hetzner Storage Box is set up.
-# variable "hetzner_storage_box_password" {
-#   type      = string
-#   sensitive = true
-# }
 
 variable "immich_client_id" {
   type      = string

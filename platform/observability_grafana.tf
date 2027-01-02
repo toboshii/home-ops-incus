@@ -6,8 +6,6 @@ resource "incus_instance" "grafana" {
   profiles = [incus_profile.homelab.name]
   image    = "docker:grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7"
 
-  # Disabled until the Hetzner Storage Box is set up:
-  # "environment.HETZNER_STORAGE_METRICS_TOKEN" = var.hetzner_storage_metrics_token
   # SQLite until Grafana moves to Postgres:
   # "environment.GF_DATABASE_TYPE" = "postgres"
   # "environment.GF_DATABASE_HOST" = "postgres.homelab.internal:5432"

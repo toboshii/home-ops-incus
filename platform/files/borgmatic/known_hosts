@@ -1,1 +1,0 @@
-# REPLACE_ME: ssh-keyscan -p 23 -t ed25519 u000000.your-storagebox.de, then verify against Hetzner's published fingerprints

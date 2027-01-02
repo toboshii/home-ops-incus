@@ -1,7 +1,7 @@
 {
   "uid": "infrastructure",
   "title": "Infrastructure",
-  "description": "Host, Incus instances, storage, SMART and Borgmatic backups.",
+  "description": "Host, Incus instances, storage, SMART and backups.",
   "tags": [
     "infrastructure",
     "incus"
@@ -400,23 +400,22 @@
         "w": 5,
         "h": 3
       },
-      "description": "Borgmatic runs daily at 00:00 UTC. Success stays on schedule for 24 hours, then has a two-hour grace period. The latest failure takes priority. No reported result in the last seven days is Unknown.",
+      "description": "Critical when a copy to tank or the off-site backup failed, or the off-site backup has not started in the last 30 hours.",
       "transparent": false,
       "datasource": {
-        "type": "loki",
-        "uid": "logs"
+        "type": "prometheus",
+        "uid": "metrics"
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "max(max_over_time({service_name=\"borgmatic\"} |~ `^(success|failure|Failed backup)$` | label_format result=`{{ $ts := unixEpoch __timestamp__ }}{{ $rank := mul $ts 4 }}{{ $age := sub (unixEpoch now) $ts }}{{ if or (ne __line__ \"success\") (ge $age 93600) }}{{ add $rank 2 }}{{ else if ge $age 86400 }}{{ add $rank 1 }}{{ else }}{{ $rank }}{{ end }}` | unwrap result | __error__=\"\" [7d])) % 4",
+          "expr": "2 * max(node_systemd_unit_state{job=\"node\", name=~\"(borgbackup-job|syncoid)-.+\", state=\"failed\"} or (time() - (node_systemd_timer_last_trigger_seconds{job=\"node\", name=~\"borgbackup-job-.+\"} > 0) > bool 108000))",
           "instant": true,
           "range": false,
           "datasource": {
-            "type": "loki",
-            "uid": "logs"
-          },
-          "queryType": "instant"
+            "type": "prometheus",
+            "uid": "metrics"
+          }
         }
       ],
       "fieldConfig": {

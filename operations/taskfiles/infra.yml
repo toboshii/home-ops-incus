@@ -3,7 +3,6 @@ version: "3"
 vars:
   MENU_GROUP: INFRASTRUCTURE
   MENU_ORDER: 3
-  # hetzner: Disabled until the Hetzner Storage Box is set up.
   STACKS: [tailscale, incus, cloudflare]
   HOST: root@10.20.0.10
 
@@ -31,6 +30,10 @@ tasks:
     desc: Apply baka configuration
     prompt: Apply NixOS configuration to baka?
     cmd: nixos-rebuild switch --flake .#baka --target-host {{.HOST}}
+
+  host:backup:
+    desc: Run the off-site backup on baka
+    cmd: ssh {{.HOST}} systemctl start --wait borgbackup-job-crate
 
   tofu:
     internal: true

@@ -11,7 +11,7 @@ This is a desired-state homelab repository treated as production.
 - `operations/` contains Task workflows and worker scripts.
 - `secrets/` contains encrypted production secrets.
 
-- Infra = NixOS (ZFS, Samba, Tailscale), Incus, Cloudflare, Tailscale, Hetzner (backups, disabled)
+- Infra = NixOS (ZFS, Samba, Tailscale), Incus, Cloudflare, Tailscale, NameCrane (backups)
 - Platform = native Incus in the `homelab` project
 - Operations = Taskfile
 

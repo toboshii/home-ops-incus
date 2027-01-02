@@ -34,6 +34,8 @@ let
     };
     "tank/backups".set.compression = "zstd";
     "tank/backups/baka" = { };
+    "tank/backups/incus".create.mountpoint = "none";
+    "tank/backups/postgres" = { };
     "tank/incus".create.mountpoint = "none";
   }
   // lib.optionalAttrs ssdtankRecreated {

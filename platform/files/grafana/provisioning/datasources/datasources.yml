@@ -21,15 +21,3 @@ datasources:
     jsonData:
       allowedHosts:
         - https://raw.githubusercontent.com
-
-# Disabled until the Hetzner Storage Box is set up.
-# - name: Hetzner Storage Box
-#   uid: hetzner-storage
-#   type: yesoreyeram-infinity-datasource
-#   access: proxy
-#   jsonData:
-#     auth_method: bearerToken
-#     allowedHosts:
-#       - https://api.hetzner.com
-#   secureJsonData:
-#     bearerToken: $HETZNER_STORAGE_METRICS_TOKEN

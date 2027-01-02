@@ -137,7 +137,7 @@ in
     };
     smartctl = {
       enable = true;
-      # SMART reads during disk I/O reset the USB enclosure, so its drives are left out.
+      # The USB enclosure resets its drives under read load, so they are left out.
       devices = [ "/dev/nvme0" ];
     };
     zfs.enable = true;

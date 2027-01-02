@@ -18,6 +18,28 @@
   "templating": {
     "list": [
       {
+        "name": "node",
+        "label": "Node",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "metrics"
+        },
+        "query": {
+          "query": "label_values(up{job=\"node\"}, instance)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "baka",
+          "value": "baka"
+        },
+        "options": []
+      },
+      {
         "name": "instance",
         "label": "Instance",
         "type": "query",
@@ -26,7 +48,7 @@
           "uid": "metrics"
         },
         "query": {
-          "query": "label_values(incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}, name)",
+          "query": "label_values(incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}, name)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 1,
@@ -74,7 +96,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "label_replace(max((time() - node_boot_time_seconds{instance=\"baka\",job=\"node\"}) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))), \"status\", \"Up\", \"\", \"\") or label_replace((-1 + 0 * max(up{instance=\"baka\",job=\"node\"} == 0 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))), \"status\", \"Down\", \"\", \"\")",
+          "expr": "label_replace(max((time() - node_boot_time_seconds{instance=\"$node\",job=\"node\"}) and on(instance) (up{instance=\"$node\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"$node\",job=\"node\"}) < 120))), \"status\", \"Up\", \"\", \"\") or label_replace((-1 + 0 * max(up{instance=\"$node\",job=\"node\"} == 0 and (time() - timestamp(up{instance=\"$node\",job=\"node\"}) < 120))), \"status\", \"Down\", \"\", \"\")",
           "instant": true,
           "range": false
         }
@@ -148,7 +170,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{instance=\"baka\",job=\"node\",mode=\"idle\"}[$__rate_interval]))) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))",
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{instance=\"$node\",job=\"node\",mode=\"idle\"}[$__rate_interval]))) and on(instance) (up{instance=\"$node\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"$node\",job=\"node\"}) < 120))",
           "instant": true,
           "range": false
         }
@@ -232,7 +254,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{instance=\"baka\",job=\"node\"} + on(instance) node_zfs_arc_size{instance=\"baka\",job=\"node\"}) / on(instance) node_memory_MemTotal_bytes{instance=\"baka\",job=\"node\"}) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))",
+          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{instance=\"$node\",job=\"node\"} + on(instance) node_zfs_arc_size{instance=\"$node\",job=\"node\"}) / on(instance) node_memory_MemTotal_bytes{instance=\"$node\",job=\"node\"}) and on(instance) (up{instance=\"$node\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"$node\",job=\"node\"}) < 120))",
           "instant": true,
           "range": false
         }
@@ -308,7 +330,7 @@
         "w": 5,
         "h": 3
       },
-      "description": "Instances reporting boot metrics out of all containers and VMs in the homelab project, including stopped instances. This does not measure application health.",
+      "description": "Instances reporting boot metrics out of all containers and VMs in the homelab project, including stopped instances. This does not measure application health. None means that the node does not run Incus.",
       "transparent": false,
       "datasource": {
         "type": "prometheus",
@@ -317,7 +339,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "WITH (scrape = up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120), running = count(group by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"})) or vector(0), project_total = sum(max by (resource) (incus_project_resources_total{job=\"incus\",project=\"homelab\",resource=~\"containers|virtual-machines\"})), counts = count_values(\"running\", running) * on() group_left(total) count_values(\"total\", project_total)) (label_join(counts, \"summary\", \" / \", \"running\", \"total\") and on() scrape) or on() label_set(vector(1), \"summary\", \"Unknown\")",
+          "expr": "WITH (scrape = up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120), running = count(group by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"})) or vector(0), project_total = sum(max by (resource) (incus_project_resources_total{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",resource=~\"containers|virtual-machines\"})), counts = count_values(\"running\", running) * on() group_left(total) count_values(\"total\", project_total)) (label_join(counts, \"summary\", \" / \", \"running\", \"total\") and on() scrape) or on() (label_set(vector(1), \"summary\", \"Unknown\") and on() last_over_time(up{job=\"incus\",instance=~\"${node}[.:].+\"}[1d])) or on() label_set(vector(1), \"summary\", \"None\")",
           "instant": true,
           "range": false
         }
@@ -400,7 +422,7 @@
         "w": 5,
         "h": 3
       },
-      "description": "Critical when a copy to tank or the off-site backup failed, or the off-site backup has not succeeded in the last 30 hours.",
+      "description": "All nodes. Critical when a copy to tank or the off-site backup failed, or the off-site backup has not succeeded in the last 30 hours.",
       "transparent": false,
       "datasource": {
         "type": "prometheus",
@@ -507,7 +529,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{instance=\"baka\",job=\"node\",mode=\"idle\"}[$__rate_interval]))) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))",
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{instance=\"$node\",job=\"node\",mode=\"idle\"}[$__rate_interval]))) and on(instance) (up{instance=\"$node\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"$node\",job=\"node\"}) < 120))",
           "instant": false,
           "range": true,
           "legendFormat": "CPU"
@@ -594,7 +616,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{instance=\"baka\",job=\"node\"} + on(instance) node_zfs_arc_size{instance=\"baka\",job=\"node\"}) / on(instance) node_memory_MemTotal_bytes{instance=\"baka\",job=\"node\"}) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120))",
+          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{instance=\"$node\",job=\"node\"} + on(instance) node_zfs_arc_size{instance=\"$node\",job=\"node\"}) / on(instance) node_memory_MemTotal_bytes{instance=\"$node\",job=\"node\"}) and on(instance) (up{instance=\"$node\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"$node\",job=\"node\"}) < 120))",
           "instant": false,
           "range": true,
           "legendFormat": "Memory"
@@ -683,14 +705,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(node_disk_read_bytes_total{instance=\"baka\",job=\"node\",device=~\"nvme[0-9]+n[0-9]+|sd[a-z]+|hd[a-z]+\"}[$__rate_interval]) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120)))",
+          "expr": "sum(rate(node_disk_read_bytes_total{instance=\"$node\",job=\"node\",device=~\"nvme[0-9]+n[0-9]+|sd[a-z]+|hd[a-z]+\"}[$__rate_interval]) and on(instance) (up{instance=\"$node\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"$node\",job=\"node\"}) < 120)))",
           "instant": false,
           "range": true,
           "legendFormat": "Read"
         },
         {
           "refId": "B",
-          "expr": "sum(rate(node_disk_written_bytes_total{instance=\"baka\",job=\"node\",device=~\"nvme[0-9]+n[0-9]+|sd[a-z]+|hd[a-z]+\"}[$__rate_interval]) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120)))",
+          "expr": "sum(rate(node_disk_written_bytes_total{instance=\"$node\",job=\"node\",device=~\"nvme[0-9]+n[0-9]+|sd[a-z]+|hd[a-z]+\"}[$__rate_interval]) and on(instance) (up{instance=\"$node\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"$node\",job=\"node\"}) < 120)))",
           "instant": false,
           "range": true,
           "legendFormat": "Write"
@@ -779,7 +801,7 @@
         "w": 12,
         "h": 7
       },
-      "description": "Physical uplink of baka (eno1). RX/TX are rates of NIC byte counters × 8. Bridge, VLAN and peer counters are excluded to avoid double counting.",
+      "description": "Physical uplinks. RX/TX are rates of NIC byte counters × 8. Bridge, VLAN and peer counters are excluded to avoid double counting.",
       "transparent": false,
       "datasource": {
         "type": "prometheus",
@@ -788,14 +810,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "8 * sum(rate(node_network_receive_bytes_total{instance=\"baka\",job=\"node\",device=\"eno1\"}[$__rate_interval]) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120)))",
+          "expr": "8 * sum(rate(node_network_receive_bytes_total{instance=\"$node\",job=\"node\",device=~\"en.+|eth[0-9]+\"}[$__rate_interval]) and on(instance) (up{instance=\"$node\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"$node\",job=\"node\"}) < 120)))",
           "instant": false,
           "range": true,
           "legendFormat": "RX"
         },
         {
           "refId": "B",
-          "expr": "8 * sum(rate(node_network_transmit_bytes_total{instance=\"baka\",job=\"node\",device=\"eno1\"}[$__rate_interval]) and on(instance) (up{instance=\"baka\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"baka\",job=\"node\"}) < 120)))",
+          "expr": "8 * sum(rate(node_network_transmit_bytes_total{instance=\"$node\",job=\"node\",device=~\"en.+|eth[0-9]+\"}[$__rate_interval]) and on(instance) (up{instance=\"$node\",job=\"node\"} == 1 and (time() - timestamp(up{instance=\"$node\",job=\"node\"}) < 120)))",
           "instant": false,
           "range": true,
           "legendFormat": "TX"
@@ -897,7 +919,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (instance,pool) (zfs_pool_health{job=\"zfs\"} == bool 0) and on(instance) (up{job=\"zfs\"} == 1 and (time() - timestamp(up{job=\"zfs\"}) < 120))",
+          "expr": "max by (instance,pool) (zfs_pool_health{job=\"zfs\",instance=\"$node\"} == bool 0) and on(instance) (up{job=\"zfs\",instance=\"$node\"} == 1 and (time() - timestamp(up{job=\"zfs\",instance=\"$node\"}) < 120))",
           "instant": true,
           "format": "table",
           "range": false
@@ -908,7 +930,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (instance,pool) (zfs_pool_allocated_bytes{job=\"zfs\"}) and on(instance) (up{job=\"zfs\"} == 1 and (time() - timestamp(up{job=\"zfs\"}) < 120))",
+          "expr": "max by (instance,pool) (zfs_pool_allocated_bytes{job=\"zfs\",instance=\"$node\"}) and on(instance) (up{job=\"zfs\",instance=\"$node\"} == 1 and (time() - timestamp(up{job=\"zfs\",instance=\"$node\"}) < 120))",
           "instant": true,
           "format": "table",
           "range": false
@@ -919,7 +941,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (instance,pool) (zfs_pool_free_bytes{job=\"zfs\"}) and on(instance) (up{job=\"zfs\"} == 1 and (time() - timestamp(up{job=\"zfs\"}) < 120))",
+          "expr": "max by (instance,pool) (zfs_pool_free_bytes{job=\"zfs\",instance=\"$node\"}) and on(instance) (up{job=\"zfs\",instance=\"$node\"} == 1 and (time() - timestamp(up{job=\"zfs\",instance=\"$node\"}) < 120))",
           "instant": true,
           "format": "table",
           "range": false
@@ -1063,28 +1085,28 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (instance,device,model_name,serial_number) (smartctl_device{job=\"smartctl\"}) and on(instance) (up{job=\"smartctl\"} == 1 and (time() - timestamp(up{job=\"smartctl\"}) < 120))",
+          "expr": "max by (instance,device,model_name,serial_number) (smartctl_device{job=\"smartctl\",instance=\"$node\"}) and on(instance) (up{job=\"smartctl\",instance=\"$node\"} == 1 and (time() - timestamp(up{job=\"smartctl\",instance=\"$node\"}) < 120))",
           "instant": true,
           "format": "table",
           "range": false
         },
         {
           "refId": "B",
-          "expr": "max by (instance,device) (smartctl_device_smart_status{job=\"smartctl\"}) and on(instance) (up{job=\"smartctl\"} == 1 and (time() - timestamp(up{job=\"smartctl\"}) < 120))",
+          "expr": "max by (instance,device) (smartctl_device_smart_status{job=\"smartctl\",instance=\"$node\"}) and on(instance) (up{job=\"smartctl\",instance=\"$node\"} == 1 and (time() - timestamp(up{job=\"smartctl\",instance=\"$node\"}) < 120))",
           "instant": true,
           "format": "table",
           "range": false
         },
         {
           "refId": "C",
-          "expr": "max by (instance,device) (smartctl_device_temperature{job=\"smartctl\",temperature_type=\"current\"}) and on(instance) (up{job=\"smartctl\"} == 1 and (time() - timestamp(up{job=\"smartctl\"}) < 120))",
+          "expr": "max by (instance,device) (smartctl_device_temperature{job=\"smartctl\",instance=\"$node\",temperature_type=\"current\"}) and on(instance) (up{job=\"smartctl\",instance=\"$node\"} == 1 and (time() - timestamp(up{job=\"smartctl\",instance=\"$node\"}) < 120))",
           "instant": true,
           "format": "table",
           "range": false
         },
         {
           "refId": "D",
-          "expr": "max by (instance,device) (smartctl_device_percentage_used{job=\"smartctl\"}) and on(instance) (up{job=\"smartctl\"} == 1 and (time() - timestamp(up{job=\"smartctl\"}) < 120))",
+          "expr": "max by (instance,device) (smartctl_device_percentage_used{job=\"smartctl\",instance=\"$node\"}) and on(instance) (up{job=\"smartctl\",instance=\"$node\"} == 1 and (time() - timestamp(up{job=\"smartctl\",instance=\"$node\"}) < 120))",
           "instant": true,
           "format": "table",
           "range": false
@@ -1094,7 +1116,7 @@
           "instant": true,
           "range": false,
           "format": "table",
-          "expr": "WITH (temp = max by (instance,device) (smartctl_device_temperature{job=\"smartctl\",temperature_type=\"current\"}) and on(instance) (up{job=\"smartctl\"} == 1 and (time() - timestamp(up{job=\"smartctl\"}) < 120))) label_set(group by (device) (temp >= on(instance,device) max by (instance,device) (smartctl_device_temperature{job=\"smartctl\",temperature_type=\"critical_limit_max\"})), \"temperature_style\", \"{\\\"color\\\":\\\"#F2495C\\\"}\") or on(device) label_set(group by (device) (temp >= on(instance,device) max by (instance,device) (smartctl_device_temperature{job=\"smartctl\",temperature_type=\"op_limit_max\"})), \"temperature_style\", \"{\\\"color\\\":\\\"#FADE2A\\\"}\")"
+          "expr": "WITH (temp = max by (instance,device) (smartctl_device_temperature{job=\"smartctl\",instance=\"$node\",temperature_type=\"current\"}) and on(instance) (up{job=\"smartctl\",instance=\"$node\"} == 1 and (time() - timestamp(up{job=\"smartctl\",instance=\"$node\"}) < 120))) label_set(group by (device) (temp >= on(instance,device) max by (instance,device) (smartctl_device_temperature{job=\"smartctl\",instance=\"$node\",temperature_type=\"critical_limit_max\"})), \"temperature_style\", \"{\\\"color\\\":\\\"#F2495C\\\"}\") or on(device) label_set(group by (device) (temp >= on(instance,device) max by (instance,device) (smartctl_device_temperature{job=\"smartctl\",instance=\"$node\",temperature_type=\"op_limit_max\"})), \"temperature_style\", \"{\\\"color\\\":\\\"#FADE2A\\\"}\")"
         }
       ],
       "transformations": [
@@ -1345,7 +1367,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * ((sum by (name) (rate(incus_cpu_seconds_total{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\",mode=~\"user|system\"}[$__rate_interval]))) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))",
+          "expr": "100 * ((sum by (name) (rate(incus_cpu_seconds_total{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",name=~\"${instance:regex}\",mode=~\"user|system\"}[$__rate_interval]))) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120)))",
           "instant": false,
           "range": true,
           "legendFormat": "{{name}}"
@@ -1416,7 +1438,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\"})) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "expr": "(max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",name=~\"${instance:regex}\"} - incus_memory_MemAvailable_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",name=~\"${instance:regex}\"})) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))",
           "instant": false,
           "range": true,
           "legendFormat": "{{name}}"
@@ -1486,14 +1508,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum by (name) (rate(incus_disk_read_bytes_total{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\"}[$__rate_interval]))) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "expr": "(sum by (name) (rate(incus_disk_read_bytes_total{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",name=~\"${instance:regex}\"}[$__rate_interval]))) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))",
           "instant": false,
           "range": true,
           "legendFormat": "{{name}} Read"
         },
         {
           "refId": "B",
-          "expr": "(sum by (name) (rate(incus_disk_written_bytes_total{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\"}[$__rate_interval]))) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "expr": "(sum by (name) (rate(incus_disk_written_bytes_total{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",name=~\"${instance:regex}\"}[$__rate_interval]))) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))",
           "instant": false,
           "range": true,
           "legendFormat": "{{name}} Write"
@@ -1580,14 +1602,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "8 * sum by (name) (rate(incus_network_receive_bytes_total{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\",device!=\"lo\"}[$__rate_interval])) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "expr": "8 * sum by (name) (rate(incus_network_receive_bytes_total{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",name=~\"${instance:regex}\",device!=\"lo\"}[$__rate_interval])) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))",
           "instant": false,
           "range": true,
           "legendFormat": "{{name}} RX"
         },
         {
           "refId": "B",
-          "expr": "8 * sum by (name) (rate(incus_network_transmit_bytes_total{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\",device!=\"lo\"}[$__rate_interval])) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "expr": "8 * sum by (name) (rate(incus_network_transmit_bytes_total{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",name=~\"${instance:regex}\",device!=\"lo\"}[$__rate_interval])) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))",
           "instant": false,
           "range": true,
           "legendFormat": "{{name}} TX"
@@ -1674,49 +1696,49 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(2 + 0 * max by (name, type) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"})) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "expr": "(2 + 0 * max by (name, type) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"})) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "B",
-          "expr": "100 * ((sum by (name) (rate(incus_cpu_seconds_total{job=\"incus\",project=\"homelab\",mode=~\"user|system\"}[$__rate_interval]))) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / on(name) ((max by (name) (incus_cpu_effective_total{job=\"incus\",project=\"homelab\",type=\"container\"}) > 0) or count by (name) (incus_cpu_seconds_total{job=\"incus\",project=\"homelab\",type=\"virtual-machine\",mode=\"user\"}))",
+          "expr": "100 * ((sum by (name) (rate(incus_cpu_seconds_total{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mode=~\"user|system\"}[$__rate_interval]))) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))) / on(name) ((max by (name) (incus_cpu_effective_total{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",type=\"container\"}) > 0) or count by (name) (incus_cpu_seconds_total{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",type=\"virtual-machine\",mode=\"user\"}))",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "C",
-          "expr": "(100 * ((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / on(name) (max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"}) > 0)) + on(name) (((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / 1e20)",
+          "expr": "(100 * ((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))) / on(name) (max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) > 0)) + on(name) (((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))) / 1e20)",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "D",
-          "expr": "(100 * ((max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / on(name) (max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"}) > 0)) + on(name) (((max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / 1e20)",
+          "expr": "(100 * ((max by (name) (incus_filesystem_size_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))) / on(name) (max by (name) (incus_filesystem_size_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"}) > 0)) + on(name) (((max by (name) (incus_filesystem_size_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))) / 1e20)",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "E",
-          "expr": "(time() - max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "expr": "(time() - max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "F",
-          "expr": "WITH (used = ((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))) ((100 * ((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / on(name) (max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"}) > 0)) + on(name) (((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / 1e20)) * on(name) group_left(usage_text) (label_join(label_set(count_values by (name) (\"amount\", round((used and used >= 1073741824) / 1073741824, 0.1)), \"unit\", \"GiB\"), \"usage_text\", \" \", \"amount\", \"unit\") or label_join(label_set(count_values by (name) (\"amount\", round((used and used < 1073741824) / 1048576, 0.1)), \"unit\", \"MiB\"), \"usage_text\", \" \", \"amount\", \"unit\"))",
+          "expr": "WITH (used = ((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120)))) ((100 * ((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))) / on(name) (max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) > 0)) + on(name) (((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))) / 1e20)) * on(name) group_left(usage_text) (label_join(label_set(count_values by (name) (\"amount\", round((used and used >= 1073741824) / 1073741824, 0.1)), \"unit\", \"GiB\"), \"usage_text\", \" \", \"amount\", \"unit\") or label_join(label_set(count_values by (name) (\"amount\", round((used and used < 1073741824) / 1048576, 0.1)), \"unit\", \"MiB\"), \"usage_text\", \" \", \"amount\", \"unit\"))",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "G",
-          "expr": "WITH (used = ((max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))) ((100 * ((max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / on(name) (max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"}) > 0)) + on(name) (((max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / 1e20)) * on(name) group_left(usage_text) (label_join(label_set(count_values by (name) (\"amount\", round((used and used >= 1073741824) / 1073741824, 0.1)), \"unit\", \"GiB\"), \"usage_text\", \" \", \"amount\", \"unit\") or label_join(label_set(count_values by (name) (\"amount\", round((used and used < 1073741824) / 1048576, 0.1)), \"unit\", \"MiB\"), \"usage_text\", \" \", \"amount\", \"unit\"))",
+          "expr": "WITH (used = ((max by (name) (incus_filesystem_size_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120)))) ((100 * ((max by (name) (incus_filesystem_size_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))) / on(name) (max by (name) (incus_filesystem_size_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"}) > 0)) + on(name) (((max by (name) (incus_filesystem_size_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",instance=~\"${node}[.:].+\",project=\"homelab\"}) and on() (up{job=\"incus\",instance=~\"${node}[.:].+\"} == 1 and (time() - timestamp(up{job=\"incus\",instance=~\"${node}[.:].+\"}) < 120))) / 1e20)) * on(name) group_left(usage_text) (label_join(label_set(count_values by (name) (\"amount\", round((used and used >= 1073741824) / 1073741824, 0.1)), \"unit\", \"GiB\"), \"usage_text\", \" \", \"amount\", \"unit\") or label_join(label_set(count_values by (name) (\"amount\", round((used and used < 1073741824) / 1048576, 0.1)), \"unit\", \"MiB\"), \"usage_text\", \" \", \"amount\", \"unit\"))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1844,7 +1866,7 @@
                 "value": [
                   {
                     "title": "Show instance history",
-                    "url": "/d/infrastructure/infrastructure?from=${__from}&to=${__to}&var-instance=${__value.raw}&viewPanel=panel-64"
+                    "url": "/d/infrastructure/infrastructure?from=${__from}&to=${__to}&var-node=${node}&var-instance=${__value.raw}&viewPanel=panel-64"
                   }
                 ]
               }

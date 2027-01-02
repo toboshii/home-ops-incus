@@ -1,7 +1,7 @@
 {
   "uid": "zfs",
   "title": "ZFS",
-  "description": "Health, capacity, drives and activity of rpool, ssdtank and tank.",
+  "description": "Health, capacity, drives and activity of the ZFS pools on each node.",
   "tags": [
     "infrastructure",
     "zfs"
@@ -31,11 +31,11 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "rpool",
+      "title": "Health",
       "gridPos": {
         "x": 0,
         "y": 1,
-        "w": 8,
+        "w": 24,
         "h": 3
       },
       "datasource": {
@@ -45,10 +45,11 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(zfs_pool_health{job=\"zfs\",pool=\"rpool\"})",
+          "expr": "max by (pool) (zfs_pool_health{job=\"zfs\",instance=\"$node\"})",
           "instant": true,
           "range": false,
-          "format": "time_series"
+          "format": "time_series",
+          "legendFormat": "{{pool}}"
         }
       ],
       "fieldConfig": {
@@ -110,189 +111,7 @@
           "fields": "",
           "values": false
         },
-        "textMode": "value",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "text": {
-          "valueSize": 32
-        }
-      }
-    },
-    {
-      "id": 3,
-      "type": "stat",
-      "title": "ssdtank",
-      "gridPos": {
-        "x": 8,
-        "y": 1,
-        "w": 8,
-        "h": 3
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "metrics"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "max(zfs_pool_health{job=\"zfs\",pool=\"ssdtank\"})",
-          "instant": true,
-          "range": false,
-          "format": "time_series"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "Unknown",
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "Online",
-                  "color": "#73BF69"
-                },
-                "1": {
-                  "text": "Degraded",
-                  "color": "#FADE2A"
-                },
-                "2": {
-                  "text": "Faulted",
-                  "color": "#F2495C"
-                },
-                "3": {
-                  "text": "Offline",
-                  "color": "#F2495C"
-                },
-                "4": {
-                  "text": "Unavailable",
-                  "color": "#F2495C"
-                },
-                "5": {
-                  "text": "Removed",
-                  "color": "#F2495C"
-                },
-                "6": {
-                  "text": "Suspended",
-                  "color": "#F2495C"
-                }
-              }
-            },
-            {
-              "type": "special",
-              "options": {
-                "match": "null",
-                "result": {
-                  "text": "N/A",
-                  "color": "#8E8E8E"
-                }
-              }
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "text": {
-          "valueSize": 32
-        }
-      }
-    },
-    {
-      "id": 4,
-      "type": "stat",
-      "title": "tank",
-      "gridPos": {
-        "x": 16,
-        "y": 1,
-        "w": 8,
-        "h": 3
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "metrics"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "max(zfs_pool_health{job=\"zfs\",pool=\"tank\"})",
-          "instant": true,
-          "range": false,
-          "format": "time_series"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "Unknown",
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "Online",
-                  "color": "#73BF69"
-                },
-                "1": {
-                  "text": "Degraded",
-                  "color": "#FADE2A"
-                },
-                "2": {
-                  "text": "Faulted",
-                  "color": "#F2495C"
-                },
-                "3": {
-                  "text": "Offline",
-                  "color": "#F2495C"
-                },
-                "4": {
-                  "text": "Unavailable",
-                  "color": "#F2495C"
-                },
-                "5": {
-                  "text": "Removed",
-                  "color": "#F2495C"
-                },
-                "6": {
-                  "text": "Suspended",
-                  "color": "#F2495C"
-                }
-              }
-            },
-            {
-              "type": "special",
-              "options": {
-                "match": "null",
-                "result": {
-                  "text": "N/A",
-                  "color": "#8E8E8E"
-                }
-              }
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value",
+        "textMode": "value_and_name",
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
@@ -319,42 +138,42 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (pool) (zfs_pool_size_bytes{job=\"zfs\"})",
+          "expr": "max by (pool) (zfs_pool_size_bytes{job=\"zfs\",instance=\"$node\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "B",
-          "expr": "max by (pool) (zfs_pool_allocated_bytes{job=\"zfs\"})",
+          "expr": "max by (pool) (zfs_pool_allocated_bytes{job=\"zfs\",instance=\"$node\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "C",
-          "expr": "max by (pool) (zfs_pool_free_bytes{job=\"zfs\"})",
+          "expr": "max by (pool) (zfs_pool_free_bytes{job=\"zfs\",instance=\"$node\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "D",
-          "expr": "100 * max by (pool) (zfs_pool_allocated_bytes{job=\"zfs\"}) / max by (pool) (zfs_pool_size_bytes{job=\"zfs\"})",
+          "expr": "100 * max by (pool) (zfs_pool_allocated_bytes{job=\"zfs\",instance=\"$node\"}) / max by (pool) (zfs_pool_size_bytes{job=\"zfs\",instance=\"$node\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "E",
-          "expr": "100 * max by (pool) (zfs_pool_fragmentation_ratio{job=\"zfs\"})",
+          "expr": "100 * max by (pool) (zfs_pool_fragmentation_ratio{job=\"zfs\",instance=\"$node\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "F",
-          "expr": "max by (pool) (zfs_pool_readonly{job=\"zfs\"})",
+          "expr": "max by (pool) (zfs_pool_readonly{job=\"zfs\",instance=\"$node\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -653,42 +472,42 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "label_replace(max by (zpool) (zfs_pool_errors{job=\"zfs-vdev\"}), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
+          "expr": "label_replace(max by (zpool) (zfs_pool_errors{job=\"zfs-vdev\",instance=\"$node\"}), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "B",
-          "expr": "label_replace(max by (zpool) (1000 * max_over_time((zfs_pool_scan_end_time_seconds{job=\"zfs-vdev\"} and on (zpool) (zfs_pool_scan_func{job=\"zfs-vdev\"} == 1) and on (zpool) (zfs_pool_scan_state{job=\"zfs-vdev\"} == 2))[80d:1h])), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
+          "expr": "label_replace(max by (zpool) (1000 * max_over_time((zfs_pool_scan_end_time_seconds{job=\"zfs-vdev\",instance=\"$node\"} and on (zpool) (zfs_pool_scan_func{job=\"zfs-vdev\",instance=\"$node\"} == 1) and on (zpool) (zfs_pool_scan_state{job=\"zfs-vdev\",instance=\"$node\"} == 2))[80d:1h])), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "C",
-          "expr": "label_replace(max by (zpool) (zfs_pool_scan_state{job=\"zfs-vdev\"} and on (zpool) (zfs_pool_scan_func{job=\"zfs-vdev\"} == 1)), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
+          "expr": "label_replace(max by (zpool) (zfs_pool_scan_state{job=\"zfs-vdev\",instance=\"$node\"} and on (zpool) (zfs_pool_scan_func{job=\"zfs-vdev\",instance=\"$node\"} == 1)), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "D",
-          "expr": "label_replace(max by (zpool) ((zfs_pool_scan_end_time_seconds{job=\"zfs-vdev\"} - zfs_pool_scan_start_time_seconds{job=\"zfs-vdev\"}) and on (zpool) (zfs_pool_scan_func{job=\"zfs-vdev\"} == 1) and on (zpool) (zfs_pool_scan_state{job=\"zfs-vdev\"} == 2)), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
+          "expr": "label_replace(max by (zpool) ((zfs_pool_scan_end_time_seconds{job=\"zfs-vdev\",instance=\"$node\"} - zfs_pool_scan_start_time_seconds{job=\"zfs-vdev\",instance=\"$node\"}) and on (zpool) (zfs_pool_scan_func{job=\"zfs-vdev\",instance=\"$node\"} == 1) and on (zpool) (zfs_pool_scan_state{job=\"zfs-vdev\",instance=\"$node\"} == 2)), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "E",
-          "expr": "label_replace(max by (zpool) (zfs_pool_scan_processed_bytes{job=\"zfs-vdev\"} and on (zpool) (zfs_pool_scan_func{job=\"zfs-vdev\"} == 1)), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
+          "expr": "label_replace(max by (zpool) (zfs_pool_scan_processed_bytes{job=\"zfs-vdev\",instance=\"$node\"} and on (zpool) (zfs_pool_scan_func{job=\"zfs-vdev\",instance=\"$node\"} == 1)), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "F",
-          "expr": "label_replace(max by (zpool) (zfs_pool_scan_errors{job=\"zfs-vdev\"} and on (zpool) (zfs_pool_scan_func{job=\"zfs-vdev\"} == 1)), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
+          "expr": "label_replace(max by (zpool) (zfs_pool_scan_errors{job=\"zfs-vdev\",instance=\"$node\"} and on (zpool) (zfs_pool_scan_func{job=\"zfs-vdev\",instance=\"$node\"} == 1)), \"pool\", \"$1\", \"zpool\", \"(.+)\")",
           "instant": true,
           "range": false,
           "format": "table"
@@ -970,49 +789,49 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "label_replace(label_replace(label_replace(label_replace(max by (device,pool,model,serial) (node_disk_info{instance=\"baka\",job=\"node\",model=~\"CT500P3SSD8|TEAM TM8FPK002T|WDC_WD180EDGZ.*\"}), \"pool\", \"rpool\", \"model\", \"CT500.*\"), \"pool\", \"ssdtank\", \"model\", \"TEAM.*\"), \"pool\", \"tank\", \"model\", \"WDC.*\"), \"device\", \"$1\", \"device\", \"(nvme[0-9]+)n[0-9]+\")",
+          "expr": "label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (device,pool,model,serial) (node_disk_info{instance=\"$node\",job=\"node\",model=~\"CT500P3SSD8|TEAM TM8FPK002T|WDC_WD180EDGZ.*|ORICO|ST24000DM001.*\"}), \"pool\", \"rpool\", \"model\", \"CT500.*\"), \"pool\", \"ssdtank\", \"model\", \"TEAM.*\"), \"pool\", \"tank\", \"model\", \"WDC.*\"), \"pool\", \"nvme\", \"model\", \"ORICO\"), \"pool\", \"backup\", \"model\", \"ST24000.*\"), \"device\", \"$1\", \"device\", \"(nvme[0-9]+)n[0-9]+\")",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "B",
-          "expr": "max by (device) (smartctl_device_smart_status{job=\"smartctl\"})",
+          "expr": "max by (device) (smartctl_device_smart_status{job=\"smartctl\",instance=\"$node\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "C",
-          "expr": "max by (device) (smartctl_device_temperature{job=\"smartctl\",temperature_type=\"current\"})",
+          "expr": "max by (device) (smartctl_device_temperature{job=\"smartctl\",instance=\"$node\",temperature_type=\"current\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "D",
-          "expr": "sum by (device) (smartctl_device_attribute{job=\"smartctl\",attribute_value_type=\"raw\",attribute_name=~\"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable\"}) or max by (device) (smartctl_device_media_errors{job=\"smartctl\"})",
+          "expr": "sum by (device) (smartctl_device_attribute{job=\"smartctl\",instance=\"$node\",attribute_value_type=\"raw\",attribute_name=~\"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable\"}) or max by (device) (smartctl_device_media_errors{job=\"smartctl\",instance=\"$node\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "E",
-          "expr": "max by (device) (smartctl_device_attribute{job=\"smartctl\",attribute_value_type=\"raw\",attribute_name=~\"UDMA_CRC_Error_Count\"})",
+          "expr": "max by (device) (smartctl_device_attribute{job=\"smartctl\",instance=\"$node\",attribute_value_type=\"raw\",attribute_name=~\"UDMA_CRC_Error_Count\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "F",
-          "expr": "max by (device) ((smartctl_device_attribute{job=\"smartctl\",attribute_value_type=\"raw\",attribute_name=\"UDMA_CRC_Error_Count\"} * on (instance,device) group_left (serial_number) smartctl_device{job=\"smartctl\"}) - on (serial_number) group_left () max by (serial_number) (smartctl_device_attribute{job=\"smartctl\",attribute_value_type=\"raw\",attribute_name=\"UDMA_CRC_Error_Count\"} offset 7d * on (instance,device) group_left (serial_number) smartctl_device{job=\"smartctl\"} offset 7d))",
+          "expr": "max by (device) ((smartctl_device_attribute{job=\"smartctl\",instance=\"$node\",attribute_value_type=\"raw\",attribute_name=\"UDMA_CRC_Error_Count\"} * on (instance,device) group_left (serial_number) smartctl_device{job=\"smartctl\",instance=\"$node\"}) - on (serial_number) group_left () max by (serial_number) (smartctl_device_attribute{job=\"smartctl\",instance=\"$node\",attribute_value_type=\"raw\",attribute_name=\"UDMA_CRC_Error_Count\"} offset 7d * on (instance,device) group_left (serial_number) smartctl_device{job=\"smartctl\",instance=\"$node\"} offset 7d))",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "G",
-          "expr": "max by (device) (smartctl_device_percentage_used{job=\"smartctl\"})",
+          "expr": "max by (device) (smartctl_device_percentage_used{job=\"smartctl\",instance=\"$node\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1338,35 +1157,35 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (zpool,path) (zfs_vdev_state{job=\"zfs-vdev\",path!=\"\"})",
+          "expr": "max by (zpool,path) (zfs_vdev_state{job=\"zfs-vdev\",instance=\"$node\",path!=\"\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "B",
-          "expr": "max by (path) (zfs_vdev_errors{job=\"zfs-vdev\",path!=\"\",type=\"read\"})",
+          "expr": "max by (path) (zfs_vdev_errors{job=\"zfs-vdev\",instance=\"$node\",path!=\"\",type=\"read\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "C",
-          "expr": "max by (path) (zfs_vdev_errors{job=\"zfs-vdev\",path!=\"\",type=\"write\"})",
+          "expr": "max by (path) (zfs_vdev_errors{job=\"zfs-vdev\",instance=\"$node\",path!=\"\",type=\"write\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "D",
-          "expr": "max by (path) (zfs_vdev_errors{job=\"zfs-vdev\",path!=\"\",type=\"checksum\"})",
+          "expr": "max by (path) (zfs_vdev_errors{job=\"zfs-vdev\",instance=\"$node\",path!=\"\",type=\"checksum\"})",
           "instant": true,
           "range": false,
           "format": "table"
         },
         {
           "refId": "E",
-          "expr": "max by (path) (zfs_vdev_slow_ios{job=\"zfs-vdev\",path!=\"\"})",
+          "expr": "max by (path) (zfs_vdev_slow_ios{job=\"zfs-vdev\",instance=\"$node\",path!=\"\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1708,11 +1527,11 @@
         "type": "prometheus",
         "uid": "metrics"
       },
-      "description": "Dataset reads, including reads served from ARC.",
+      "description": "Reads from the drives, so reads served from ARC are not included.",
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (zpool) (rate(node_zfs_zpool_dataset_nread{instance=\"baka\",job=\"node\"}[$__rate_interval]))",
+          "expr": "sum by (zpool) (rate(zfs_vdev_bytes{job=\"zfs-vdev\",instance=\"$node\",vdev=\"root\",type=\"read\"}[$__rate_interval]))",
           "legendFormat": "{{zpool}}",
           "range": true,
           "instant": false
@@ -1776,6 +1595,36 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nvme"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "backup"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
           }
         ]
       },
@@ -1806,11 +1655,11 @@
         "type": "prometheus",
         "uid": "metrics"
       },
-      "description": "Dataset writes before compression and mirroring.",
+      "description": "Writes to the drives, after compression and including every mirror copy.",
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (zpool) (rate(node_zfs_zpool_dataset_nwritten{instance=\"baka\",job=\"node\"}[$__rate_interval]))",
+          "expr": "sum by (zpool) (rate(zfs_vdev_bytes{job=\"zfs-vdev\",instance=\"$node\",vdev=\"root\",type=\"write\"}[$__rate_interval]))",
           "legendFormat": "{{zpool}}",
           "range": true,
           "instant": false
@@ -1864,6 +1713,36 @@
             "matcher": {
               "id": "byName",
               "options": "tank"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nvme"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "backup"
             },
             "properties": [
               {
@@ -1908,7 +1787,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * max by (pool) (zfs_pool_allocated_bytes{job=\"zfs\"}) / max by (pool) (zfs_pool_size_bytes{job=\"zfs\"})",
+          "expr": "100 * max by (pool) (zfs_pool_allocated_bytes{job=\"zfs\",instance=\"$node\"}) / max by (pool) (zfs_pool_size_bytes{job=\"zfs\",instance=\"$node\"})",
           "legendFormat": "{{pool}}",
           "range": true,
           "instant": false
@@ -1973,6 +1852,36 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nvme"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "backup"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2007,7 +1916,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * max by (pool) (zfs_pool_fragmentation_ratio{job=\"zfs\"})",
+          "expr": "100 * max by (pool) (zfs_pool_fragmentation_ratio{job=\"zfs\",instance=\"$node\"})",
           "legendFormat": "{{pool}}",
           "range": true,
           "instant": false
@@ -2072,6 +1981,36 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nvme"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "backup"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2119,21 +2058,21 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "node_zfs_arc_size{instance=\"baka\",job=\"node\"}",
+          "expr": "node_zfs_arc_size{instance=\"$node\",job=\"node\"}",
           "legendFormat": "Size",
           "range": true,
           "instant": false
         },
         {
           "refId": "B",
-          "expr": "node_zfs_arc_c{instance=\"baka\",job=\"node\"}",
+          "expr": "node_zfs_arc_c{instance=\"$node\",job=\"node\"}",
           "legendFormat": "Target",
           "range": true,
           "instant": false
         },
         {
           "refId": "C",
-          "expr": "node_zfs_arc_c_max{instance=\"baka\",job=\"node\"}",
+          "expr": "node_zfs_arc_c_max{instance=\"$node\",job=\"node\"}",
           "legendFormat": "Limit",
           "range": true,
           "instant": false
@@ -2231,7 +2170,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * rate(node_zfs_arc_hits{instance=\"baka\",job=\"node\"}[$__rate_interval]) / (rate(node_zfs_arc_hits{instance=\"baka\",job=\"node\"}[$__rate_interval]) + rate(node_zfs_arc_misses{instance=\"baka\",job=\"node\"}[$__rate_interval]))",
+          "expr": "100 * rate(node_zfs_arc_hits{instance=\"$node\",job=\"node\"}[$__rate_interval]) / (rate(node_zfs_arc_hits{instance=\"$node\",job=\"node\"}[$__rate_interval]) + rate(node_zfs_arc_misses{instance=\"$node\",job=\"node\"}[$__rate_interval]))",
           "legendFormat": "Hit rate",
           "range": true,
           "instant": false
@@ -2283,5 +2222,31 @@
         }
       }
     }
-  ]
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "node",
+        "label": "Node",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "metrics"
+        },
+        "query": {
+          "query": "label_values(up{job=\"node\"}, instance)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "baka",
+          "value": "baka"
+        },
+        "options": []
+      }
+    ]
+  }
 }

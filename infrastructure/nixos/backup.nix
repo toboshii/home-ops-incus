@@ -154,7 +154,10 @@ in
     isSystemUser = true;
     group = "aho";
     useDefaultShell = true;
-    openssh.authorizedKeys.keys = [ ];
+    # Created on aho.
+    openssh.authorizedKeys.keys = [
+      ''from="10.20.0.11",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA/tYvreVUb7xjAi5V1a2fu79Qcq9Co+lXWikEPPLsvp aho-backup''
+    ];
   };
   systemd.services.aho-send = {
     wantedBy = [ "multi-user.target" ];

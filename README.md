@@ -67,12 +67,10 @@ Applications run as containers and virtual machines on a single NixOS host runni
 
 - Mirrored ZFS storage with persistent volume deletion protection.
 - Hourly snapshots with seven-day retention for selected volumes.
-- Daily encrypted off-site backups through Borgmatic and Hetzner Storage Box (currently disabled).
+- Daily encrypted off-site backups through Borg and a NameCrane Crate.
 - Logical PostgreSQL backups.
 - Daily, weekly and monthly backup retention.
-- Guided recovery from local snapshots or off-site backups.
-- Coordinated workload shutdown, backup locking and pre-restore rollback copies.
-- Host snapshots replicated to the NAS pool with Sanoid and Syncoid.
+- Host and app volume snapshots replicated to the NAS pool with Sanoid and Syncoid.
 
 </details>
 
@@ -84,7 +82,7 @@ Applications run as containers and virtual machines on a single NixOS host runni
 - Storage capacity and disk health monitoring.
 - Application availability, DNS and internet connectivity probes.
 - Network traffic, latency and Wi-Fi monitoring.
-- Centralized Incus events, router logs and backup logs.
+- Centralized Incus events and router logs.
 - Grafana dashboards and alerting.
 - Alert notifications through ntfy.
 
@@ -124,9 +122,49 @@ Applications run as containers and virtual machines on a single NixOS host runni
 
 [Task](https://taskfile.dev/) provides a cli for all the homelab operations.
 
+### Restore a Backup
+
+Run these on baka as root. `borg-job-crate` is Borg with the Crate's address and passphrase already set. This example restores Sonarr.
+
+1. Get the files from the Crate:
+
+   ```sh
+   mkdir -p /tank/backups/restore && cd /tank/backups/restore
+   borg-job-crate list
+   borg-job-crate extract --numeric-ids ::ARCHIVE incus/sonarr
+   ```
+
+   Or from the copies on `tank`, which go back seven days:
+
+   ```sh
+   zfs list -t snapshot tank/backups/incus/sonarr
+   mkdir -p /tank/backups/restore/incus/sonarr && cd /tank/backups/restore
+   mount -t zfs tank/backups/incus/sonarr@SNAPSHOT incus/sonarr
+   ```
+
+2. Save the current data, then replace it:
+
+   ```sh
+   incus storage volume snapshot create data sonarr before-restore --project homelab
+   incus stop sonarr --project homelab
+   mount -t zfs ssdtank/incus/custom/homelab_sonarr /mnt &&
+     find /mnt -mindepth 1 -delete &&
+     cp -a incus/sonarr/. /mnt/
+   umount /mnt
+   incus start sonarr --project homelab
+   ```
+
+For a PostgreSQL database, stop its app, extract `tank/backups/postgres` from the archive and load the dump:
+
+```sh
+incus exec -T postgres --project homelab -- sh -c 'PGPASSWORD=$POSTGRES_PASSWORD pg_restore -U postgres --clean --if-exists -d silo' <tank/backups/postgres/silo.dump
+```
+
+Documents are in `documents` in each archive. Without baka, use Borg with the Crate's master login and `BORG_PASSPHRASE`.
+
 ## Before the First Deploy
 
-Find every placeholder with `grep -rnE 'REPLACE_ME|example\.com|u000000|000000000000|00:00:00|"XX"' --exclude=README.md .`
+Find every placeholder with `grep -rnE 'REPLACE_ME|example\.com|000000000000|00:00:00|"XX"' --exclude=README.md .`
 
 | Value | Where |
 |---|---|
@@ -134,7 +172,7 @@ Find every placeholder with `grep -rnE 'REPLACE_ME|example\.com|u000000|00000000
 | Cloudflare account ID | `CLOUDFLARE_ACCOUNT_ID` in `secrets/production.sops.env` (the zone ID is looked up from `DOMAIN`) |
 | Allowed country (`XX`) | `infrastructure/cloudflare/locals.tf` |
 | Boot disk and data disks | `infrastructure/nixos/disko.nix`, `infrastructure/nixos/disko-ssdtank.nix` |
-| Hetzner Storage Box user and host key | `platform/files/borgmatic/` |
+| NameCrane Crate host, user and host key | `infrastructure/nixos/backup.nix` |
 | age public key | `.sops.yaml` |
 | Host address (`10.20.0.10`) and LAN (`10.20.0.0/24`) | `infrastructure/nixos/configuration.nix`, `platform/network_acls.tf`, `platform/locals.tf` |
 

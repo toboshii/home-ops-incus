@@ -7,11 +7,6 @@ vars:
   MENU_ORDER: 1
 
 includes:
-  # Disabled until the Hetzner Storage Box is set up.
-  # backup-restore:
-  #   taskfile: operations/taskfiles/backup-restore.yml
-  #   flatten: true
-
   check:
     taskfile: operations/taskfiles/check.yml
     flatten: true

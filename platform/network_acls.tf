@@ -41,12 +41,6 @@ locals {
     { from = "deco_main", to = "alloy", port = "1514", protocol = "udp" },
     { from = "deco_relay", to = "alloy", port = "1514", protocol = "udp" },
 
-    # Backup
-    # Disabled until the Hetzner Storage Box is set up.
-    # { from = "borgmatic", to = "postgres", port = "5432" },
-    # { from = "borgmatic", to = "loki", port = "3100" },
-    # { from = "borgmatic", to = "internet", port = "23,80,443" },
-
     # Cloudflared
     { from = "cloudflared", to = "traefik", port = "443" },
     { from = "cloudflared", to = "internet", port = "443,7844" },

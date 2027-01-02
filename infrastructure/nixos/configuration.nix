@@ -25,6 +25,7 @@ in
 {
   imports = [
     ./alloy.nix
+    ./backup.nix
     ./disko.nix
     ./hardware.nix
     ./homeops-deploy.nix

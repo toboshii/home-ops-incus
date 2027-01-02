@@ -135,7 +135,11 @@ in
         "--collector.textfile.directory=${status}"
       ];
     };
-    smartctl.enable = true;
+    smartctl = {
+      enable = true;
+      # SMART reads during disk I/O reset the USB enclosure, so its drives are left out.
+      devices = [ "/dev/nvme0" ];
+    };
     zfs.enable = true;
     zfs-siebenmann = {
       enable = true;

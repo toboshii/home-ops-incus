@@ -122,6 +122,46 @@ Applications run as containers and virtual machines on a single NixOS host runni
 
 [Task](https://taskfile.dev/) provides a cli for all the homelab operations.
 
+### Restore a Backup
+
+Run these on baka as root. `borg-job-crate` is Borg with the Crate's address and passphrase already set. This example restores Sonarr.
+
+1. Get the files from the Crate:
+
+   ```sh
+   mkdir -p /tank/backups/restore && cd /tank/backups/restore
+   borg-job-crate list
+   borg-job-crate extract --numeric-ids ::ARCHIVE incus/sonarr
+   ```
+
+   Or from the copies on `tank`, which go back seven days:
+
+   ```sh
+   zfs list -t snapshot tank/backups/incus/sonarr
+   mkdir -p /tank/backups/restore/incus/sonarr && cd /tank/backups/restore
+   mount -t zfs tank/backups/incus/sonarr@SNAPSHOT incus/sonarr
+   ```
+
+2. Save the current data, then replace it:
+
+   ```sh
+   incus storage volume snapshot create data sonarr before-restore --project homelab
+   incus stop sonarr --project homelab
+   mount -t zfs ssdtank/incus/custom/homelab_sonarr /mnt &&
+     find /mnt -mindepth 1 -delete &&
+     cp -a incus/sonarr/. /mnt/
+   umount /mnt
+   incus start sonarr --project homelab
+   ```
+
+For a PostgreSQL database, stop its app, extract `tank/backups/postgres` from the archive and load the dump:
+
+```sh
+incus exec -T postgres --project homelab -- sh -c 'PGPASSWORD=$POSTGRES_PASSWORD pg_restore -U postgres --clean --if-exists -d silo' <tank/backups/postgres/silo.dump
+```
+
+Documents are in `documents` in each archive. Without baka, use Borg with the Crate's master login and `BORG_PASSPHRASE`.
+
 ## Before the First Deploy
 
 Find every placeholder with `grep -rnE 'REPLACE_ME|example\.com|000000000000|00:00:00|"XX"' --exclude=README.md .`

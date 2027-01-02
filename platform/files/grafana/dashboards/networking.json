@@ -606,16 +606,128 @@
       "transparent": false
     },
     {
+      "id": 47,
+      "type": "stat",
+      "title": "WAN downloaded",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(increase(node_network_receive_bytes_total{job=\"openwrt\",node=\"$router\",device=\"eth1\"}[$__range]))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "decbytes",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "mappings": [],
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "description": "Total over the selected time range, including hardware-offloaded traffic."
+    },
+    {
+      "id": 48,
+      "type": "stat",
+      "title": "WAN uploaded",
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(increase(node_network_transmit_bytes_total{job=\"openwrt\",node=\"$router\",device=\"eth1\"}[$__range]))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "decbytes",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#56A3A6"
+          },
+          "mappings": [],
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "description": "Total over the selected time range, including hardware-offloaded traffic."
+    },
+    {
       "id": 12,
       "type": "timeseries",
       "title": "WAN traffic",
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 28,
         "w": 12,
         "h": 8
       },
-      "description": "One accounting boundary: physical WAN eth1; never summed with VLAN/tunnel counters. 30s scrapes, 120s freshness gate; rate over $__rate_interval handles resets, ×8 converts bytes/s to bits/s. Hardware-offloaded traffic may be missing. RX download and TX upload both positive. Network filter cannot hide WAN.",
+      "description": "One accounting boundary: physical WAN eth1; never summed with VLAN/tunnel counters. 60s scrapes, 120s freshness gate; rate over $__rate_interval handles resets, ×8 converts bytes/s to bits/s. Includes hardware-offloaded traffic. RX download and TX upload both positive. Network filter cannot hide WAN.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -724,7 +836,7 @@
       "title": "VLAN traffic",
       "gridPos": {
         "x": 12,
-        "y": 25,
+        "y": 28,
         "w": 12,
         "h": 8
       },
@@ -860,7 +972,7 @@
       "title": "Networks",
       "gridPos": {
         "x": 0,
-        "y": 33,
+        "y": 36,
         "w": 24,
         "h": 10
       },
@@ -1112,7 +1224,7 @@
       "title": "ONU",
       "gridPos": {
         "x": 0,
-        "y": 43,
+        "y": 46,
         "w": 24,
         "h": 1
       },
@@ -1125,7 +1237,7 @@
       "title": "ONU uptime",
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 47,
         "w": 4,
         "h": 3
       },
@@ -1199,7 +1311,7 @@
       "title": "PON link",
       "gridPos": {
         "x": 4,
-        "y": 44,
+        "y": 47,
         "w": 4,
         "h": 3
       },
@@ -1342,7 +1454,7 @@
       "title": "Receive power",
       "gridPos": {
         "x": 8,
-        "y": 44,
+        "y": 47,
         "w": 4,
         "h": 3
       },
@@ -1417,7 +1529,7 @@
       "title": "Transmit power",
       "gridPos": {
         "x": 12,
-        "y": 44,
+        "y": 47,
         "w": 4,
         "h": 3
       },
@@ -1488,7 +1600,7 @@
       "title": "Active alarms",
       "gridPos": {
         "x": 16,
-        "y": 44,
+        "y": 47,
         "w": 4,
         "h": 3
       },
@@ -1554,7 +1666,7 @@
       "title": "Memory",
       "gridPos": {
         "x": 20,
-        "y": 44,
+        "y": 47,
         "w": 4,
         "h": 3
       },
@@ -1624,7 +1736,7 @@
       "title": "Optical power",
       "gridPos": {
         "x": 0,
-        "y": 47,
+        "y": 50,
         "w": 12,
         "h": 8
       },
@@ -1694,7 +1806,7 @@
       "title": "Temperatures",
       "gridPos": {
         "x": 12,
-        "y": 47,
+        "y": 50,
         "w": 12,
         "h": 8
       },
@@ -1770,7 +1882,7 @@
       "title": "PON errors",
       "gridPos": {
         "x": 0,
-        "y": 55,
+        "y": 58,
         "w": 12,
         "h": 8
       },
@@ -1868,7 +1980,7 @@
       "title": "PON traffic by GEM port",
       "gridPos": {
         "x": 12,
-        "y": 55,
+        "y": 58,
         "w": 12,
         "h": 8
       },
@@ -1941,7 +2053,7 @@
       "title": "Laser",
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 66,
         "w": 12,
         "h": 8
       },

@@ -6,6 +6,7 @@ This is a desired-state homelab repository treated as production.
 
 - `infrastructure/` manages infrastructure.
 - `infrastructure/nixos/` contains the NixOS configuration of the host, baka.
+- `infrastructure/nixos/aho/` contains the NixOS configuration of the second host, aho. It is applied by hand.
 - `platform/` manages native Incus workloads and their files.
 - `platform/vms/` contains guest provisioning playbooks.
 - `operations/` contains Task workflows and worker scripts.

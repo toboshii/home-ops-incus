@@ -34,7 +34,11 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Nobody is at the console: restart after a panic, and keep booting to SSH when a unit fails.
-  boot.kernelParams = [ "panic=30" ];
+  boot.kernelParams = [
+    "panic=30"
+    # Without UAS: with it, the TerraMaster enclosure resets its drives under read load.
+    "usb-storage.quirks=174c:235c:u"
+  ];
   systemd.enableEmergencyMode = false;
 
   boot.supportedFilesystems = [ "zfs" ];

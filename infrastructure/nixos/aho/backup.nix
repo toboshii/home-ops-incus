@@ -135,11 +135,7 @@ in
         "--collector.textfile.directory=${status}"
       ];
     };
-    smartctl = {
-      enable = true;
-      # The USB enclosure resets its drives under read load, so they are left out.
-      devices = [ "/dev/nvme0" ];
-    };
+    smartctl.enable = true;
     zfs.enable = true;
     zfs-siebenmann = {
       enable = true;

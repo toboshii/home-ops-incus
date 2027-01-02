@@ -112,6 +112,16 @@ in
         autosnap = true;
         autoprune = true;
       };
+      # Taken after the nightly dumps, for aho to pull.
+      dumps = {
+        hourly = 0;
+        daily = 7;
+        daily_hour = 3;
+        daily_min = 0;
+        monthly = 0;
+        autosnap = true;
+        autoprune = true;
+      };
       # Replicated host snapshots on tank are pruned, never taken.
       replica = {
         hourly = 0;
@@ -130,6 +140,7 @@ in
       })
       // {
         "tank/share/media".useTemplate = [ "media" ];
+        "tank/backups/postgres".useTemplate = [ "dumps" ];
         "tank/backups/baka" = {
           useTemplate = [ "replica" ];
           recursive = true;

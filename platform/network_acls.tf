@@ -5,6 +5,7 @@ locals {
     internet       = local.internet
     host           = cidrhost(local.subnet, 1)
     incus          = "10.20.0.10"
+    aho            = "10.20.0.11"
     router         = "10.20.0.1"
     lan            = "10.20.0.0/24"
     clients        = "10.30.0.0/24"
@@ -20,6 +21,7 @@ locals {
     # Alloy
     { from = "alloy", to = "incus", port = "8443" },
     { from = "alloy", to = "host", port = "9100,9134,9633,9700" },
+    { from = "alloy", to = "aho", port = "9100,9134,9700" },
     { from = "alloy", to = "victoriametrics", port = "8428" },
     { from = "alloy", to = "loki", port = "3100" },
     # { from = "alloy", to = "miniflux", port = "8080" },

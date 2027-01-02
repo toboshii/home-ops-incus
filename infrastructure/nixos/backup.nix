@@ -1,4 +1,4 @@
-# Copies app volumes to tank, and backs up to a NameCrane Crate.
+# Copies app volumes to tank, backs up to a NameCrane Crate, and lets aho pull snapshots.
 {
   config,
   lib,
@@ -146,6 +146,27 @@ in
       RuntimeDirectoryMode = "0700";
       StateDirectory = "borgbackup-status";
     };
+  };
+
+  # aho pulls with this account, which can only send these datasets.
+  users.groups.aho = { };
+  users.users.aho = {
+    isSystemUser = true;
+    group = "aho";
+    useDefaultShell = true;
+    openssh.authorizedKeys.keys = [ ];
+  };
+  systemd.services.aho-send = {
+    wantedBy = [ "multi-user.target" ];
+    after = [ "zfs-datasets.service" ];
+    requires = [ "zfs-datasets.service" ];
+    serviceConfig.Type = "oneshot";
+    path = [ config.boot.zfs.package ];
+    script = ''
+      for dataset in tank/share tank/documents tank/backups/incus tank/backups/postgres; do
+        zfs allow aho send "$dataset"
+      done
+    '';
   };
 
   services.prometheus.exporters.node = {
